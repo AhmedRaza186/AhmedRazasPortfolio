@@ -7,12 +7,12 @@ import { SEO } from '../components/common/SEO';
 
 const experiences = [
   {
-    company: "IDM Pakistan",
-    role: "Full Stack Developer",
-    duration: "2026 – Present",
+    company: "Graymat (IDM Pakistan)",
+    role: "Full Stack Engineer",
+    duration: "Aug 2026 – Present",
     type: "Full-time",
     location: "Karachi, Pakistan",
-    description: "Working on real-world production software and full-stack development, including frontend and backend architecture, APIs, databases, debugging, and implementing business-critical features.",
+    description: "Building graymat.ai, an operations platform for cash-on-delivery brands (orders, warehouse, couriers, ads, finance). Shipping features to a live multi-tenant Next.js, TypeScript, PostgreSQL and Drizzle platform: moved 20+ background jobs to a per-client pipeline with shadow runs, locks and failure alerts; built Meta and TikTok ad attribution, warehouse return scanning, POS and Saudi courier integration; and own the graymat.ai website, including an MCP setup so merchants connect through Claude or ChatGPT.",
   },
   {
     company: "Saylani",

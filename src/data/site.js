@@ -12,7 +12,7 @@ export const siteConfig = {
   cvUrl: "/assets/personal/Ahmed_Raza_CV.pdf",
   photo: "/assets/personal/ahmedRazaPhoto.jpg",
   location: { city: "Karachi", country: "Pakistan", countryCode: "PK" },
-  worksFor: { name: "IDM Pakistan" },
+  worksFor: { name: "Graymat", url: "https://graymat.ai", parentOrganization: "IDM Pakistan" },
   alumniOf: { name: "Saylani Mass IT Training" },
   sameAs: [
     "https://github.com/AhmedRaza186",

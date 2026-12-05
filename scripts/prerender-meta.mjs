@@ -44,7 +44,14 @@ const person = {
   image: absolute(siteConfig.photo),
   sameAs: siteConfig.sameAs,
   knowsAbout: siteConfig.knowsAbout,
-  worksFor: { '@type': 'Organization', name: siteConfig.worksFor.name },
+  worksFor: {
+    '@type': 'Organization',
+    name: siteConfig.worksFor.name,
+    url: siteConfig.worksFor.url,
+    parentOrganization: siteConfig.worksFor.parentOrganization
+      ? { '@type': 'Organization', name: siteConfig.worksFor.parentOrganization }
+      : undefined,
+  },
   alumniOf: { '@type': 'EducationalOrganization', name: siteConfig.alumniOf.name },
   address: {
     '@type': 'PostalAddress',
@@ -87,7 +94,7 @@ const routes = [
   }),
   page({ path: '/work', title: 'Selected Works', description: `Projects by ${siteConfig.name}, Full Stack Developer: AI tools, full-stack apps, creative frontends and games.`, priority: '0.9',
     body: `<h1>Projects by ${esc(siteConfig.name)}</h1><ul>${projects.map((p) => `<li><a href="/work/${esc(p.slug)}">${esc(p.title)}</a> (${esc(p.year)}) — ${esc(p.description)}</li>`).join('')}</ul>` }),
-  page({ path: '/experience', title: 'Experience', description: `${siteConfig.name}'s professional experience as a Full Stack Developer at ${siteConfig.worksFor.name}, plus internships.`, priority: '0.8' }),
+  page({ path: '/experience', title: 'Experience', description: `${siteConfig.name}'s professional experience as a Full Stack Engineer at ${siteConfig.worksFor.name}, plus internships.`, priority: '0.8' }),
   page({ path: '/journey', title: 'My Journey', description: `The story of how ${siteConfig.name} became a Full Stack Developer.` }),
   page({ path: '/achievements', title: 'Achievements', description: `${siteConfig.name}'s achievements, hackathons and certifications.` }),
   page({ path: '/writing', title: 'Writing', description: `Technical articles by ${siteConfig.name} on full-stack development and animation.`,
