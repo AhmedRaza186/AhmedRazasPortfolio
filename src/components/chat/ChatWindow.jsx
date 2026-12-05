@@ -78,6 +78,9 @@ export const ChatWindow = ({ messages, isLoading, onSendMessage, onClose }) => {
       {/* Input Area */}
       <div className="p-4 bg-[var(--color-canvas)] border-t border-[var(--color-border-subtle)]">
         <ChatInput onSend={onSendMessage} disabled={isLoading} />
+        <p className="mt-2 text-[0.6875rem] leading-snug text-[var(--color-text-muted)] text-center">
+          Chats are stored and reviewed to improve this assistant. Please don't share personal info.
+        </p>
       </div>
     </div>
   );

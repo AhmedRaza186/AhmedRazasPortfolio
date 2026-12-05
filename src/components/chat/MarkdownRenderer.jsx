@@ -2,7 +2,7 @@ import React from 'react';
 import { TransitionLink } from '../ui/TransitionLink';
 
 const TRUSTED_URLS = [
-  '/', '/work', '/about', '/achievements', '/journey', '/contact', '/experience',
+  '/', '/work', '/achievements', '/journey', '/contact', '/experience', '/writing',
   'https://github.com/AhmedRaza186',
   'https://www.linkedin.com/in/ahmed-raza-14188b35b/',
   'https://wa.me/923320397145',
@@ -10,7 +10,7 @@ const TRUSTED_URLS = [
 ];
 
 const isTrustedUrl = (url) => {
-  return TRUSTED_URLS.includes(url) || url.startsWith('/work/');
+  return TRUSTED_URLS.includes(url) || url.startsWith('/work/') || url.startsWith('/writing/');
 };
 
 const parseInline = (text, keyPrefix) => {

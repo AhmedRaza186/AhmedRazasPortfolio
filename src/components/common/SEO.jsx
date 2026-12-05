@@ -1,12 +1,16 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
+import { useLocation } from 'react-router-dom';
 import { siteConfig } from '../../data/site';
 
-export const SEO = ({ title, description, url, image }) => {
-  const seoTitle = title ? `${title} | ${siteConfig.name}` : `${siteConfig.name} | ${siteConfig.role}`;
-  const seoDescription = description || siteConfig.description;
-  const seoUrl = url ? `${siteConfig.url}${url}` : siteConfig.url;
-  const seoImage = image ? `${siteConfig.url}${image}` : `${siteConfig.url}/og-image.jpg`;
+export const SEO = ({ title, description, url, image, type = 'website' }) => {
+  const { pathname } = useLocation();
+  const seoTitle = title ? `${title} | ${siteConfig.name}` : siteConfig.seoTitle;
+  const seoDescription = description || siteConfig.seoDescription;
+  // Canonical must be the page's own URL, otherwise every page points at the homepage.
+  const path = url ?? pathname;
+  const seoUrl = path === '/' ? `${siteConfig.url}/` : `${siteConfig.url}${encodeURI(path.replace(/\/$/, ''))}`;
+  const seoImage = `${siteConfig.url}${encodeURI(image || '/og-image.jpg')}`;
 
   return (
     <Helmet>
@@ -17,7 +21,8 @@ export const SEO = ({ title, description, url, image }) => {
       <link rel="canonical" href={seoUrl} />
 
       {/* OpenGraph / Facebook */}
-      <meta property="og:type" content="website" />
+      <meta property="og:type" content={type} />
+      <meta property="og:site_name" content={siteConfig.name} />
       <meta property="og:url" content={seoUrl} />
       <meta property="og:title" content={seoTitle} />
       <meta property="og:description" content={seoDescription} />

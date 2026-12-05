@@ -29,8 +29,20 @@ const intents = {
   }
 };
 
+// Whole-word / whole-phrase match, so "top" doesn't fire on "laptop" or "tour" on "touring".
+const escapeRegExp = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const keywordRegexCache = new Map();
+const hasPhrase = (transcript, keyword) => {
+  let re = keywordRegexCache.get(keyword);
+  if (!re) {
+    re = new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRegExp(keyword)}(?=$|[^\\p{L}\\p{N}])`, 'iu');
+    keywordRegexCache.set(keyword, re);
+  }
+  return re.test(transcript);
+};
+
 const matchesAny = (transcript, keywords) => {
-  return keywords.some(keyword => transcript.includes(keyword));
+  return keywords.some(keyword => hasPhrase(transcript, keyword));
 };
 
 const analyzeIntent = (transcript) => {
@@ -55,7 +67,7 @@ const analyzeIntent = (transcript) => {
   if (matchesAny(transcript, intents.navigation.home)) return { type: 'PAGE', path: '/', name: 'Home' };
 
   // 5. Global Tour
-  if (matchesAny(transcript, intents.actions.tour) || transcript.includes('start tour') || transcript.includes('tour')) {
+  if (matchesAny(transcript, intents.actions.tour) || hasPhrase(transcript, 'tour')) {
     return { type: 'START_TOUR' };
   }
 
@@ -231,7 +243,7 @@ export const JarvisCore = () => {
 
   const handleCommand = (transcript) => {
     if (isTouringRef.current) {
-      if (transcript.includes('stop') || transcript.includes('ruk jao')) {
+      if (hasPhrase(transcript, 'stop') || hasPhrase(transcript, 'ruk jao')) {
         stopTour();
         speak("Tour stopped, sir.");
       }

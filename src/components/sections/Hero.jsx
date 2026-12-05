@@ -92,16 +92,17 @@ export const Hero = () => {
                 KARACHI, PAKISTAN
               </span>
               <span className="hero-meta animate-item text-[var(--color-border-strong)] hidden sm:inline-block">/</span>
-              <span className="hero-meta animate-item text-meta text-[var(--color-text-secondary)]">
-                FULL STACK DEVELOPMENT
-              </span>
+              {/* The page's single <h1>: carries the name search engines should rank for. Styled as the meta label. */}
+              <h1 className="hero-meta animate-item text-meta text-[var(--color-text-secondary)]">
+                AHMED RAZA — FULL STACK DEVELOPER
+              </h1>
             </div>
 
             {/* Headline */}
-            <h1 className="font-display text-[clamp(3rem,6vw,5.5rem)] leading-[1.1] tracking-tight mb-8 md:mb-10" style={{ perspective: '1000px' }}>
+            <h2 className="font-display text-[clamp(3rem,6vw,5.5rem)] leading-[1.1] tracking-tight mb-8 md:mb-10" style={{ perspective: '1000px' }}>
               <div className="hero-title-line animate-item origin-bottom">I build digital products</div>
               <div className="hero-title-line animate-item origin-bottom text-[var(--color-text-secondary)]">from idea to deployment.</div>
-            </h1>
+            </h2>
 
             {/* Description */}
             <p className="hero-desc animate-item font-body text-base md:text-xl text-[var(--color-text-secondary)] max-w-xl mb-12 leading-loose">
@@ -141,7 +142,7 @@ export const Hero = () => {
             <div className="hero-image-container animate-item relative w-full h-full lg:aspect-[3/4] overflow-hidden lg:rounded-sm bg-transparent lg:bg-[var(--color-border-subtle)]">
               <img
                 src="/assets/personal/ahmedRazaPhoto.jpg"
-                alt="Ahmed Raza Portrait"
+                alt="Ahmed Raza, Full Stack Developer in Karachi, Pakistan"
                 className="hero-image animate-item w-full h-full object-cover object-[center_top] grayscale opacity-15 lg:opacity-100 group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700 ease-out"
               />
             </div>
