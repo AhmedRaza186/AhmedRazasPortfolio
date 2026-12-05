@@ -2,6 +2,27 @@ import React, { useState, useEffect } from 'react';
 import { ChatWindow } from './ChatWindow';
 import { Magnetic } from '../ui/Magnetic';
 
+const STORAGE_KEY = 'portfolio-chat';
+const MAX_STORED_MESSAGES = 50;
+const WELCOME_MESSAGE = {
+  id: 'welcome-1',
+  role: 'assistant',
+  content: "Hi, I'm Ahmed's AI assistant. Ask me anything about his skills, projects, experience, or background."
+};
+
+// Restore the conversation for this tab so a refresh doesn't wipe it
+const loadStoredChat = () => {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed?.messages) || parsed.messages.length === 0) return null;
+    return { sessionId: typeof parsed.sessionId === 'string' ? parsed.sessionId : null, messages: parsed.messages };
+  } catch {
+    return null;
+  }
+};
+
 const PREVIEW_MESSAGES = [
   "Hi, I'm Ahmed's AI assistant 👋",
   "Ask me about his projects",
@@ -11,15 +32,21 @@ const PREVIEW_MESSAGES = [
 export const ChatWidget = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
-  const [sessionId, setSessionId] = useState(null);
-  const [messages, setMessages] = useState([
-    {
-      id: 'welcome-1',
-      role: 'assistant',
-      content: "Hi, I'm Ahmed's AI assistant. Ask me anything about his skills, projects, experience, or background."
-    }
-  ]);
+  const [storedChat] = useState(loadStoredChat);
+  const [sessionId, setSessionId] = useState(storedChat?.sessionId ?? null);
+  const [messages, setMessages] = useState(storedChat?.messages ?? [WELCOME_MESSAGE]);
   const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
+        sessionId,
+        messages: messages.slice(-MAX_STORED_MESSAGES)
+      }));
+    } catch {
+      // Storage full or disabled (private mode) — chat still works, just not persisted
+    }
+  }, [sessionId, messages]);
 
   // Show preview bubbles after Hero image is revealed (or fallback on other pages)
   useEffect(() => {
@@ -72,16 +99,27 @@ export const ChatWidget = () => {
         payload.sessionId = sessionId;
       }
 
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/chat`, {
+      const postChat = (body) => fetch(`${import.meta.env.VITE_API_URL}/api/chat`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(body)
       });
 
+      let response = await postChat(payload);
+
+      // Stored session no longer exists on the server: drop it and start a new one
+      if (payload.sessionId && (response.status === 404 || response.status === 400)) {
+        setSessionId(null);
+        delete payload.sessionId;
+        response = await postChat(payload);
+      }
+
       if (!response.ok) {
-        throw new Error(`Server returned ${response.status}`);
+        const err = new Error(`Server returned ${response.status}`);
+        err.status = response.status;
+        throw err;
       }
 
       const data = await response.json();
@@ -91,7 +129,7 @@ export const ChatWidget = () => {
       }
 
       // Store sessionId if this is the first real interaction
-      if (!sessionId && data.sessionId) {
+      if (data.sessionId && data.sessionId !== payload.sessionId) {
         setSessionId(data.sessionId);
       }
 
@@ -109,7 +147,9 @@ export const ChatWidget = () => {
       const errorMessage = {
         id: (Date.now() + 1).toString(),
         role: 'assistant',
-        content: "I'm having trouble connecting to the server right now. Please try again later."
+        content: error?.status === 429
+          ? "You're sending messages a bit too fast. Please wait a few minutes and try again."
+          : "I'm having trouble connecting to the server right now. Please try again later."
       };
       setMessages((prev) => [...prev, errorMessage]);
     } finally {

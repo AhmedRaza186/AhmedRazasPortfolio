@@ -54,7 +54,7 @@ export const WritingDetail = () => {
 
   return (
     <div ref={pageRef} className="bg-[var(--color-canvas)] min-h-screen pt-24 md:pt-32 flex flex-col">
-      <SEO title={article.title} description={article.description} />
+      <SEO title={article.title} description={article.description} type="article" />
       <Container className="mb-24 md:mb-32 flex-grow max-w-4xl mx-auto w-full">
         
         {/* Back Button */}
