@@ -16,7 +16,7 @@ export const siteConfig = {
   alumniOf: { name: "Saylani Mass IT Training" },
   sameAs: [
     "https://github.com/AhmedRaza186",
-    "https://www.linkedin.com/in/ahmed-raza-14188b35b/"
+    "https://www.linkedin.com/in/ahmed-raza-mun/"
   ],
   knowsAbout: [
     "Full Stack Development", "React", "Next.js", "TypeScript", "JavaScript", "Node.js",

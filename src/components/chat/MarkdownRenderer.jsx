@@ -4,7 +4,7 @@ import { TransitionLink } from '../ui/TransitionLink';
 const TRUSTED_URLS = [
   '/', '/work', '/achievements', '/journey', '/contact', '/experience', '/writing',
   'https://github.com/AhmedRaza186',
-  'https://www.linkedin.com/in/ahmed-raza-14188b35b/',
+  'https://www.linkedin.com/in/ahmed-raza-mun/',
   'https://wa.me/923320397145',
   '/assets/personal/Ahmed_Raza_CV.pdf'
 ];
