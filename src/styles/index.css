@@ -42,7 +42,7 @@
     margin: 0;
     padding: 0;
     width: 100%;
-    overflow-x: hidden;
+    overflow-x: clip; /* clip, not hidden: hidden turns body into a scroll container and breaks position: sticky */
   }
   
   /* Premium Native Custom Scrollbar */
@@ -203,3 +203,8 @@
   --color-border-strong: rgba(255, 255, 255, 0.5);
   color: #fff;
 }
+
+/* Reels "now playing" equalizer */
+@keyframes eq-bar { 0%, 100% { transform: scaleY(0.3); } 50% { transform: scaleY(1); } }
+.eq-bar { transform-origin: bottom; animation: eq-bar 0.9s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .eq-bar { animation: none; transform: scaleY(0.6); } }
