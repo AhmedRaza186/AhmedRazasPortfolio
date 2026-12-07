@@ -1,80 +1,11 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
-import gsap from 'gsap';
-import { SplitText } from '../motion/SplitText';
-import { Magnetic } from '../ui/Magnetic';
+import { useEffect } from 'react';
+import { ClientHero } from './ClientHero';
 import { TVShowcase } from './TVShowcase';
 import { ReelsSection } from './ReelsSection';
 import { PricingSection } from './PricingSection';
 import { ProcessSection } from './ProcessSection';
 import { ClientContact } from './ClientContact';
 import { Footer } from '../layout/Footer';
-
-const WHATSAPP = 'https://wa.me/923320397145?text=' + encodeURIComponent("Hi Ahmed, I'd like to discuss a project for my business.");
-
-
-const ClientHero = () => {
-  const ref = useRef(null);
-  const ready = useRef(false);
-
-  useLayoutEffect(() => {
-    const el = ref.current;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const units = el.querySelectorAll('.ch-line .split-unit');
-    const rest = el.querySelectorAll('.ch-fade');
-    if (reduced) return;
-    gsap.set(units, { yPercent: 115, rotate: 4 });
-    gsap.set(rest, { opacity: 0, y: 24 });
-    const play = () => {
-      if (ready.current) return;
-      ready.current = true;
-      gsap.timeline({ defaults: { ease: 'expo.out' } })
-        .to(units, { yPercent: 0, rotate: 0, duration: 1.3, stagger: 0.06 }, 0.15)
-        .to(rest, { opacity: 1, y: 0, duration: 0.9, stagger: 0.1, ease: 'power3.out' }, 0.6)
-        .fromTo('.ch-photo', { clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)', duration: 1.4, ease: 'power4.inOut' }, 0.3);
-    };
-    // The curtain dispatches app-ready once it has lifted; on later visits it already has.
-    window.addEventListener('app-ready', play);
-    const fallback = setTimeout(play, 1600);
-    return () => {
-      window.removeEventListener('app-ready', play);
-      clearTimeout(fallback);
-    };
-  }, []);
-
-  return (
-    <section ref={ref} className="relative min-h-[calc(100svh-80px)] flex items-center pb-16 overflow-hidden">
-      <div className="max-w-[1400px] w-full mx-auto px-5 md:px-10 grid lg:grid-cols-12 gap-10 items-end">
-        <div className="lg:col-span-8 relative z-10">
-          <div className="ch-fade text-meta flex flex-wrap items-center gap-3 mb-8 text-[var(--color-text-secondary)]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] inline-block" />
-            <h1 className="text-meta">AHMED RAZA — WEBSITES, DASHBOARDS & AI FOR BUSINESSES</h1>
-          </div>
-          <h2 className="font-display text-[clamp(3.2rem,8vw,7.5rem)] leading-[0.95] tracking-tight text-[var(--color-text-primary)] mb-8">
-            <SplitText text="Your business," trigger="manual" className="ch-line block" />
-            <SplitText text="running on software." trigger="manual" className="ch-line block text-[var(--color-text-secondary)]" />
-          </h2>
-          <p className="ch-fade font-body text-lg md:text-2xl text-[var(--color-text-secondary)] max-w-2xl leading-relaxed mb-10">
-            I build the website your customers see, the dashboard your team runs on, and the AI assistant that answers at 3 a.m. For shops, brands and companies in Pakistan and abroad.
-          </p>
-          <div className="ch-fade flex flex-wrap items-center gap-4">
-            <Magnetic>
-              <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-[var(--color-text-primary)] text-[var(--color-canvas)] px-7 py-4 font-meta text-xs tracking-widest hover:bg-[var(--color-accent)] transition-colors">
-                START A PROJECT ON WHATSAPP ↗
-              </a>
-            </Magnetic>
-            <a href="#work" className="link-draw font-meta text-xs tracking-widest text-[var(--color-text-primary)] py-2">SEE THE WORK ↓</a>
-            <a href="#pricing" className="link-draw font-meta text-xs tracking-widest text-[var(--color-text-secondary)] py-2">PRICING</a>
-          </div>
-        </div>
-        <div className="hidden lg:block lg:col-span-4">
-          <div className="ch-photo aspect-[3/4] overflow-hidden rounded-sm bg-[var(--color-border-subtle)]">
-            <img src="/assets/personal/ahmedRazaPhoto.jpg" alt="Ahmed Raza" className="w-full h-full object-cover object-[center_top]" />
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-};
 
 export const ClientHome = () => {
   // Land at the top when switching into client mode.
