@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { SplitText } from '../motion/SplitText';
-import { Marquee } from '../motion/Marquee';
 import { Magnetic } from '../ui/Magnetic';
 import { TVShowcase } from './TVShowcase';
 import { ReelsSection } from './ReelsSection';
@@ -90,11 +89,11 @@ const Process = () => (
         05 / HOW IT WORKS
       </div>
       <SplitText as="h2" text="From WhatsApp to live." className="font-display text-[clamp(3rem,7vw,6rem)] leading-[0.95] tracking-tight text-[var(--color-text-primary)] mb-14" />
-      <ol className="grid md:grid-cols-2 lg:grid-cols-4 gap-px bg-[var(--color-border-subtle)] border border-[var(--color-border-subtle)] rounded-2xl overflow-hidden">
+      <ol className="grid md:grid-cols-2 lg:grid-cols-4 gap-x-10 gap-y-12">
         {steps.map((s) => (
-          <li key={s.n} className="group bg-[var(--color-canvas)] p-7 md:p-9 hover:bg-[var(--color-elevated)] transition-colors duration-500">
-            <div className="font-meta text-xs text-[var(--color-accent)] mb-10">{s.n}</div>
-            <h3 className="font-display text-3xl tracking-tight text-[var(--color-text-primary)] mb-3 transition-transform duration-500 group-hover:translate-x-1">{s.t}</h3>
+          <li key={s.n} className="group">
+            <div className="font-display text-5xl md:text-6xl leading-none text-[var(--color-border-strong)] mb-6 transition-colors duration-500 group-hover:text-[var(--color-accent)]">{s.n}</div>
+            <h3 className="font-display text-2xl md:text-3xl tracking-tight text-[var(--color-text-primary)] mb-3">{s.t}</h3>
             <p className="font-body text-base text-[var(--color-text-secondary)] leading-relaxed">{s.d}</p>
           </li>
         ))}
@@ -112,13 +111,6 @@ export const ClientHome = () => {
   return (
     <>
       <ClientHero />
-      <div className="border-y border-[var(--color-border-subtle)] py-5 md:py-7" aria-hidden="true">
-        <Marquee
-          items={['Websites', 'Admin dashboards', 'AI assistants', 'WhatsApp automation', 'Shopify', 'Redesigns', 'Karachi → worldwide']}
-          duration={38}
-          itemClassName="font-display text-[clamp(2rem,5vw,4.5rem)] leading-none tracking-tight text-[var(--color-text-primary)]"
-        />
-      </div>
       <TVShowcase />
       <ReelsSection />
       <PricingSection />

@@ -1,163 +1,153 @@
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Container } from './Container';
-import { Grid } from './Grid';
-import { SplitText } from '../motion/SplitText';
+import { TransitionLink } from '../ui/TransitionLink';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const footerLinks = [
-  {
-    label: "EMAIL",
-    value: "ahmedrazamun@gmail.com",
-    href: "mailto:ahmedrazamun@gmail.com"
-  },
-  {
-    label: "GITHUB",
-    value: "AhmedRaza186",
-    href: "https://github.com/AhmedRaza186"
-  },
-  {
-    label: "LINKEDIN",
-    value: "LinkedIn",
-    href: "https://www.linkedin.com/in/ahmed-raza-mun/"
-  },
-  {
-    label: "WHATSAPP",
-    value: "WhatsApp",
-    href: "https://wa.me/923320397145?text=Hi%20Ahmed%2C%20I%27d%20like%20to%20discuss%20a%20project."
-  }
+const EMAIL = 'ahmedrazamun@gmail.com';
+const WHATSAPP = 'https://wa.me/923320397145?text=Hi%20Ahmed%2C%20I%27d%20like%20to%20discuss%20a%20project.';
+
+const siteLinks = [
+  { label: 'Work', to: '/work' },
+  { label: 'Experience', to: '/experience' },
+  { label: 'Journey', to: '/journey' },
+  { label: 'Writing', to: '/writing' },
+  { label: 'Contact', to: '/contact' },
 ];
+
+const elsewhere = [
+  { label: 'GitHub', href: 'https://github.com/AhmedRaza186' },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/ahmed-raza-mun/' },
+  { label: 'Instagram', href: 'https://www.instagram.com/the_ahmed__raza/' },
+  { label: 'WhatsApp', href: WHATSAPP },
+];
+
+const WORDMARK = 'Ahmed Raza';
 
 export const Footer = () => {
   const footerRef = useRef(null);
+  const [copied, setCopied] = useState(false);
 
-  const handleBackToTop = (e) => {
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      window.location.href = `mailto:${EMAIL}`;
+    }
+  };
+
+  const backToTop = (e) => {
     e.preventDefault();
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({
-      top: 0,
-      behavior: prefersReducedMotion ? 'auto' : 'smooth'
-    });
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
   };
 
   useEffect(() => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) {
-      gsap.set('.footer-anim', { opacity: 1, y: 0 });
-      return;
-    }
-
-    let ctx = gsap.context(() => {
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: footerRef.current,
-          start: 'top 85%',
-        }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const ctx = gsap.context(() => {
+      gsap.from('.ft-in', {
+        y: 24, opacity: 0, duration: 0.8, stagger: 0.08, ease: 'power3.out',
+        scrollTrigger: { trigger: footerRef.current, start: 'top 80%' },
       });
-
-      // Giant closing line: characters rise with the scroll
-      gsap.fromTo('.footer-headline .split-unit',
-        { yPercent: 115 },
-        {
-          yPercent: 0, ease: 'none', stagger: 0.015,
-          scrollTrigger: { trigger: '.footer-headline', start: 'top 95%', end: 'top 60%', scrub: 0.8 }
-        }
-      );
-
-      tl.from('.footer-meta-top', { y: 20, opacity: 0, duration: 0.6, ease: 'power2.out' })
-        .from('.footer-link', { y: 20, opacity: 0, duration: 0.6, stagger: 0.1, ease: 'power2.out' }, '-=0.4')
-        .from('.footer-bottom', { y: 20, opacity: 0, duration: 0.8, ease: 'power2.out' }, '-=0.2');
-
+      // Wordmark letters rise out of the glow as the page bottoms out
+      gsap.fromTo('.ft-char', { yPercent: 104 }, {
+        yPercent: 0, ease: 'none', stagger: 0.04,
+        scrollTrigger: { trigger: '.ft-rise', start: 'top bottom', end: 'bottom bottom', scrub: 0.6 },
+      });
+      gsap.fromTo('.ft-glow', { opacity: 0.25, scaleX: 0.6, scaleY: 0.35 }, {
+        opacity: 0.9, scaleX: 1, scaleY: 1, ease: 'none',
+        scrollTrigger: { trigger: '.ft-rise', start: 'top bottom', end: 'bottom bottom', scrub: 0.6 },
+      });
     }, footerRef);
-
     return () => ctx.revert();
   }, []);
 
-  return (
-    <footer ref={footerRef} className="py-24 md:py-32 relative bg-[var(--color-canvas)] border-t border-[var(--color-border-subtle)]">
-      <Container>
-        
-        {/* Layer 01 — Section Identifier & Layer 02 — Closing Statement */}
-        <Grid className="mb-20 md:mb-32">
-          <div className="col-span-4 md:col-span-12 lg:col-span-9">
-            <div className="footer-meta-top footer-anim text-meta flex items-center gap-3 text-[var(--color-text-secondary)] mb-8">
-              <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] inline-block"></span>
-              08 / FOOTER
-            </div>
-            <SplitText
-              as="h2"
-              by="char"
-              trigger="manual"
-              text={"LET'S BUILD SOMETHING\nWORTH BUILDING."}
-              className="footer-headline font-display text-[clamp(3.5rem,8.5vw,8.5rem)] leading-[0.9] tracking-tight text-[var(--color-text-primary)]"
-            />
-          </div>
-        </Grid>
+  const linkCls = 'font-body text-[15px] text-white/55 hover:text-white transition-colors duration-300';
 
-        {/* Layer 03 — Contact Links */}
-        <div className="mb-32 md:mb-48 flex flex-wrap gap-x-12 gap-y-12 lg:gap-x-20">
-          {footerLinks.map((link, idx) => (
-            <div key={idx} className="footer-link footer-anim flex-shrink-0">
-              <a 
-                href={link.href}
+  return (
+    <footer ref={footerRef} className="relative overflow-hidden bg-[#0b0b0d] text-white -mb-24 pb-24 md:mb-0 md:pb-0">
+      <div className="max-w-[1400px] mx-auto px-5 md:px-10 pt-24 md:pt-36">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-14 lg:grid-cols-12 lg:gap-16">
+          <div className="col-span-2 lg:col-span-7">
+            <h2 className="ft-in font-display text-[clamp(2.5rem,5vw,4.5rem)] leading-[1] tracking-tight mb-5">
+              Let's build something<br />worth building.
+            </h2>
+            <p className="ft-in font-body text-lg text-white/55 mb-9 max-w-md">
+              Tell me what's slowing your business down. I usually reply the same day.
+            </p>
+            <div className="ft-in flex flex-wrap items-center gap-3">
+              <a
+                href={WHATSAPP}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex flex-col gap-3 focus:outline-none"
-                aria-label={`Contact via ${link.label}`}
+                className="font-body text-[15px] font-medium rounded-xl bg-white text-black px-5 py-3 hover:bg-[var(--color-accent)] hover:text-white transition-colors duration-300"
               >
-                <span className="font-meta text-xs text-[var(--color-text-secondary)] tracking-widest transition-colors duration-300 group-hover:text-[var(--color-text-primary)] group-focus-visible:text-[var(--color-text-primary)]">
-                  {link.label}
-                </span>
-                
-                <div className="flex items-center gap-3 transition-transform duration-300 group-hover:translate-x-2 group-focus-visible:translate-x-2">
-                  <span className="font-body text-xl md:text-2xl text-[var(--color-text-primary)] relative">
-                    {link.value}
-                    {/* Subtle Electric Blue Underline Indicator */}
-                    <span className="absolute -bottom-1 left-0 w-full h-[1px] bg-[var(--color-accent)] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-300 transform origin-left scale-x-0 group-hover:scale-x-100 group-focus-visible:scale-x-100"></span>
-                  </span>
-                  <span className="text-[var(--color-text-secondary)] group-hover:text-[var(--color-accent)] group-focus-visible:text-[var(--color-accent)] transition-colors duration-300 font-meta text-lg mt-0.5">
-                    ↗
-                  </span>
-                </div>
+                Message on WhatsApp ↗
               </a>
+              <button
+                type="button"
+                onClick={copyEmail}
+                className="group flex items-center gap-3 rounded-xl border border-white/15 bg-white/[0.04] px-4 py-3 font-body text-[15px] text-white/80 hover:border-white/35 transition-colors duration-300"
+                aria-label={`Copy email address ${EMAIL}`}
+              >
+                <span>{EMAIL}</span>
+                <span className="grid place-items-center w-7 h-7 rounded-md bg-white/10 text-xs" aria-hidden="true">
+                  {copied ? '✓' : '⧉'}
+                </span>
+                <span className="sr-only" aria-live="polite">{copied ? 'Copied' : ''}</span>
+              </button>
             </div>
-          ))}
-        </div>
-
-        {/* Layer 04 — Footer Meta */}
-        <div className="footer-bottom footer-anim flex flex-col md:flex-row justify-between items-start md:items-center gap-8 md:gap-4 border-t border-[var(--color-border-subtle)] pt-12">
-          
-          {/* Left Side: Name, Role, Location */}
-          <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-4">
-            <span className="font-body text-base text-[var(--color-text-primary)]">AHMED RAZA</span>
-            <span className="hidden md:inline-block text-[var(--color-text-secondary)]">·</span>
-            <span className="font-meta text-xs text-[var(--color-text-secondary)] tracking-widest">FULL STACK DEVELOPER</span>
-            <span className="hidden md:inline-block text-[var(--color-text-secondary)]">·</span>
-            <span className="font-meta text-xs text-[var(--color-text-secondary)] tracking-widest">KARACHI, PAKISTAN</span>
           </div>
 
-          {/* Right Side: Copyright & Back to Top */}
-          <div className="flex flex-col md:flex-row md:items-center gap-6 md:gap-8 w-full md:w-auto mt-2 md:mt-0">
-            <span className="font-meta text-xs text-[var(--color-text-secondary)] tracking-widest">
-              &copy; 2026 AHMED RAZA
-            </span>
-            <button 
-              onClick={handleBackToTop}
-              className="group flex items-center gap-2 font-meta text-xs tracking-widest text-[var(--color-text-primary)] hover:text-[var(--color-accent)] focus-visible:text-[var(--color-accent)] transition-colors duration-300 focus:outline-none"
-              aria-label="Scroll back to top"
-            >
-              BACK TO TOP
-              <span className="transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-focus-visible:-translate-y-1 group-focus-visible:translate-x-1">
-                ↑
-              </span>
-            </button>
-          </div>
+          <nav aria-label="Site" className="ft-in lg:col-span-2 lg:col-start-9">
+            <h3 className="font-body text-[15px] font-semibold mb-5">Site</h3>
+            <ul className="space-y-3">
+              {siteLinks.map((l) => (
+                <li key={l.to}><TransitionLink to={l.to} className={linkCls}>{l.label}</TransitionLink></li>
+              ))}
+            </ul>
+          </nav>
 
+          <nav aria-label="Elsewhere" className="ft-in lg:col-span-2">
+            <h3 className="font-body text-[15px] font-semibold mb-5">Elsewhere</h3>
+            <ul className="space-y-3">
+              {elsewhere.map((l) => (
+                <li key={l.label}>
+                  <a href={l.href} target="_blank" rel="noopener noreferrer" className={linkCls}>{l.label}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
 
-      </Container>
+        <div className="mt-20 md:mt-28 pt-7 border-t border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-4 font-body text-sm text-white/45">
+          <p>Ahmed Raza · Full stack developer · Karachi, Pakistan</p>
+          <div className="flex items-center gap-6">
+            <span>© 2026 Ahmed Raza</span>
+            <a href="#top" onClick={backToTop} className="text-white/70 hover:text-white underline underline-offset-4 decoration-white/25">
+              Back to top ↑
+            </a>
+          </div>
+        </div>
+      </div>
+
+      {/* Glow + giant wordmark rising from the bottom edge */}
+      <div className="ft-rise relative mt-16 md:mt-24 h-[13.5vw] min-h-[90px]" aria-hidden="true">
+        <div
+          className="ft-glow absolute left-1/2 bottom-[-60%] w-[110vw] h-[34vw] min-h-[220px] -translate-x-1/2 origin-bottom rounded-[50%]"
+          style={{ background: 'radial-gradient(closest-side, color-mix(in srgb, var(--color-accent) 85%, white) 0%, color-mix(in srgb, var(--color-accent) 55%, transparent) 40%, transparent 75%)', filter: 'blur(20px)' }}
+        />
+        <div className="absolute inset-x-0 top-0 flex justify-center overflow-hidden h-full">
+          <span className="font-display font-bold whitespace-nowrap leading-[0.8] tracking-[-0.05em] text-[15.5vw] text-[#f4f1ec]">
+            {[...WORDMARK].map((c, i) => (
+              <span key={i} className="ft-char inline-block">{c === ' ' ? ' ' : c}</span>
+            ))}
+          </span>
+        </div>
+      </div>
     </footer>
   );
 };

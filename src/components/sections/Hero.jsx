@@ -9,7 +9,6 @@ import { Button } from '../ui/Button';
 import { Magnetic } from '../ui/Magnetic';
 import { siteConfig } from '../../data/site';
 import { SplitText } from '../motion/SplitText';
-import { Marquee } from '../motion/Marquee';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -199,14 +198,6 @@ export const Hero = () => {
       </Container>
     </section>
 
-    {/* Kinetic band: follows scroll speed and direction */}
-    <div className="border-y border-[var(--color-border-subtle)] py-5 md:py-7 mb-16 md:mb-24" aria-hidden="true">
-      <Marquee
-        items={['Full Stack Developer', 'React', 'Node.js', 'PostgreSQL', 'AI Agents', 'Product Thinking', 'Karachi, PK']}
-        duration={38}
-        itemClassName="font-display text-[clamp(2rem,5vw,4.5rem)] leading-none tracking-tight text-[var(--color-text-primary)]"
-      />
-    </div>
     </>
   );
 };
