@@ -227,3 +227,11 @@
 .font-script { font-family: "Kalam", "Segoe Print", cursive; }
 .nb-u path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.5s ease; }
 .group:hover .nb-u path, .group:focus-visible .nb-u path { stroke-dashoffset: 0; }
+
+/* Contact: incoming call */
+@keyframes call-ring { 0% { transform: scale(1); opacity: 0.6; } 100% { transform: scale(1.9); opacity: 0; } }
+.call-ring { animation: call-ring 2.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite; }
+.call-ring-2 { animation-delay: 1.2s; }
+@keyframes call-wiggle { 0%, 55%, 100% { transform: rotate(0); } 60% { transform: rotate(-14deg); } 65% { transform: rotate(14deg); } 70% { transform: rotate(-10deg); } 75% { transform: rotate(10deg); } 80% { transform: rotate(0); } }
+.call-wiggle { animation: call-wiggle 2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .call-ring, .call-wiggle { animation: none; } }

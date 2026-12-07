@@ -94,6 +94,24 @@ class SoundEngine {
     osc.start(t + 0.62); osc.stop(t + 0.84);
   }
 
+  // A soft ringtone phrase: four bell-like notes
+  playRing() {
+    if (!this.ctx || this.ctx.state === 'suspended') return;
+    const t0 = this.ctx.currentTime;
+    [784, 988, 1175, 988, 784, 988, 1175, 1568].forEach((f, i) => {
+      const t = t0 + i * 0.13 + (i >= 4 ? 0.25 : 0);
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.07, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+      osc.connect(g); g.connect(this.ctx.destination);
+      osc.start(t); osc.stop(t + 0.34);
+    });
+  }
+
   playStatic() {
     if (!this.ctx || this.ctx.state === 'suspended') return;
     const len = Math.floor(this.ctx.sampleRate * 0.35);

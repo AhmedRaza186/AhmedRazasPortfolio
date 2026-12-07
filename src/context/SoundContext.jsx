@@ -55,12 +55,16 @@ export const SoundProvider = ({ children }) => {
     if (soundEnabledRef.current) soundEngine.playPageFlip(strength);
   };
 
+  const playRing = () => {
+    if (soundEnabledRef.current) soundEngine.playRing();
+  };
+
   const playBookOpen = () => {
     if (soundEnabledRef.current) soundEngine.playBookOpen();
   };
 
   return (
-    <SoundContext.Provider value={{ soundEnabled, toggleSound, playPageFlip, playBookOpen, playHover, playWhoosh, playPing, playDoorOpen, playLightRay, playAlarm, playStatic }}>
+    <SoundContext.Provider value={{ soundEnabled, toggleSound, playPageFlip, playBookOpen, playRing, playHover, playWhoosh, playPing, playDoorOpen, playLightRay, playAlarm, playStatic }}>
       {children}
     </SoundContext.Provider>
   );
