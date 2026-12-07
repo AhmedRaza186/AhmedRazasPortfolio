@@ -235,3 +235,11 @@
 @keyframes call-wiggle { 0%, 55%, 100% { transform: rotate(0); } 60% { transform: rotate(-14deg); } 65% { transform: rotate(14deg); } 70% { transform: rotate(-10deg); } 75% { transform: rotate(10deg); } 80% { transform: rotate(0); } }
 .call-wiggle { animation: call-wiggle 2s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .call-ring, .call-wiggle { animation: none; } }
+
+/* Journey: the climb */
+@keyframes jy-drift { from { transform: translateX(-40px); } to { transform: translateX(40px); } }
+.jy-cloud { animation: jy-drift 14s ease-in-out infinite alternate; }
+.jy-cloud-2 { animation-duration: 19s; animation-direction: alternate-reverse; }
+@keyframes jy-pulse { 0%, 100% { transform: scale(0.8); opacity: 0.35; } 50% { transform: scale(1.25); opacity: 0.12; } }
+.jy-pulse { transform-box: fill-box; transform-origin: center; animation: jy-pulse 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .jy-cloud, .jy-pulse { animation: none; } }
