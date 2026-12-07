@@ -8,6 +8,7 @@ import { RippleBackground } from '../components/ui/RippleBackground';
 import { ContactForm } from '../components/micro/ContactForm';
 import { siteConfig } from '../data/site';
 import { SEO } from '../components/common/SEO';
+import { SplitText } from '../components/motion/SplitText';
 
 export const Contact = () => {
   const pageRef = useRef(null);
@@ -78,9 +79,7 @@ export const Contact = () => {
                 <span className="tracking-widest">OPEN TO SELECT PROJECTS & COLLABORATIONS</span>
               </div>
               
-              <h1 className="contact-title font-display text-[clamp(3.5rem,7vw,5.5rem)] leading-[0.9] tracking-tight text-[var(--color-text-primary)] mb-8">
-                LET'S BUILD SOMETHING.
-              </h1>
+              <SplitText as="h1" trigger="mount" delay={0.55} text={"LET'S BUILD SOMETHING."} className="font-display text-[clamp(3.5rem,7vw,5.5rem)] leading-[0.9] tracking-tight text-[var(--color-text-primary)] mb-8" />
               
               <p className="contact-desc font-body text-xl md:text-2xl text-[var(--color-text-secondary)] max-w-md leading-relaxed mb-16">
                 Have a project, idea, or problem worth solving? 

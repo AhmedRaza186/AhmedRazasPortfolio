@@ -6,6 +6,7 @@ import { useSound } from '../../context/SoundContext';
 import { Container } from '../layout/Container';
 import { Grid } from '../layout/Grid';
 import { Button } from '../ui/Button';
+import { SplitText, ScrubText } from '../motion/SplitText';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -42,10 +43,9 @@ export const AboutSection = () => {
       tl.from('.about-label', { y: 20, opacity: 0, duration: 0.6, ease: 'power3.out' });
       
       // 2. Main Statement
-      tl.from('.about-statement', { y: 30, opacity: 0, duration: 0.8, ease: 'power3.out' }, '-=0.4');
+      tl.from('.about-statement p', { y: 30, opacity: 0, duration: 0.8, ease: 'power3.out' }, '+=0.5');
       
       // 3. Product + Engineering
-      tl.from('.about-split', { y: 20, opacity: 0, duration: 0.6, stagger: 0.15, ease: 'power3.out' }, '-=0.4');
 
       // 4. Snake Path lines reveal (Standard LTR)
       tl.fromTo('.snake-line-1', { scaleX: 0, transformOrigin: 'left center' }, { scaleX: 1, opacity: 1, duration: 0.6, ease: 'power2.inOut' }, '-=0.2');
@@ -113,9 +113,12 @@ export const AboutSection = () => {
             </span>
           </div>
           <div className="about-statement jarvis-section about-anim col-span-4 md:col-span-12 lg:col-span-8 lg:col-start-5" data-jarvis-explain="This is the About Section. Ahmed's philosophy is that he doesn't start with the code, he starts with the problem.">
-            <h2 className="font-display text-[clamp(3.5rem,7vw,6.5rem)] leading-[0.9] tracking-tight mb-8">
-              I don't start with the code.<br />I start with the problem.
-            </h2>
+            <SplitText
+              as="h2"
+              text={"I don't start with the code.\nI start with the problem."}
+              start="top 80%"
+              className="font-display text-[clamp(3.5rem,7vw,6.5rem)] leading-[0.95] tracking-tight mb-8"
+            />
             <p className="font-body text-xl md:text-2xl text-[var(--color-text-secondary)] max-w-2xl">
               I like understanding what needs to be solved before deciding how it should be built.
             </p>
@@ -129,16 +132,18 @@ export const AboutSection = () => {
               
               <div className="about-split about-anim jarvis-section" data-jarvis-explain="First comes Product Thinking. Before building, he tries to understand the user, the business goal, and what actually needs to exist.">
                 <h3 className="text-meta text-[var(--color-text-secondary)] mb-6">01 — PRODUCT THINKING</h3>
-                <p className="font-display text-2xl md:text-3xl lg:text-4xl leading-[1.5] tracking-tight text-[var(--color-text-primary)]">
-                  Before building, I try to understand the user, the business goal, and what actually needs to exist.
-                </p>
+                <ScrubText
+                  text="Before building, I try to understand the user, the business goal, and what actually needs to exist."
+                  className="font-display text-2xl md:text-3xl lg:text-4xl leading-[1.5] tracking-tight text-[var(--color-text-primary)]"
+                />
               </div>
 
               <div className="about-split about-anim jarvis-section" data-jarvis-explain="Then comes Engineering. He turns that understanding into clean logic using Node.js, robust REST APIs with Express, and scalable data systems with MongoDB.">
                 <h3 className="text-meta text-[var(--color-text-secondary)] mb-6">02 — ENGINEERING</h3>
-                <p className="font-display text-2xl md:text-3xl lg:text-4xl leading-[1.5] tracking-tight text-[var(--color-text-primary)]">
-                  Then I turn that understanding into clean logic using Node.js, robust REST APIs with Express, and scalable data systems with MongoDB.
-                </p>
+                <ScrubText
+                  text="Then I turn that understanding into clean logic using Node.js, robust REST APIs with Express, and scalable data systems with MongoDB."
+                  className="font-display text-2xl md:text-3xl lg:text-4xl leading-[1.5] tracking-tight text-[var(--color-text-primary)]"
+                />
               </div>
               
             </div>

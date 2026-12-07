@@ -18,6 +18,7 @@ import { Footer } from '../components/layout/Footer';
 import { writingArticles } from '../data/writing';
 import { useTransition } from '../context/TransitionContext';
 import { SEO } from '../components/common/SEO';
+import { SplitText } from '../components/motion/SplitText';
 
 export const WritingDetail = () => {
   const { slug } = useParams();
@@ -68,9 +69,7 @@ export const WritingDetail = () => {
 
         {/* Article Header */}
         <div className="article-header jarvis-section mb-16 border-b border-[var(--color-border-subtle)] pb-12" data-jarvis-explain={`This is the article titled ${article.title}, published on ${article.date}.`}>
-          <h1 className="font-display text-[clamp(2.5rem,5vw,4.5rem)] leading-[1.1] tracking-tight text-[var(--color-text-primary)] mb-8">
-            {article.title}
-          </h1>
+          <SplitText as="h1" trigger="mount" delay={0.55} text={article.title} className="font-display text-[clamp(2.5rem,5vw,4.5rem)] leading-[1.1] tracking-tight text-[var(--color-text-primary)] mb-8" />
           <div className="flex flex-wrap items-center gap-4 text-meta text-[var(--color-text-secondary)]">
             <span className="tracking-widest uppercase">{article.date}</span>
             <span className="w-1 h-1 rounded-full bg-[var(--color-border-strong)]"></span>

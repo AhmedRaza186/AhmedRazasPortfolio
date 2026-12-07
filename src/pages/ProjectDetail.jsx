@@ -10,6 +10,7 @@ import { Footer } from '../components/layout/Footer';
 import { DemoMedia } from '../components/projects/DemoMedia';
 import { TripleMonitorShowcase } from '../components/projects/TripleMonitorShowcase';
 import { SEO } from '../components/common/SEO';
+import { SplitText } from '../components/motion/SplitText';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -169,9 +170,7 @@ export const ProjectDetail = () => {
                )}
             </div>
             
-            <h1 className="cs-title font-display text-[clamp(3.5rem,8vw,7rem)] leading-[0.9] tracking-tight text-[var(--color-text-primary)] mb-12">
-              {project.title}
-            </h1>
+            <SplitText as="h1" trigger="mount" delay={0.55} text={project.title} className="font-display text-[clamp(3.5rem,8vw,7rem)] leading-[0.9] tracking-tight text-[var(--color-text-primary)] mb-12" />
 
             <div className="flex flex-col md:flex-row gap-8 md:gap-16 border-t border-[var(--color-border-subtle)] pt-8 mb-12">
               <div className="cs-desc-meta">

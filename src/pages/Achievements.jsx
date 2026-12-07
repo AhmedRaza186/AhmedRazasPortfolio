@@ -7,6 +7,7 @@ import { SEO } from '../components/common/SEO';
 import { achievements } from '../data/achievements';
 import Confetti from 'react-confetti';
 import gsap from 'gsap';
+import { SplitText } from '../components/motion/SplitText';
 
 export const Achievements = () => {
   const pageRef = useRef(null);
@@ -93,9 +94,7 @@ export const Achievements = () => {
             <p className="achievements-hero-text font-meta text-xs tracking-widest text-[var(--color-text-secondary)] mb-6 md:mb-8">
               09 / ACHIEVEMENTS
             </p>
-            <h1 className="achievements-hero-text font-display text-5xl md:text-7xl lg:text-[7.5rem] leading-[0.9] text-[var(--color-text-primary)] mb-8 md:mb-12 tracking-tight">
-              THINGS I'VE EARNED.
-            </h1>
+            <SplitText as="h1" trigger="mount" delay={0.55} text={"THINGS I'VE EARNED."} className="font-display text-5xl md:text-7xl lg:text-[7.5rem] leading-[0.9] text-[var(--color-text-primary)] mb-8 md:mb-12 tracking-tight" />
             <p className="achievements-hero-text font-body text-lg md:text-xl text-[var(--color-text-secondary)] max-w-2xl leading-relaxed">
               A curated archive of verified certifications, hackathon victories, internships, and technical milestones that mark my continuous journey in software engineering.
             </p>

@@ -9,6 +9,7 @@ import { DotGridBackground } from '../components/ui/DotGridBackground';
 import { ProjectMockup } from '../components/micro/ProjectMockup';
 import { projects } from '../data/projects';
 import { SEO } from '../components/common/SEO';
+import { SplitText } from '../components/motion/SplitText';
 
 const FILTERS = ['All', 'Full Stack', 'Frontend', 'AI & Tools', 'API Projects', 'Games'];
 
@@ -164,9 +165,7 @@ export const Work = () => {
               </TransitionLink>
             </div>
             
-            <h1 className="aw-title font-display text-[clamp(3.5rem,8vw,7rem)] leading-[0.9] tracking-tight text-[var(--color-text-primary)] mb-8">
-              EVERYTHING I'VE BUILT.
-            </h1>
+            <SplitText as="h1" trigger="mount" delay={0.55} text={"EVERYTHING I'VE BUILT."} className="font-display text-[clamp(3.5rem,8vw,7rem)] leading-[0.9] tracking-tight text-[var(--color-text-primary)] mb-8" />
             
             <div className="aw-desc">
               <p className="font-body text-lg md:text-xl text-[var(--color-text-secondary)] max-w-2xl leading-relaxed">

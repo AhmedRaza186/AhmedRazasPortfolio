@@ -4,6 +4,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Container } from '../layout/Container';
 import { Grid } from '../layout/Grid';
+import { SplitText } from '../motion/SplitText';
 import { siteConfig } from '../../data/site';
 import { useSound } from '../../context/SoundContext';
 
@@ -81,9 +82,13 @@ export const ContactSection = () => {
               07 / CONTACT
             </div>
             
-            <h2 id="contact-heading" className="contact-anim font-display text-[clamp(3.5rem,7vw,5.5rem)] leading-[0.9] tracking-tight text-[var(--color-text-primary)] mb-6">
-              Let's work together.
-            </h2>
+            <SplitText
+              as="h2"
+              id="contact-heading"
+              text="Let's work together."
+              start="top 85%"
+              className="font-display text-[clamp(3.5rem,7vw,5.5rem)] leading-[0.95] tracking-tight text-[var(--color-text-primary)] mb-6"
+            />
             
             <p className="contact-anim font-body text-xl md:text-2xl text-[var(--color-text-secondary)] max-w-md leading-relaxed">
               Have a project, idea, or problem you'd like to discuss? Feel free to reach out.

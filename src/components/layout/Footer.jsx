@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Container } from './Container';
 import { Grid } from './Grid';
+import { SplitText } from '../motion/SplitText';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -56,8 +57,16 @@ export const Footer = () => {
         }
       });
 
+      // Giant closing line: characters rise with the scroll
+      gsap.fromTo('.footer-headline .split-unit',
+        { yPercent: 115 },
+        {
+          yPercent: 0, ease: 'none', stagger: 0.015,
+          scrollTrigger: { trigger: '.footer-headline', start: 'top 95%', end: 'top 60%', scrub: 0.8 }
+        }
+      );
+
       tl.from('.footer-meta-top', { y: 20, opacity: 0, duration: 0.6, ease: 'power2.out' })
-        .from('.footer-headline', { y: 30, opacity: 0, duration: 0.8, ease: 'power2.out' }, '-=0.4')
         .from('.footer-link', { y: 20, opacity: 0, duration: 0.6, stagger: 0.1, ease: 'power2.out' }, '-=0.4')
         .from('.footer-bottom', { y: 20, opacity: 0, duration: 0.8, ease: 'power2.out' }, '-=0.2');
 
@@ -77,9 +86,13 @@ export const Footer = () => {
               <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] inline-block"></span>
               08 / FOOTER
             </div>
-            <h2 className="footer-headline footer-anim font-display text-[clamp(3.5rem,7vw,6.5rem)] leading-[0.9] tracking-tight text-[var(--color-text-primary)]">
-              LET'S BUILD SOMETHING<br />WORTH BUILDING.
-            </h2>
+            <SplitText
+              as="h2"
+              by="char"
+              trigger="manual"
+              text={"LET'S BUILD SOMETHING\nWORTH BUILDING."}
+              className="footer-headline font-display text-[clamp(3.5rem,8.5vw,8.5rem)] leading-[0.9] tracking-tight text-[var(--color-text-primary)]"
+            />
           </div>
         </Grid>
 

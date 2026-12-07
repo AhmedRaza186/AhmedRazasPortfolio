@@ -1,7 +1,19 @@
 import React, { createContext, useContext, useRef, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import gsap from 'gsap';
+import { flushSync } from 'react-dom';
 import { useSound } from './SoundContext';
+import { projects } from '../data/projects';
+
+// Label shown on the curtain while moving to a route.
+const routeLabel = (to) => {
+  const path = String(to).split(/[?#]/)[0].replace(/\/+$/, '') || '/';
+  const [, section, slug] = path.split('/');
+  if (section === 'work' && slug) return projects.find((p) => p.slug === slug)?.title || 'Work';
+  if (section === 'writing' && slug) return 'Writing';
+  const names = { '': 'Home', work: 'Work', experience: 'Experience', journey: 'Journey', achievements: 'Achievements', writing: 'Writing', contact: 'Contact' };
+  return names[section ?? ''] ?? 'Ahmed Raza';
+};
 
 const TransitionContext = createContext();
 
@@ -15,6 +27,7 @@ export const TransitionProvider = ({ children }) => {
   const textRef = useRef(null);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [appReady, setAppReady] = useState(false);
+  const [label, setLabel] = useState('Ahmed Raza');
   const { playWhoosh, playDoorOpen, toggleSound, soundEnabled } = useSound();
 
   // Initialize GSAP positions on mount
@@ -55,12 +68,17 @@ export const TransitionProvider = ({ children }) => {
       return;
     }
 
-    setIsTransitioning(true);
+    flushSync(() => {
+      setIsTransitioning(true);
+      setLabel(routeLabel(to));
+    });
     playWhoosh();
+    const chars = textRef.current ? textRef.current.querySelectorAll('.split-unit') : [];
 
     // Reset curtain position to bottom
     gsap.set([veilRef.current, curtainRef.current], { yPercent: 100 });
-    gsap.set(textRef.current, { opacity: 0, scale: 1.2, y: 30 });
+    gsap.set(textRef.current, { opacity: 1, scale: 1, y: 0 });
+    gsap.set(chars, { yPercent: 115 });
 
     const tl = gsap.timeline({
       onComplete: () => {
@@ -82,7 +100,7 @@ export const TransitionProvider = ({ children }) => {
           });
           
           exitTl
-            .to(textRef.current, { opacity: 0, scale: 0.9, y: -20, duration: 0.3, ease: 'power3.in' })
+            .to(chars, { yPercent: -115, duration: 0.35, stagger: 0.012, ease: 'power3.in' })
             .to(curtainRef.current, { yPercent: -100, duration: 0.6, ease: 'expo.inOut' }, "<0.1")
             .to(veilRef.current, { yPercent: -100, duration: 0.6, ease: 'expo.inOut' }, "<0.15");
         }, 150);
@@ -92,7 +110,7 @@ export const TransitionProvider = ({ children }) => {
     // Bring curtain up with layered offset
     tl.to(veilRef.current, { yPercent: 0, duration: 0.6, ease: 'expo.inOut' })
       .to(curtainRef.current, { yPercent: 0, duration: 0.6, ease: 'expo.inOut' }, "-=0.45")
-      .to(textRef.current, { opacity: 1, scale: 1, y: 0, duration: 0.5, ease: 'expo.out' }, "-=0.3");
+      .to(chars, { yPercent: 0, duration: 0.55, stagger: 0.018, ease: 'expo.out' }, "-=0.35");
   };
 
   return (
@@ -144,8 +162,15 @@ export const TransitionProvider = ({ children }) => {
           )}
 
           {/* Kinetic Typography (Used during page transitions) */}
-          <div ref={textRef} className={`font-display text-4xl md:text-6xl text-[var(--color-text-primary)] tracking-tighter relative z-10 flex items-center overflow-hidden ${!appReady ? 'hidden' : ''}`}>
-            <span className="opacity-50 mr-2">AHMED</span> RAZA
+          <div ref={textRef} className={`font-display text-[clamp(3rem,9vw,8rem)] leading-none text-[var(--color-text-primary)] tracking-tighter relative z-10 flex items-center overflow-hidden ${!appReady ? 'hidden' : ''}`}>
+            <span className="sr-only">{label}</span>
+            <span aria-hidden="true" className="flex flex-wrap justify-center px-6 text-center">
+              {[...label].map((ch, i) => (
+                <span key={`${label}-${i}`} className="split-mask">
+                  <span className="split-unit">{ch === ' ' ? ' ' : ch}</span>
+                </span>
+              ))}
+            </span>
           </div>
         </div>
       </div>

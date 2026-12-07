@@ -5,6 +5,7 @@ import { Navbar } from './components/layout/Navbar';
 import { MobileDock } from './components/layout/MobileDock';
 import { CustomCursor } from './components/ui/CustomCursor';
 import { SmoothScroll } from './components/layout/SmoothScroll';
+import { ScrollProgress } from './components/motion/ScrollProgress';
 import { ChatWidget } from './components/chat/ChatWidget';
 import { FeedbackWidget } from './components/ui/FeedbackWidget';
 import { TransitionProvider } from './context/TransitionContext';
@@ -24,6 +25,7 @@ function App() {
           <TransitionProvider>
             <SmoothScroll>
               <div className="min-h-screen flex flex-col">
+                <ScrollProgress />
                 <CustomCursor />
                 <SoundToggle />
                 <Navbar />

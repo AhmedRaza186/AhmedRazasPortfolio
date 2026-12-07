@@ -7,6 +7,7 @@ import { Footer } from '../components/layout/Footer';
 import { writingArticles } from '../data/writing';
 import { useTransition } from '../context/TransitionContext';
 import { SEO } from '../components/common/SEO';
+import { SplitText } from '../components/motion/SplitText';
 
 export const Writing = () => {
   const pageRef = useRef(null);
@@ -40,9 +41,7 @@ export const Writing = () => {
             </div>
           </div>
           
-          <h1 className="writing-title font-display text-[clamp(3.5rem,7vw,5.5rem)] leading-[0.9] tracking-tight text-[var(--color-text-primary)] mb-8">
-            THOUGHTS &<br/>LEARNINGS.
-          </h1>
+          <SplitText as="h1" trigger="mount" delay={0.55} text={"THOUGHTS &\nLEARNINGS."} className="font-display text-[clamp(3.5rem,7vw,5.5rem)] leading-[0.9] tracking-tight text-[var(--color-text-primary)] mb-8" />
         </div>
 
         {/* Articles List */}

@@ -154,3 +154,35 @@
   from { opacity: 0; }
   to { opacity: 0.5; }
 }
+/* ── Motion toolkit ───────────────────────────────────────── */
+/* Word/char mask for SplitText: padding keeps descenders and accents unclipped. */
+.split-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding: 0.08em 0.02em 0.14em;
+  margin: -0.08em -0.02em -0.14em;
+}
+.split-unit {
+  display: inline-block;
+  will-change: transform;
+}
+
+/* Animated underline used on editorial links */
+.link-draw {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 100% 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.6s cubic-bezier(0.19, 1, 0.22, 1);
+}
+.link-draw:hover,
+.link-draw:focus-visible {
+  background-size: 100% 1px;
+  background-position: 0% 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .split-unit { transform: none !important; }
+  .scrub-word { opacity: 1 !important; }
+}

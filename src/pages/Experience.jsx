@@ -4,6 +4,7 @@ import { Container } from '../components/layout/Container';
 import { Footer } from '../components/layout/Footer';
 import { DotGridBackground } from '../components/ui/DotGridBackground';
 import { SEO } from '../components/common/SEO';
+import { SplitText } from '../components/motion/SplitText';
 
 const experiences = [
   {
@@ -58,9 +59,7 @@ export const Experience = () => {
             <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-text-primary)] inline-block"></span>
             EXPERIENCE
           </span>
-          <h1 className="font-display text-[clamp(3.5rem,7vw,6.5rem)] leading-[0.9] tracking-tight text-[var(--color-text-primary)]">
-            Professional <br/> Experience.
-          </h1>
+          <SplitText as="h1" trigger="mount" delay={0.55} text={"Professional\nExperience."} className="font-display text-[clamp(3.5rem,7vw,6.5rem)] leading-[0.9] tracking-tight text-[var(--color-text-primary)]" />
         </div>
 
         <div className="flex flex-col gap-12 md:gap-16">

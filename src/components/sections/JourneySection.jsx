@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useSound } from '../../context/SoundContext';
 import { Container } from '../layout/Container';
+import { SplitText } from '../motion/SplitText';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -138,9 +139,7 @@ export const JourneySection = () => {
               05 / JOURNEY
             </span>
           </div>
-          <h1 className="journey-header font-display text-[clamp(3.5rem,7vw,6.5rem)] leading-[0.9] tracking-tight mb-6">
-            How I got here.
-          </h1>
+          <SplitText as="h1" trigger="mount" delay={0.55} text={"How I got here."} className="font-display text-[clamp(3.5rem,7vw,6.5rem)] leading-[0.9] tracking-tight mb-6" />
           <p className="journey-header font-body text-xl md:text-2xl text-[var(--color-text-secondary)] max-w-2xl">
             From visual design and experimentation to building full-stack products and exploring AI-driven systems.
           </p>

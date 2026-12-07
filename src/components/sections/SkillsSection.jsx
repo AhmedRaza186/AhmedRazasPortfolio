@@ -3,6 +3,8 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Container } from '../layout/Container';
 import { Grid } from '../layout/Grid';
+import { SplitText } from '../motion/SplitText';
+import { Marquee } from '../motion/Marquee';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -61,7 +63,6 @@ export const SkillsSection = () => {
       tl.fromTo('.skills-header', { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, stagger: 0.1, ease: 'power3.out' });
 
       // 2. Main Statement
-      tl.fromTo('.skills-statement', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: 'power3.out' }, '-=0.4');
 
       // 3. Separator lines draw
       tl.fromTo('.skills-line', { scaleX: 0, transformOrigin: 'left center' }, { scaleX: 1, duration: 0.8, stagger: 0.1, ease: 'power2.inOut' }, '-=0.4');
@@ -92,10 +93,13 @@ export const SkillsSection = () => {
             <span className="text-meta text-[var(--color-text-secondary)]">WHAT I WORK WITH</span>
           </div>
           
-          <div className="skills-anim skills-statement jarvis-section col-span-4 md:col-span-12 lg:col-span-8 lg:col-start-5" data-jarvis-explain="This is the Expertise Section. Ahmed builds interfaces that feel simple, and systems that aren't.">
-            <h2 className="font-display text-[clamp(3rem,6vw,5.5rem)] leading-[1.1] tracking-tight text-[var(--color-text-primary)]">
-              I build interfaces that feel simple, and systems that aren't.
-            </h2>
+          <div className="skills-statement jarvis-section col-span-4 md:col-span-12 lg:col-span-8 lg:col-start-5" data-jarvis-explain="This is the Expertise Section. Ahmed builds interfaces that feel simple, and systems that aren't.">
+            <SplitText
+              as="h2"
+              text="I build interfaces that feel simple, and systems that aren't."
+              start="top 80%"
+              className="font-display text-[clamp(3rem,6vw,5.5rem)] leading-[1.1] tracking-tight text-[var(--color-text-primary)]"
+            />
           </div>
         </Grid>
 
@@ -128,7 +132,7 @@ export const SkillsSection = () => {
                       {item.num}
                     </span>
                     <div className="flex flex-col">
-                      <h3 className="font-display text-2xl md:text-3xl tracking-wide text-[var(--color-text-secondary)] group-hover:text-[var(--color-text-primary)] transition-colors duration-300 mb-2">
+                      <h3 className="font-display text-2xl md:text-3xl tracking-wide text-[var(--color-text-secondary)] group-hover:text-[var(--color-text-primary)] group-hover:translate-x-2 transition-all duration-500 ease-[cubic-bezier(0.19,1,0.22,1)] mb-2">
                         {item.title}
                       </h3>
                       <div className="flex items-center gap-3">
@@ -169,6 +173,17 @@ export const SkillsSection = () => {
         </Grid>
 
       </Container>
+
+      {/* Tech stack ticker, runs opposite to the hero band */}
+      <div className="mt-20 md:mt-28 py-4 border-y border-[var(--color-border-subtle)]" aria-hidden="true">
+        <Marquee
+          reverse
+          duration={50}
+          separator="/"
+          items={expertise.flatMap((e) => e.tech)}
+          itemClassName="font-meta text-sm md:text-base tracking-[0.2em] uppercase text-[var(--color-text-secondary)]"
+        />
+      </div>
     </section>
   );
 };

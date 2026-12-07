@@ -6,6 +6,7 @@ import { Container } from '../layout/Container';
 import { Grid } from '../layout/Grid';
 import { ProjectMockup } from '../micro/ProjectMockup';
 import { projects } from '../../data/projects';
+import { SplitText } from '../motion/SplitText';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -20,7 +21,7 @@ const ProjectCard = ({ project, index }) => {
         {/* Visual Block - 55% width */}
         <div className="w-full lg:w-[55%]">
           {/* Browser Window Frame Mockup */}
-          <div className="w-full rounded-xl bg-[var(--color-elevated)] border border-[var(--color-border-subtle)] shadow-2xl overflow-hidden relative transition-transform duration-700 ease-out group-hover:scale-[1.02]">
+          <div className="project-frame w-full rounded-xl bg-[var(--color-elevated)] border border-[var(--color-border-subtle)] shadow-2xl overflow-hidden relative will-change-transform">
             
             {/* Browser Chrome */}
             <div className="h-8 border-b border-[var(--color-border-subtle)] bg-[var(--color-canvas)] flex items-center px-4 gap-2">
@@ -39,7 +40,7 @@ const ProjectCard = ({ project, index }) => {
                   src={project.thumbnail} 
                   alt={project.title} 
                   loading="lazy"
-                  className="parallax-image w-[110%] h-[110%] max-w-none object-contain p-8 md:p-12 lg:p-16 transition-transform duration-700 ease-out"
+                  className="parallax-image w-[110%] h-[110%] max-w-none object-contain p-8 md:p-12 lg:p-16"
                 />
               ) : (
                 <ProjectMockup slug={project.slug} />
@@ -49,7 +50,7 @@ const ProjectCard = ({ project, index }) => {
         </div>
 
         {/* Content Block - 45% width */}
-        <div className="w-full lg:w-[45%] flex flex-col justify-center">
+        <div className="project-content w-full lg:w-[45%] flex flex-col justify-center">
           <div className="flex flex-wrap items-center gap-4 mb-4 md:mb-6 text-meta text-[var(--color-text-secondary)] transition-transform duration-500 group-hover:translate-x-1">
             <span>0{index + 1}</span>
             <span className="w-6 h-[1px] bg-[var(--color-border-strong)]"></span>
@@ -57,9 +58,12 @@ const ProjectCard = ({ project, index }) => {
           </div>
           
           <TransitionLink to={`/work/${project.slug}`} className="group/title block w-fit">
-            <h3 className="font-display text-3xl md:text-5xl lg:text-[3.5rem] mb-4 md:mb-6 leading-[1.1] transition-colors duration-300 group-hover/title:text-[var(--color-accent)]">
-              {project.title}
-            </h3>
+            <SplitText
+              as="h3"
+              text={project.title}
+              start="top 80%"
+              className="font-display text-3xl md:text-5xl lg:text-[3.5rem] mb-4 md:mb-6 leading-[1.1] transition-colors duration-300 group-hover/title:text-[var(--color-accent)]"
+            />
           </TransitionLink>
           
           <p className="font-body text-[var(--color-text-secondary)] text-base md:text-lg mb-6 leading-relaxed">
@@ -141,17 +145,22 @@ export const WorkSection = () => {
         ease: 'power3.out'
       });
 
-      // Project Cards Reveal
-      gsap.utils.toArray('.project-card').forEach((card) => {
-        gsap.from(card, {
-          scrollTrigger: {
-            trigger: card,
-            start: 'top 85%',
-          },
-          y: 60,
-          opacity: 0,
-          duration: 1,
-          ease: 'power3.out'
+      // Project frames grow into place as they scroll in (scrubbed)
+      gsap.utils.toArray('.project-frame').forEach((frame) => {
+        gsap.fromTo(frame,
+          { scale: 0.84, yPercent: 8, opacity: 0.4 },
+          {
+            scale: 1, yPercent: 0, opacity: 1, ease: 'none',
+            scrollTrigger: { trigger: frame, start: 'top bottom', end: 'top 40%', scrub: 0.8 }
+          }
+        );
+      });
+
+      // Card copy staggers in after the title mask reveal
+      gsap.utils.toArray('.project-content').forEach((content) => {
+        gsap.from(content.querySelectorAll(':scope > *:not(a)'), {
+          scrollTrigger: { trigger: content, start: 'top 80%' },
+          y: 24, opacity: 0, duration: 0.9, stagger: 0.08, ease: 'power3.out', delay: 0.15
         });
       });
 
@@ -188,9 +197,14 @@ export const WorkSection = () => {
                 <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] inline-block"></span>
                 SELECTED WORK / 2025—2026
               </span>
-              <h2 className="work-header-element font-display text-[clamp(4rem,7vw,6rem)] leading-[0.9] tracking-tight">
-                WORK
-              </h2>
+              <SplitText
+                as="h2"
+                by="char"
+                text="WORK"
+                stagger={0.07}
+                duration={1.3}
+                className="font-display text-[clamp(4rem,12vw,11rem)] leading-[0.85] tracking-tight"
+              />
               <p className="work-header-element font-body text-lg md:text-2xl text-[var(--color-text-secondary)] max-w-lg leading-relaxed">
                 Selected products and experiments I've built across AI, automation, commerce, and full-stack development.
               </p>

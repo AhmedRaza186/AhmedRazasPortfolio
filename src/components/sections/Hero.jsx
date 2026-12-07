@@ -8,6 +8,11 @@ import { Grid } from '../layout/Grid';
 import { Button } from '../ui/Button';
 import { Magnetic } from '../ui/Magnetic';
 import { siteConfig } from '../../data/site';
+import { SplitText } from '../motion/SplitText';
+import { Marquee } from '../motion/Marquee';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
 
 let heroAnimPlayed = false;
 
@@ -23,7 +28,7 @@ export const Hero = () => {
       // Initial states MUST be set immediately before the user even clicks enter!
       if (!heroAnimPlayed) {
         gsap.set(q('.hero-meta'), { opacity: 0, y: 10 });
-        gsap.set(q('.hero-title-line'), { opacity: 0, y: 40, rotateX: -10 });
+        gsap.set(q('.hero-title-line .split-unit'), { yPercent: 115, rotate: 4 });
         gsap.set(q('.hero-desc'), { opacity: 0, y: 20 });
         gsap.set(q('.hero-cta'), { opacity: 0, y: 20 });
         gsap.set(q('.hero-image-container'), { clipPath: 'inset(100% 0% 0% 0%)' });
@@ -35,6 +40,7 @@ export const Hero = () => {
       // If they prefer reduced motion, or if we've already played it, just show it.
       if (prefersReducedMotion || (heroAnimPlayed && appReady)) {
         gsap.set(q('.animate-item'), { opacity: 1, y: 0, clipPath: 'inset(0% 0% 0% 0%)', scale: 1, rotateX: 0 });
+        gsap.set(q('.hero-title-line .split-unit'), { yPercent: 0, rotate: 0 });
         if (heroAnimPlayed) window.dispatchEvent(new CustomEvent('hero-image-revealed'));
         return;
       }
@@ -48,7 +54,7 @@ export const Hero = () => {
       const introDelay = 0.2; 
 
       tl.to(q('.hero-meta'), { opacity: 1, y: 0, duration: 0.8, stagger: 0.1, delay: introDelay })
-        .to(q('.hero-title-line'), { opacity: 1, y: 0, rotateX: 0, duration: 1, stagger: 0.1 }, '-=0.6')
+        .to(q('.hero-title-line .split-unit'), { yPercent: 0, rotate: 0, duration: 1.3, stagger: 0.07, ease: 'expo.out' }, '-=0.6')
         .to(q('.hero-desc'), { opacity: 1, y: 0, duration: 0.8 }, '-=0.6')
         .to(q('.hero-cta'), { opacity: 1, y: 0, duration: 0.8, stagger: 0.1 }, '-=0.6')
         .to(q('.hero-image-container'), { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.2, ease: 'power4.inOut' }, '-=0.8')
@@ -68,6 +74,43 @@ export const Hero = () => {
     };
   }, [appReady]); // Rerun when appReady changes
 
+  // Mouse parallax on the portrait + scroll-out drift of the headline.
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const el = heroRef.current;
+    const ctx = gsap.context(() => {
+      gsap.to('.hero-scroll-copy', {
+        yPercent: -18, opacity: 0.25, ease: 'none',
+        scrollTrigger: { trigger: el, start: 'top top', end: 'bottom top', scrub: true },
+      });
+      gsap.to('.hero-parallax', {
+        yPercent: 10, ease: 'none',
+        scrollTrigger: { trigger: el, start: 'top top', end: 'bottom top', scrub: true },
+      });
+    }, el);
+
+    if (!window.matchMedia('(pointer: fine)').matches) return () => ctx.revert();
+    const img = el.querySelector('.hero-tilt');
+    const copy = el.querySelector('.hero-title-wrap');
+    const ix = gsap.quickTo(img, 'x', { duration: 0.9, ease: 'power3.out' });
+    const iy = gsap.quickTo(img, 'y', { duration: 0.9, ease: 'power3.out' });
+    const ir = gsap.quickTo(img, 'rotate', { duration: 0.9, ease: 'power3.out' });
+    const cx = gsap.quickTo(copy, 'x', { duration: 1.2, ease: 'power3.out' });
+    const onMove = (e) => {
+      const nx = e.clientX / window.innerWidth - 0.5;
+      const ny = e.clientY / window.innerHeight - 0.5;
+      ix(nx * 22); iy(ny * 18); ir(nx * 1.5); cx(nx * -10);
+    };
+    const onLeave = () => { ix(0); iy(0); ir(0); cx(0); };
+    el.addEventListener('mousemove', onMove);
+    el.addEventListener('mouseleave', onLeave);
+    return () => {
+      el.removeEventListener('mousemove', onMove);
+      el.removeEventListener('mouseleave', onLeave);
+      ctx.revert();
+    };
+  }, []);
+
   const handleWhatsApp = () => {
     window.open('https://wa.me/923320397145?text=Hi%20Ahmed%2C%20I%27d%20like%20to%20discuss%20a%20project.', '_blank', 'noopener,noreferrer');
   };
@@ -83,7 +126,7 @@ export const Hero = () => {
         <Grid className="items-end">
 
           {/* Left Column - Content */}
-          <div className="col-span-4 md:col-span-8 lg:col-span-7 flex flex-col z-10 jarvis-section" data-jarvis-explain="Ahmed builds digital products from idea to deployment. He is a Full Stack Developer based in Karachi, Pakistan.">
+          <div className="hero-scroll-copy col-span-4 md:col-span-8 lg:col-span-7 flex flex-col z-10 jarvis-section" data-jarvis-explain="Ahmed builds digital products from idea to deployment. He is a Full Stack Developer based in Karachi, Pakistan.">
 
             {/* Metadata */}
             <div className="flex flex-wrap items-center gap-4 mb-10 md:mb-12">
@@ -99,9 +142,9 @@ export const Hero = () => {
             </div>
 
             {/* Headline */}
-            <h2 className="font-display text-[clamp(3rem,6vw,5.5rem)] leading-[1.1] tracking-tight mb-8 md:mb-10" style={{ perspective: '1000px' }}>
-              <div className="hero-title-line animate-item origin-bottom">I build digital products</div>
-              <div className="hero-title-line animate-item origin-bottom text-[var(--color-text-secondary)]">from idea to deployment.</div>
+            <h2 className="hero-title-wrap font-display text-[clamp(3rem,6vw,5.5rem)] leading-[1.1] tracking-tight mb-8 md:mb-10">
+              <SplitText text="I build digital products" trigger="manual" className="hero-title-line block" />
+              <SplitText text="from idea to deployment." trigger="manual" className="hero-title-line block text-[var(--color-text-secondary)]" />
             </h2>
 
             {/* Description */}
@@ -139,6 +182,7 @@ export const Hero = () => {
 
           {/* Right Column - Image (Background on mobile, Grid on desktop) */}
           <div className="absolute inset-0 w-full h-full -z-10 lg:z-auto lg:relative lg:col-span-4 lg:col-start-9 group pointer-events-none lg:pointer-events-auto jarvis-section" data-jarvis-explain="This is a portrait of Ahmed Raza.">
+            <div className="hero-parallax w-full h-full"><div className="hero-tilt w-full h-full will-change-transform">
             <div className="hero-image-container animate-item relative w-full h-full lg:aspect-[3/4] overflow-hidden lg:rounded-sm bg-transparent lg:bg-[var(--color-border-subtle)]">
               <img
                 src="/assets/personal/ahmedRazaPhoto.jpg"
@@ -146,6 +190,7 @@ export const Hero = () => {
                 className="hero-image animate-item w-full h-full object-cover object-[center_top] grayscale opacity-15 lg:opacity-100 group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700 ease-out"
               />
             </div>
+            </div></div>
             {/* Subtle decorative element */}
             <div className="hero-meta animate-item absolute -bottom-6 -right-6 w-24 h-24 border border-[var(--color-border-subtle)] rounded-full hidden lg:block -z-10"></div>
           </div>
@@ -153,6 +198,15 @@ export const Hero = () => {
         </Grid>
       </Container>
     </section>
+
+    {/* Kinetic band: follows scroll speed and direction */}
+    <div className="border-y border-[var(--color-border-subtle)] py-5 md:py-7 mb-16 md:mb-24" aria-hidden="true">
+      <Marquee
+        items={['Full Stack Developer', 'React', 'Node.js', 'PostgreSQL', 'AI Agents', 'Product Thinking', 'Karachi, PK']}
+        duration={38}
+        itemClassName="font-display text-[clamp(2rem,5vw,4.5rem)] leading-none tracking-tight text-[var(--color-text-primary)]"
+      />
+    </div>
     </>
   );
 };
