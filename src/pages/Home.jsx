@@ -8,8 +8,21 @@ import { ContactSection } from '../components/sections/ContactSection';
 import { PortfolioGuide } from '../components/guide/PortfolioGuide';
 import { Footer } from '../components/layout/Footer';
 import { SEO } from '../components/common/SEO';
+import { ClientHome } from '../components/client/ClientHome';
+import { usePersona } from '../context/PersonaContext';
 
 export const Home = () => {
+  const { persona } = usePersona();
+
+  if (persona === 'client') {
+    return (
+      <>
+        <SEO />
+        <ClientHome />
+      </>
+    );
+  }
+
   return (
     <>
       <SEO />

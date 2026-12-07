@@ -21,6 +21,29 @@ class SoundEngine {
     }
   }
 
+  // TV channel switch: short burst of band-passed white noise
+  playStatic() {
+    if (!this.ctx || this.ctx.state === 'suspended') return;
+    const len = Math.floor(this.ctx.sampleRate * 0.35);
+    const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    const band = this.ctx.createBiquadFilter();
+    band.type = 'bandpass';
+    band.frequency.value = 2400;
+    band.Q.value = 0.7;
+    const gain = this.ctx.createGain();
+    const t = this.ctx.currentTime;
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.06, t + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+    src.connect(band); band.connect(gain); gain.connect(this.ctx.destination);
+    src.start(t);
+    src.stop(t + 0.36);
+  }
+
   // Soft thud for hovering on magnetic elements
   playHover() {
     if (!this.ctx || this.ctx.state === 'suspended') return;

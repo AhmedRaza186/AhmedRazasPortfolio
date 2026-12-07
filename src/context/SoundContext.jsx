@@ -43,12 +43,16 @@ export const SoundProvider = ({ children }) => {
     if (soundEnabledRef.current) soundEngine.playAlarm();
   };
 
+  const playStatic = () => {
+    if (soundEnabledRef.current) soundEngine.playStatic();
+  };
+
   const playLightRay = () => {
     if (soundEnabledRef.current) soundEngine.playLightRay();
   };
 
   return (
-    <SoundContext.Provider value={{ soundEnabled, toggleSound, playHover, playWhoosh, playPing, playDoorOpen, playLightRay, playAlarm }}>
+    <SoundContext.Provider value={{ soundEnabled, toggleSound, playHover, playWhoosh, playPing, playDoorOpen, playLightRay, playAlarm, playStatic }}>
       {children}
     </SoundContext.Provider>
   );

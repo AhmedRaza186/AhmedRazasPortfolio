@@ -9,6 +9,8 @@ import { ScrollProgress } from './components/motion/ScrollProgress';
 import { ChatWidget } from './components/chat/ChatWidget';
 import { FeedbackWidget } from './components/ui/FeedbackWidget';
 import { TransitionProvider } from './context/TransitionContext';
+import { PersonaProvider } from './context/PersonaContext';
+import { PersonaModal } from './components/persona/PersonaSwitch';
 import { SoundProvider } from './context/SoundContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { SoundToggle } from './components/ui/SoundToggle';
@@ -22,6 +24,7 @@ function App() {
     <HelmetProvider>
       <ThemeProvider>
         <SoundProvider>
+          <PersonaProvider>
           <TransitionProvider>
             <SmoothScroll>
               <div className="min-h-screen flex flex-col">
@@ -38,9 +41,11 @@ function App() {
                 <EasterEgg />
                 <IOSInstallPrompt />
                 <JarvisCore />
+                <PersonaModal />
               </div>
             </SmoothScroll>
           </TransitionProvider>
+          </PersonaProvider>
         </SoundProvider>
       </ThemeProvider>
     </HelmetProvider>

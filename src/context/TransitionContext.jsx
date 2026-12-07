@@ -3,6 +3,8 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import gsap from 'gsap';
 import { flushSync } from 'react-dom';
 import { useSound } from './SoundContext';
+import { usePersona } from './PersonaContext';
+import { PersonaPicker } from '../components/persona/PersonaPicker';
 import { projects } from '../data/projects';
 
 // Label shown on the curtain while moving to a route.
@@ -29,6 +31,7 @@ export const TransitionProvider = ({ children }) => {
   const [appReady, setAppReady] = useState(false);
   const [label, setLabel] = useState('Ahmed Raza');
   const { playWhoosh, playDoorOpen, toggleSound, soundEnabled } = useSound();
+  const { setPersona, linked } = usePersona();
 
   // Initialize GSAP positions on mount
   React.useEffect(() => {
@@ -38,15 +41,17 @@ export const TransitionProvider = ({ children }) => {
     gsap.set(textRef.current, { opacity: 0, scale: 1.2, y: 30 });
   }, []);
 
-  const handleInitialEnter = () => {
-    if (!soundEnabled) toggleSound();
-    
-    // Play the door opening sound
-    import('../utils/soundEngine').then(({ soundEngine }) => {
-      soundEngine.init();
-      soundEngine.resume();
-      soundEngine.playDoorOpen();
-    });
+  const handleInitialEnter = ({ silent = false } = {}) => {
+    if (!silent) {
+      if (!soundEnabled) toggleSound();
+
+      // Play the door opening sound (needs the click as a user gesture)
+      import('../utils/soundEngine').then(({ soundEngine }) => {
+        soundEngine.init();
+        soundEngine.resume();
+        soundEngine.playDoorOpen();
+      });
+    }
 
     setAppReady(true);
     
@@ -60,6 +65,19 @@ export const TransitionProvider = ({ children }) => {
       }
     });
   };
+
+  const handlePick = (id) => {
+    setPersona(id);
+    handleInitialEnter();
+  };
+
+  // A shared ?for=<persona> link has already chosen: open straight away, without sound
+  // (browsers block audio before the first click).
+  React.useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time open for shared links
+    if (linked) handleInitialEnter({ silent: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const navigateWithTransition = (to) => {
     // If we are already on that path, don't do anything
@@ -135,29 +153,10 @@ export const TransitionProvider = ({ children }) => {
           {/* Subtle noise texture */}
           <div className="absolute inset-0 opacity-[0.03] pointer-events-none mix-blend-difference" style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`, backgroundSize: '150px' }}></div>
           
-          {/* Initial Click to Enter Button */}
-          {!appReady && (
-            <div className="relative w-full max-w-[600px] flex flex-col items-center z-20">
-              <div className="absolute top-[50%] left-0 right-0 h-[1px] bg-[var(--color-border-subtle)] -z-20 -translate-y-1/2"></div>
-              
-              <button 
-                className="group relative flex flex-col items-center focus:outline-none bg-[var(--color-canvas)] px-8 py-4 cursor-pointer"
-                onClick={handleInitialEnter}
-              >
-                <div className="absolute top-[50%] left-1/2 -translate-x-1/2 -translate-y-1/2 h-[1px] bg-[var(--color-border-strong)] transition-all duration-700 ease-out w-0 group-hover:w-[150%] -z-10"></div>
-                <div className="absolute top-[50%] left-1/2 -translate-x-1/2 -translate-y-1/2 h-[3px] w-0 bg-[var(--color-accent)] opacity-0 group-hover:opacity-100 group-hover:w-[100px] transition-all duration-700 shadow-[0_0_12px_rgba(49,87,255,0.8)] -z-10"></div>
-                <div className="absolute top-[50%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-2 h-2 rounded-full border border-[var(--color-border-strong)] bg-[var(--color-canvas)] group-hover:border-[var(--color-accent)] group-hover:bg-[var(--color-accent)] transition-all duration-300 group-hover:scale-150"></div>
-                
-                <div className="text-meta text-[var(--color-text-secondary)] mb-4 group-hover:text-[var(--color-text-primary)] transition-colors duration-300 bg-[var(--color-canvas)] px-4">
-                  00
-                </div>
-                <h4 className="font-display text-3xl tracking-wide group-hover:text-[var(--color-text-primary)] transition-colors duration-300 mb-2 bg-[var(--color-canvas)] px-4">
-                  ENTER
-                </h4>
-                <p className="font-body text-base text-[var(--color-text-secondary)] group-hover:text-[var(--color-text-primary)] transition-colors duration-300 whitespace-nowrap bg-[var(--color-canvas)] px-4">
-                  Click to initialize system.
-                </p>
-              </button>
+          {/* Persona gate: "Who's visiting?" */}
+          {!appReady && !linked && (
+            <div className="relative z-20 w-full max-h-full overflow-y-auto py-10" data-lenis-prevent>
+              <PersonaPicker onPick={handlePick} />
             </div>
           )}
 

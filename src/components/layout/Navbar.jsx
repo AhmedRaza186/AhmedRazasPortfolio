@@ -4,6 +4,7 @@ import { Container } from './Container';
 import { Logo } from '../common/Logo';
 import { siteConfig } from '../../data/site';
 import { ThemeToggle } from '../ui/ThemeToggle';
+import { PersonaChip } from '../persona/PersonaSwitch';
 
 export const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -73,12 +74,14 @@ export const Navbar = () => {
           >
             DOWNLOAD CV ↗
           </a>
-          
+
+          <PersonaChip />
           <ThemeToggle />
         </nav>
 
         {/* Mobile Actions */}
-        <div className="md:hidden flex items-center space-x-4 z-50">
+        <div className="md:hidden flex items-center space-x-3 z-50">
+          <PersonaChip />
           <a
             href={siteConfig.cvUrl}
             download="Ahmed_Raza_CV.pdf"
