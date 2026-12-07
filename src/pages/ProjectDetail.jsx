@@ -9,7 +9,7 @@ import { Footer } from '../components/layout/Footer';
 import { DemoMedia } from '../components/projects/DemoMedia';
 import { SEO } from '../components/common/SEO';
 import { SplitText, ScrubText } from '../components/motion/SplitText';
-import { ReelPlayer } from '../components/client/ReelsSection';
+import { ReelPlayer, ReelCard } from '../components/client/ReelsSection';
 import { usePersona } from '../context/PersonaContext';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -270,7 +270,7 @@ export const ProjectDetail = () => {
           <div className={`${wrap} w-full mb-10`}>
             <Label>THE SCREENS · {shots.length}</Label>
           </div>
-          <div className="overflow-x-auto lg:overflow-visible [scrollbar-width:none]" data-lenis-prevent-wheel>
+          <div className="overflow-x-auto lg:overflow-visible [scrollbar-width:none]" data-lenis-prevent-horizontal>
             <div ref={trackRef} className="flex gap-6 md:gap-10 px-5 md:px-10 w-max will-change-transform">
               {shots.map((src, i) => (
                 <Frame key={src} src={src} alt={`${project.title} screen ${i + 1}`} className="w-[82vw] md:w-[60vw] lg:w-[min(58vw,960px)] shrink-0" />
@@ -322,17 +322,10 @@ export const ProjectDetail = () => {
               BEHIND THE BUILD
             </div>
             <h2 className="font-display text-[clamp(2.5rem,5vw,4.5rem)] leading-none mb-12">Watch it get built.</h2>
-            <ul className="flex gap-4 md:gap-5 overflow-x-auto pb-2 [scrollbar-width:none]" data-lenis-prevent-wheel>
+            <ul className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5" role="list">
               {projectReels.map((r, i) => (
-                <li key={r.slug} className="shrink-0 w-[58vw] sm:w-[240px]">
-                  <button type="button" onClick={() => setReelOpen(i)} className="group block w-full text-left" aria-label={`Play: ${r.title}`}>
-                    <div className="relative aspect-[9/16] rounded-xl overflow-hidden bg-white/5">
-                      <img src={`/assets/reels/${r.slug}.jpg`} alt="" loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.05]" />
-                      <span className="absolute inset-0 m-auto w-12 h-12 rounded-full bg-white/90 text-black grid place-items-center opacity-0 group-hover:opacity-100 transition-opacity">▶</span>
-                    </div>
-                    <div className="mt-3 font-meta text-[10px] tracking-widest text-white/45">{r.series.toUpperCase()}</div>
-                    <div className="font-body text-sm text-white/85">{r.title}</div>
-                  </button>
+                <li key={r.slug}>
+                  <ReelCard reel={r} dark onOpen={() => setReelOpen(i)} />
                 </li>
               ))}
             </ul>

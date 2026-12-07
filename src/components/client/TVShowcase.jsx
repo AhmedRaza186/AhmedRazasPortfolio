@@ -217,7 +217,7 @@ export const TVShowcase = () => {
             </div>
 
             {/* Channel strip */}
-            <div className="mt-4 md:mt-6 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]" role="tablist" aria-label="Channels">
+            <div className="mt-4 md:mt-6 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]" data-lenis-prevent-horizontal role="tablist" aria-label="Channels">
               {channels.map((p, n) => (
                 <button
                   key={p.slug}

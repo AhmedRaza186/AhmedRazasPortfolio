@@ -176,7 +176,7 @@ export const Work = () => {
         </Grid>
 
         {/* Filter Row */}
-        <div className="mb-20 overflow-x-auto no-scrollbar border-b border-[var(--color-border-subtle)] pb-4 flex gap-6 md:gap-10">
+        <div data-lenis-prevent-horizontal className="mb-20 overflow-x-auto no-scrollbar border-b border-[var(--color-border-subtle)] pb-4 flex gap-6 md:gap-10">
           {FILTERS.map(filter => (
             <button
               key={filter}
