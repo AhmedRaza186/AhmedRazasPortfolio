@@ -7,7 +7,7 @@ import { SplitText } from '../motion/SplitText';
 
 const BASE = '/assets/reels';
 
-const Player = ({ reel, startLang, onClose, onStep }) => {
+export const ReelPlayer = ({ reel, startLang, onClose, onStep }) => {
   const [lang, setLang] = useState(reel.en ? startLang : 'ur');
   const videoRef = useRef(null);
   const lenis = useLenis();
@@ -136,7 +136,7 @@ export const ReelsSection = () => {
           ))}
         </ul>
       </div>
-      {open !== null && <Player reel={reels[open]} startLang={startLang} onClose={() => setOpen(null)} onStep={step} key={reels[open].slug} />}
+      {open !== null && <ReelPlayer reel={reels[open]} startLang={startLang} onClose={() => setOpen(null)} onStep={step} key={reels[open].slug} />}
     </section>
   );
 };

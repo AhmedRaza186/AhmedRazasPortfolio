@@ -1,418 +1,415 @@
-import React, { useEffect, useRef, useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { TransitionLink } from '../components/ui/TransitionLink';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { TransitionLink } from '../components/ui/TransitionLink';
 import { projects } from '../data/projects';
-import { Container } from '../components/layout/Container';
-import { Grid } from '../components/layout/Grid';
+import { reels } from '../data/reels';
 import { Footer } from '../components/layout/Footer';
 import { DemoMedia } from '../components/projects/DemoMedia';
-import { TripleMonitorShowcase } from '../components/projects/TripleMonitorShowcase';
 import { SEO } from '../components/common/SEO';
-import { SplitText } from '../components/motion/SplitText';
+import { SplitText, ScrubText } from '../components/motion/SplitText';
+import { ReelPlayer } from '../components/client/ReelsSection';
+import { usePersona } from '../context/PersonaContext';
 
 gsap.registerPlugin(ScrollTrigger);
+
+const wrap = 'max-w-[1400px] mx-auto px-5 md:px-10';
+const isLogo = (src = '') => /logo|\.svg$/i.test(src);
+
+const Label = ({ children, className = '' }) => (
+  <div className={`text-meta text-[var(--color-text-secondary)] flex items-center gap-3 ${className}`}>
+    <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] inline-block" />
+    {children}
+  </div>
+);
+
+/** Counts up the numeric part of a metric ("393", "20+", "4–7") when it scrolls in. */
+const Metric = ({ value, label }) => {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const m = String(value).match(/^(\d+)(.*)$/);
+    if (!m || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const el = ref.current;
+    const end = Number(m[1]);
+    const obj = { n: 0 };
+    el.textContent = `0${m[2]}`;
+    const tween = gsap.to(obj, {
+      n: end,
+      duration: 1.6,
+      ease: 'power3.out',
+      scrollTrigger: { trigger: el, start: 'top 90%', once: true },
+      onUpdate: () => (el.textContent = `${Math.round(obj.n)}${m[2]}`),
+    });
+    return () => tween.kill();
+  }, [value]);
+  return (
+    <div className="cs-metric border-t border-[var(--color-border-strong)] pt-5">
+      <div ref={ref} className="font-display text-[clamp(2.75rem,6vw,5rem)] leading-none tabular-nums text-[var(--color-text-primary)]">
+        {value}
+      </div>
+      <div className="mt-3 font-body text-sm md:text-base text-[var(--color-text-secondary)]">{label}</div>
+    </div>
+  );
+};
+
+/** Browser-window frame around a screenshot. */
+const Frame = ({ src, alt, className = '' }) => (
+  <div className={`rounded-xl overflow-hidden bg-[var(--color-elevated)] border border-[var(--color-border-subtle)] shadow-[0_30px_80px_-30px_rgba(0,0,0,0.35)] ${className}`}>
+    <div className="h-7 flex items-center gap-1.5 px-3 border-b border-[var(--color-border-subtle)] bg-[var(--color-canvas)]">
+      <span className="w-2.5 h-2.5 rounded-full bg-[#FF5F57]" />
+      <span className="w-2.5 h-2.5 rounded-full bg-[#FEBC2E]" />
+      <span className="w-2.5 h-2.5 rounded-full bg-[#28C840]" />
+    </div>
+    <img src={src} alt={alt} loading="lazy" className="block w-full h-auto" />
+  </div>
+);
 
 export const ProjectDetail = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
   const pageRef = useRef(null);
+  const galleryRef = useRef(null);
+  const trackRef = useRef(null);
+  const { region } = usePersona();
+  const [reelOpen, setReelOpen] = useState(null);
 
-  const projectIndex = useMemo(() => projects.findIndex(p => p.slug === slug), [slug]);
-  const project = projectIndex !== -1 ? projects[projectIndex] : null;
-  const nextProject = projectIndex !== -1 ? projects[(projectIndex + 1) % projects.length] : null;
+  const index = useMemo(() => projects.findIndex((p) => p.slug === slug), [slug]);
+  const project = index !== -1 ? projects[index] : null;
+  const next = index !== -1 ? projects[(index + 1) % projects.length] : null;
+  const projectReels = useMemo(() => reels.filter((r) => r.project === slug), [slug]);
 
-  useEffect(() => {
-    if (!project) return;
-    
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) {
-      gsap.set('.cs-anim, .cs-image-anim', { opacity: 1, y: 0, clipPath: 'inset(0% 0% 0% 0%)', scale: 1 });
-      return;
-    }
+  const shots = project?.uiScreenshots?.filter(Boolean) || [];
+  const cover = shots[0] || project?.thumbnail;
+  const coverIsLogo = !shots[0] && isLogo(project?.thumbnail);
+  const nextCover = next?.uiScreenshots?.[0] || next?.thumbnail;
 
-    let ctx = gsap.context(() => {
-      // Header Sequence
-      const tl = gsap.timeline();
-      tl.from('.cs-nav', { y: -10, opacity: 0, duration: 0.6, ease: 'power2.out' })
-        .from('.cs-meta-top', { y: 20, opacity: 0, duration: 0.6, ease: 'power2.out' }, '-=0.4')
-        .from('.cs-title', { y: 30, opacity: 0, duration: 0.8, ease: 'power2.out' }, '-=0.4')
-        .from('.cs-desc-meta', { y: 20, opacity: 0, duration: 0.6, stagger: 0.1, ease: 'power2.out' }, '-=0.4');
+  useLayoutEffect(() => {
+    if (!project || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const ctx = gsap.context(() => {
+      // Cover: image eases in, then drifts and zooms as the page scrolls away.
+      gsap.fromTo('.cs-cover-img', { scale: 1.25 }, { scale: 1.05, duration: 2, ease: 'expo.out', delay: 0.4 });
+      gsap.to('.cs-cover-img-wrap', {
+        scale: 1.15, yPercent: 12, ease: 'none',
+        scrollTrigger: { trigger: '.cs-cover', start: 'top top', end: 'bottom top', scrub: true },
+      });
+      gsap.to('.cs-cover-copy', {
+        yPercent: -30, opacity: 0, ease: 'none',
+        scrollTrigger: { trigger: '.cs-cover', start: 'top top', end: '70% top', scrub: true },
+      });
+      gsap.from('.cs-cover-fade', { y: 24, opacity: 0, duration: 1, stagger: 0.1, ease: 'power3.out', delay: 1 });
 
-      // Hero Image Reveal
-      if (document.querySelector('.cs-image-container')) {
-        tl.fromTo('.cs-image-container', 
-          { clipPath: 'inset(100% 0% 0% 0%)' }, 
-          { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.2, ease: 'power4.inOut' }, 
-          '-=0.6'
-        ).from('.cs-image', { scale: 1.1, duration: 1.2, ease: 'power4.inOut' }, '-=1.2');
-      }
+      gsap.utils.toArray('.cs-reveal').forEach((el) =>
+        gsap.from(el, { y: 40, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 85%' } })
+      );
+      gsap.from('.cs-metric', { y: 30, opacity: 0, duration: 0.9, stagger: 0.1, ease: 'power3.out', scrollTrigger: { trigger: '.cs-metrics', start: 'top 85%' } });
+      gsap.from('.cs-feature', { y: 30, opacity: 0, duration: 0.8, stagger: 0.08, ease: 'power3.out', scrollTrigger: { trigger: '.cs-features', start: 'top 80%' } });
 
-      // Scroll Sections
-      const sections = gsap.utils.toArray('.cs-section');
-      sections.forEach(sec => {
-        gsap.from(sec, {
-          y: 40,
-          opacity: 0,
-          duration: 0.8,
-          ease: 'power3.out',
+      // Gallery: pinned horizontal scroll on desktop.
+      const mm = gsap.matchMedia();
+      mm.add('(min-width: 1024px)', () => {
+        const track = trackRef.current;
+        if (!track) return;
+        const distance = () => Math.max(0, track.scrollWidth - window.innerWidth + 80);
+        if (distance() < 50) return;
+        gsap.to(track, {
+          x: () => -distance(),
+          ease: 'none',
           scrollTrigger: {
-            trigger: sec,
-            start: 'top 85%',
-          }
+            trigger: galleryRef.current,
+            start: 'top top',
+            end: () => `+=${distance()}`,
+            pin: true,
+            scrub: 0.8,
+            invalidateOnRefresh: true,
+          },
         });
       });
 
-      // Gallery Stagger
-      const galleryItems = gsap.utils.toArray('.cs-gallery-item');
-      if (galleryItems.length > 0) {
-        gsap.from(galleryItems, {
-          y: 40,
-          opacity: 0,
-          duration: 1,
-          stagger: 0.15,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: '.cs-gallery-grid',
-            start: 'top 85%',
-          }
-        });
-      }
-
-      // Stagger features
-      const featureItems = gsap.utils.toArray('.cs-feature-item');
-      if (featureItems.length > 0) {
-        gsap.from(featureItems, {
-          y: 20,
-          opacity: 0,
-          duration: 0.6,
-          stagger: 0.1,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: '.cs-features-grid',
-            start: 'top 80%',
-          }
-        });
-      }
-
-      // Parallax Effect for Images
-      gsap.utils.toArray('.parallax-image').forEach((img) => {
-        gsap.fromTo(img, 
-          { yPercent: -15 },
-          {
-            yPercent: 15,
-            ease: "none",
-            scrollTrigger: {
-              trigger: img.parentElement,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: true
-            }
-          }
-        );
+      // Next project: image zooms out as it arrives.
+      gsap.fromTo('.cs-next-img', { scale: 1.3 }, {
+        scale: 1, ease: 'none',
+        scrollTrigger: { trigger: '.cs-next', start: 'top bottom', end: 'bottom bottom', scrub: true },
       });
     }, pageRef);
-
-    return () => ctx.revert();
+    // Images change the page height after load.
+    const id = setTimeout(() => ScrollTrigger.refresh(), 800);
+    return () => {
+      clearTimeout(id);
+      ctx.revert();
+    };
   }, [project]);
 
   if (!project) {
     return (
-      <div className="min-h-screen bg-[var(--color-canvas)] flex flex-col justify-center items-center">
-        <Container>
-          <div className="text-center">
-            <h1 className="font-display text-5xl md:text-7xl mb-8">PROJECT NOT FOUND</h1>
-            <button 
-              onClick={() => navigate('/work')}
-              className="font-meta text-xs tracking-widest text-[var(--color-text-primary)] hover:text-[var(--color-accent)] transition-colors"
-            >
-              ← BACK TO WORK
-            </button>
-          </div>
-        </Container>
+      <div className="min-h-screen bg-[var(--color-canvas)] flex flex-col justify-center items-center text-center px-6">
+        <h1 className="font-display text-5xl md:text-7xl mb-8">Project not found</h1>
+        <button onClick={() => navigate('/work')} className="font-meta text-xs tracking-widest hover:text-[var(--color-accent)]">
+          ← BACK TO WORK
+        </button>
       </div>
     );
   }
 
-  const { caseStudy } = project;
+  const cs = project.caseStudy || {};
+  const links = [
+    project.liveUrl && { href: project.liveUrl, label: 'Visit live site' },
+    project.githubUrl && { href: project.githubUrl, label: 'Source code' },
+    project.linkedinUrl && { href: project.linkedinUrl, label: 'LinkedIn post' },
+  ].filter(Boolean);
+  const startLang = region && region !== 'PK' ? 'en' : 'ur';
+  const stepReel = (dir) => setReelOpen((i) => (i + dir + projectReels.length) % projectReels.length);
 
   return (
-    <div ref={pageRef} className="bg-[var(--color-canvas)] min-h-screen pt-8 md:pt-12">
-      <SEO 
-        title={project.title} 
-        description={project.description || `Case study for ${project.title}`} 
-        image={project.thumbnail}
-      />
-      
-      {/* Top Navigation */}
-      <Container className="mb-16 md:mb-24">
-        <button 
-          onClick={() => navigate('/work')}
-          className="cs-nav font-meta text-xs tracking-widest text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-colors focus:outline-none flex items-center gap-2"
-        >
-          ← BACK TO WORK
-        </button>
-      </Container>
+    <div ref={pageRef} className="bg-[var(--color-canvas)] -mt-24 md:-mt-32">
+      <SEO title={project.title} description={project.description || `Case study for ${project.title}`} image={project.thumbnail} />
 
-      {/* Project Header */}
-      <Container className="mb-16 md:mb-24 jarvis-section" data-jarvis-explain={`This is ${project.title}, a ${project.category} project from ${project.year}. ${project.description || ''}`}>
-        <Grid>
-          <div className="col-span-4 md:col-span-12 lg:col-span-10">
-            {/* Logo */}
-            <div className="cs-meta-top mb-12">
-               {project.logo ? (
-                 <img src={project.logo} alt={`${project.title} Logo`} className="h-12 md:h-16 w-auto object-contain" />
-               ) : (
-                 <div className="font-display text-3xl text-[var(--color-text-primary)] tracking-tight">
-                    {project.title}
-                 </div>
-               )}
-            </div>
-            
-            <SplitText as="h1" trigger="mount" delay={0.55} text={project.title} className="font-display text-[clamp(3.5rem,8vw,7rem)] leading-[0.9] tracking-tight text-[var(--color-text-primary)] mb-12" />
-
-            <div className="flex flex-col md:flex-row gap-8 md:gap-16 border-t border-[var(--color-border-subtle)] pt-8 mb-12">
-              <div className="cs-desc-meta">
-                <div className="font-meta text-xs text-[var(--color-text-secondary)] tracking-widest mb-2">CATEGORY</div>
-                <div className="font-body text-base text-[var(--color-text-primary)]">{project.category}</div>
-              </div>
-              <div className="cs-desc-meta">
-                <div className="font-meta text-xs text-[var(--color-text-secondary)] tracking-widest mb-2">YEAR</div>
-                <div className="font-body text-base text-[var(--color-text-primary)]">{project.year}</div>
-              </div>
-              <div className="cs-desc-meta max-w-xl">
-                <div className="font-meta text-xs text-[var(--color-text-secondary)] tracking-widest mb-2">OVERVIEW</div>
-                <div className="font-body text-base text-[var(--color-text-secondary)] leading-relaxed">{project.description}</div>
-              </div>
-            </div>
-
-            {/* Action Links (Top) */}
-            {(project.liveUrl || project.githubUrl || project.linkedinUrl) && (
-              <div className="cs-desc-meta flex flex-wrap gap-8 pt-4">
-                {project.liveUrl && (
-                  <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-2 font-meta text-xs tracking-widest text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-colors">
-                    LIVE DEMO <span className="text-[var(--color-accent)] group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform">↗</span>
-                  </a>
-                )}
-                {project.githubUrl && (
-                  <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-2 font-meta text-xs tracking-widest text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-colors">
-                    SOURCE CODE <span className="text-[var(--color-accent)] group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform">↗</span>
-                  </a>
-                )}
-                {project.linkedinUrl && (
-                  <a href={project.linkedinUrl} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-2 font-meta text-xs tracking-widest text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-colors">
-                    LINKEDIN <span className="text-[var(--color-accent)] group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform">↗</span>
-                  </a>
-                )}
-              </div>
+      {/* 1. Full-bleed cover */}
+      <section
+        className="cs-cover relative h-[100svh] min-h-[560px] overflow-hidden bg-[#0b0b0d] jarvis-section"
+        data-jarvis-explain={`This is ${project.title}, a ${project.category} project from ${project.year}. ${project.description || ''}`}
+      >
+        <div className="cs-cover-img-wrap absolute inset-0">
+          <img
+            src={cover}
+            alt=""
+            className={`cs-cover-img w-full h-full ${coverIsLogo ? 'object-contain p-[18%] opacity-60' : 'object-cover object-top'}`}
+          />
+        </div>
+        <div className="absolute inset-0 bg-black/45" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-black/40" />
+        <div className={`cs-cover-copy relative h-full ${wrap} flex flex-col justify-end pb-14 md:pb-20 text-white`}>
+          <button
+            onClick={() => navigate('/work')}
+            className="cs-cover-fade absolute top-28 md:top-36 left-5 md:left-10 font-meta text-xs tracking-widest text-white/60 hover:text-white"
+          >
+            ← ALL WORK
+          </button>
+          <div className="cs-cover-fade font-meta text-xs tracking-widest text-white/60 mb-5">
+            {project.category} · {project.year}
+          </div>
+          <SplitText
+            as="h1"
+            trigger="mount"
+            delay={0.55}
+            text={project.title}
+            className="font-display text-[clamp(3.5rem,10vw,9.5rem)] leading-[0.9] mb-6 md:mb-8"
+          />
+          <p className="cs-cover-fade font-body text-lg md:text-2xl text-white/75 max-w-3xl leading-relaxed mb-8">{project.description}</p>
+          <div className="cs-cover-fade flex flex-wrap gap-3">
+            {links.map((l, i) => (
+              <a
+                key={l.href}
+                href={l.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`font-meta text-xs tracking-widest rounded-full px-5 py-3 transition-colors ${i === 0 ? 'bg-white text-black hover:bg-[var(--color-accent)] hover:text-white' : 'border border-white/30 text-white hover:border-white'}`}
+              >
+                {l.label.toUpperCase()} ↗
+              </a>
+            ))}
+            {projectReels.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setReelOpen(0)}
+                className="font-meta text-xs tracking-widest rounded-full px-5 py-3 border border-white/30 text-white hover:border-white"
+              >
+                ▶ WATCH THE REEL
+              </button>
             )}
           </div>
-        </Grid>
-      </Container>
+        </div>
+        <div aria-hidden="true" className="absolute bottom-6 right-5 md:right-10 font-meta text-[10px] tracking-[0.3em] text-white/40">SCROLL ↓</div>
+      </section>
 
-      {/* Triple Monitor Showcase */}
-      <TripleMonitorShowcase 
-        logoImg={project.logoImg} 
-        thumbnail={project.thumbnail}
-        uiScreenshots={project.uiScreenshots} 
-        title={project.title} 
-      />
-
-      {/* Demo Video */}
-      {project.demo && (
-        <Container className="mb-24 md:mb-40">
-           <DemoMedia demo={project.demo} />
-        </Container>
+      {/* 2. Metrics */}
+      {project.metrics?.length > 0 && (
+        <section className={`cs-metrics ${wrap} pt-20 md:pt-28`}>
+          <div className={`grid grid-cols-2 gap-x-6 gap-y-10 ${project.metrics.length > 3 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>
+            {project.metrics.map((m) => (
+              <Metric key={m.label} {...m} />
+            ))}
+          </div>
+        </section>
       )}
 
-      {/* Case Study Content */}
-      <Container className="mb-32 md:mb-48">
-        
-        {/* Intro */}
-        {caseStudy?.intro && (
-          <Grid className="cs-section mb-24 md:mb-32">
-            <div className="col-span-4 md:col-span-12 lg:col-span-8 lg:col-start-3">
-              <p className="font-display text-2xl md:text-3xl lg:text-4xl leading-[1.3] text-[var(--color-text-primary)]">
-                {caseStudy.intro}
-              </p>
-            </div>
-          </Grid>
-        )}
+      {/* 3. Intro, brightening with the scroll */}
+      {cs.intro && (
+        <section className={`${wrap} py-24 md:py-36`}>
+          <Label className="mb-8">OVERVIEW</Label>
+          <ScrubText
+            text={cs.intro}
+            className="font-display text-[clamp(1.75rem,3.6vw,3.25rem)] leading-[1.2] text-[var(--color-text-primary)] max-w-5xl"
+          />
+        </section>
+      )}
 
-        {/* Problem & Approach */}
-        <Grid className="mb-24 md:mb-32 gap-y-16">
-          {caseStudy?.problem && (
-            <div className="cs-section jarvis-section col-span-4 md:col-span-6 lg:col-span-5 lg:col-start-1" data-jarvis-explain={`The Problem: ${caseStudy.problem}`}>
-              <h3 className="font-meta text-xs text-[var(--color-text-secondary)] tracking-widest mb-6">THE PROBLEM</h3>
-              <p className="font-body text-lg md:text-xl text-[var(--color-text-secondary)] leading-relaxed">
-                {caseStudy.problem}
-              </p>
+      {/* 4. Problem → Solution */}
+      {(cs.problem || cs.solution) && (
+        <section className={`${wrap} pb-24 md:pb-36`}>
+          <div className="grid lg:grid-cols-2 gap-px bg-[var(--color-border-subtle)] border-y border-[var(--color-border-subtle)]">
+          {cs.problem && (
+            <div className="cs-reveal bg-[var(--color-canvas)] py-12 lg:pr-12 jarvis-section" data-jarvis-explain={`The Problem: ${cs.problem}`}>
+              <Label className="mb-6">THE PROBLEM</Label>
+              <p className="font-display text-2xl md:text-3xl leading-snug text-[var(--color-text-primary)]">{cs.problem}</p>
             </div>
           )}
-          {caseStudy?.approach && (
-            <div className="cs-section jarvis-section col-span-4 md:col-span-6 lg:col-span-5 lg:col-start-7" data-jarvis-explain={`The Approach: ${caseStudy.approach}`}>
-              <h3 className="font-meta text-xs text-[var(--color-text-secondary)] tracking-widest mb-6">THE APPROACH</h3>
-              <p className="font-body text-lg md:text-xl text-[var(--color-text-secondary)] leading-relaxed">
-                {caseStudy.approach}
-              </p>
+          {cs.solution && (
+            <div className="cs-reveal bg-[var(--color-canvas)] py-12 lg:pl-12 jarvis-section" data-jarvis-explain={`The Solution: ${cs.solution}`}>
+              <Label className="mb-6">WHAT I BUILT</Label>
+              <p className="font-body text-lg md:text-xl leading-relaxed text-[var(--color-text-secondary)]">{cs.solution}</p>
             </div>
           )}
-        </Grid>
+          </div>
+        </section>
+      )}
 
-        {/* Solution */}
-        {caseStudy?.solution && (
-          <Grid className="cs-section jarvis-section mb-24 md:mb-32" data-jarvis-explain={`The Solution: ${caseStudy.solution}`}>
-            <div className="col-span-4 md:col-span-12 lg:col-span-8 lg:col-start-3 border-t border-[var(--color-border-subtle)] pt-16">
-              <h3 className="font-meta text-xs text-[var(--color-text-secondary)] tracking-widest mb-6">THE SOLUTION</h3>
-              <p className="font-body text-lg md:text-xl text-[var(--color-text-primary)] leading-relaxed">
-                {caseStudy.solution}
-              </p>
-            </div>
-          </Grid>
-        )}
-
-        {/* Features */}
-        {caseStudy?.features && caseStudy.features.length > 0 && (
-          <div className="cs-section mb-24 md:mb-40">
-            <h3 className="font-meta text-xs text-[var(--color-text-secondary)] tracking-widest mb-12 lg:mb-16">KEY FEATURES</h3>
-            <Grid className="cs-features-grid gap-y-12">
-              {caseStudy.features.map((feature, idx) => (
-                <div key={idx} className="cs-feature-item jarvis-section col-span-4 md:col-span-6 lg:col-span-3" data-jarvis-explain={`Feature ${idx + 1}: ${feature.name}. ${feature.description}`}>
-                  <div className="font-meta text-[10px] text-[var(--color-text-secondary)] mb-4 pb-4 border-b border-[var(--color-border-subtle)]">
-                    {String(idx + 1).padStart(2, '0')}
-                  </div>
-                  <h4 className="font-body text-lg font-medium text-[var(--color-text-primary)] mb-3">
-                    {feature.name}
-                  </h4>
-                  <p className="font-body text-sm text-[var(--color-text-secondary)] leading-relaxed">
-                    {feature.description}
-                  </p>
-                </div>
+      {/* 5. Screens: pinned horizontal gallery (desktop), swipe (mobile) */}
+      {shots.length > 0 && (
+        <section ref={galleryRef} className="relative overflow-hidden py-16 lg:py-0 lg:h-screen lg:flex lg:flex-col lg:justify-center bg-[var(--color-elevated)] border-y border-[var(--color-border-subtle)]">
+          <div className={`${wrap} w-full mb-10`}>
+            <Label>THE SCREENS · {shots.length}</Label>
+          </div>
+          <div className="overflow-x-auto lg:overflow-visible [scrollbar-width:none]" data-lenis-prevent-wheel>
+            <div ref={trackRef} className="flex gap-6 md:gap-10 px-5 md:px-10 w-max will-change-transform">
+              {shots.map((src, i) => (
+                <Frame key={src} src={src} alt={`${project.title} screen ${i + 1}`} className="w-[82vw] md:w-[60vw] lg:w-[min(58vw,960px)] shrink-0" />
               ))}
-            </Grid>
-          </div>
-        )}
-
-        {/* Tech & Role & Challenges */}
-        <Grid className="cs-section jarvis-section mb-24 md:mb-40 gap-y-16 border-t border-[var(--color-border-subtle)] pt-16" data-jarvis-explain={`Built with ${project.technologies?.join(', ') || 'various tools'}. Ahmed's role was ${caseStudy?.role || 'Full Stack Developer'}. The main challenge was: ${caseStudy?.challenges || 'ensuring performance and stability'}.`}>
-          <div className="col-span-4 md:col-span-4 lg:col-span-3">
-             <h3 className="font-meta text-xs text-[var(--color-text-secondary)] tracking-widest mb-6">BUILT WITH</h3>
-             {project.technologies && project.technologies.length > 0 ? (
-               <ul className="flex flex-wrap gap-2">
-                 {project.technologies.map((tech, i) => (
-                   <li key={i} className="font-meta text-[10px] tracking-widest px-3 py-1.5 border border-[var(--color-border-subtle)] rounded-full text-[var(--color-text-primary)] bg-[var(--color-canvas)]">{tech}</li>
-                 ))}
-               </ul>
-             ) : (
-               <span className="font-body text-base text-[var(--color-text-secondary)]">—</span>
-             )}
-          </div>
-          
-          <div className="col-span-4 md:col-span-4 lg:col-span-4">
-             <h3 className="font-meta text-xs text-[var(--color-text-secondary)] tracking-widest mb-6">MY ROLE</h3>
-             <p className="font-body text-base text-[var(--color-text-primary)]">
-               {caseStudy?.role || "Full Stack Developer"}
-             </p>
-          </div>
-
-          <div className="col-span-4 md:col-span-12 lg:col-span-5">
-             <h3 className="font-meta text-xs text-[var(--color-text-secondary)] tracking-widest mb-6">CHALLENGES</h3>
-             <p className="font-body text-base text-[var(--color-text-secondary)] leading-relaxed whitespace-pre-line">
-               {caseStudy?.challenges || "Standard implementation focusing on core stability and performance."}
-             </p>
-          </div>
-        </Grid>
-
-        {/* Outcome */}
-        {caseStudy?.outcome && (
-          <Grid className="cs-section jarvis-section mb-24 md:mb-32" data-jarvis-explain={`The Outcome: ${caseStudy.outcome}`}>
-            <div className="col-span-4 md:col-span-12 lg:col-span-8 lg:col-start-3">
-              <h3 className="font-meta text-xs text-[var(--color-text-secondary)] tracking-widest mb-6 text-center lg:text-left">OUTCOME</h3>
-              <p className="font-display text-2xl md:text-4xl leading-[1.2] text-[var(--color-text-primary)] text-center lg:text-left">
-                {caseStudy.outcome}
-              </p>
             </div>
-          </Grid>
-        )}
+          </div>
+        </section>
+      )}
 
-        {/* Bottom Links */}
-        {(project.liveUrl || project.githubUrl || project.linkedinUrl) && (
-          <Grid className="cs-section mt-16 md:mt-24 border-t border-[var(--color-border-subtle)] pt-16">
-            <div className="col-span-4 md:col-span-12 flex flex-wrap gap-8 justify-center">
-              {project.liveUrl && (
-                <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="group flex flex-col gap-2 focus:outline-none items-center p-4">
-                  <span className="font-meta text-[10px] tracking-widest text-[var(--color-text-secondary)] group-hover:text-[var(--color-text-primary)] transition-colors">LIVE PROJECT</span>
-                  <div className="flex items-center gap-2 text-[var(--color-text-primary)]">
-                    <span className="font-body text-xl md:text-2xl relative">
-                      View Site
-                      <span className="absolute -bottom-1 left-0 w-full h-[1px] bg-[var(--color-accent)] opacity-0 group-hover:opacity-100 transition-all origin-left scale-x-0 group-hover:scale-x-100"></span>
-                    </span>
-                    <span className="font-meta text-xl group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform group-hover:text-[var(--color-accent)]">↗</span>
-                  </div>
-                </a>
-              )}
-              {project.githubUrl && (
-                <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className="group flex flex-col gap-2 focus:outline-none items-center p-4">
-                  <span className="font-meta text-[10px] tracking-widest text-[var(--color-text-secondary)] group-hover:text-[var(--color-text-primary)] transition-colors">VIEW SOURCE</span>
-                  <div className="flex items-center gap-2 text-[var(--color-text-primary)]">
-                    <span className="font-body text-xl md:text-2xl relative">
-                      GitHub
-                      <span className="absolute -bottom-1 left-0 w-full h-[1px] bg-[var(--color-accent)] opacity-0 group-hover:opacity-100 transition-all origin-left scale-x-0 group-hover:scale-x-100"></span>
-                    </span>
-                    <span className="font-meta text-xl group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform group-hover:text-[var(--color-accent)]">↗</span>
-                  </div>
-                </a>
-              )}
-              {project.linkedinUrl && (
-                <a href={project.linkedinUrl} target="_blank" rel="noopener noreferrer" className="group flex flex-col gap-2 focus:outline-none items-center p-4">
-                  <span className="font-meta text-[10px] tracking-widest text-[var(--color-text-secondary)] group-hover:text-[var(--color-text-primary)] transition-colors">LINKEDIN</span>
-                  <div className="flex items-center gap-2 text-[var(--color-text-primary)]">
-                    <span className="font-body text-xl md:text-2xl relative">
-                      Profile
-                      <span className="absolute -bottom-1 left-0 w-full h-[1px] bg-[var(--color-accent)] opacity-0 group-hover:opacity-100 transition-all origin-left scale-x-0 group-hover:scale-x-100"></span>
-                    </span>
-                    <span className="font-meta text-xl group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform group-hover:text-[var(--color-accent)]">↗</span>
-                  </div>
-                </a>
-              )}
+      {project.demo?.url && (
+        <section className={`${wrap} pt-24`}>
+          <DemoMedia demo={project.demo} />
+        </section>
+      )}
+
+      {/* 6. Approach + features */}
+      {(cs.approach || cs.features?.length > 0) && (
+        <section className={`${wrap} py-24 md:py-36`}>
+          {cs.approach && (
+            <div className="cs-reveal grid lg:grid-cols-12 gap-8 mb-16 md:mb-24 jarvis-section" data-jarvis-explain={`The Approach: ${cs.approach}`}>
+              <Label className="lg:col-span-3 pt-2">THE APPROACH</Label>
+              <p className="lg:col-span-9 font-body text-xl md:text-2xl leading-relaxed text-[var(--color-text-primary)]">{cs.approach}</p>
             </div>
-          </Grid>
-        )}
+          )}
+          {cs.features?.length > 0 && (
+            <ol className="cs-features grid md:grid-cols-2 lg:grid-cols-3 gap-px bg-[var(--color-border-subtle)] border border-[var(--color-border-subtle)] rounded-2xl overflow-hidden">
+              {cs.features.map((f, i) => (
+                <li
+                  key={f.name}
+                  className="cs-feature group bg-[var(--color-canvas)] p-7 md:p-9 hover:bg-[var(--color-elevated)] transition-colors duration-500 jarvis-section"
+                  data-jarvis-explain={`Feature ${i + 1}: ${f.name}. ${f.description}`}
+                >
+                  <div className="font-meta text-xs text-[var(--color-accent)] mb-8">{String(i + 1).padStart(2, '0')}</div>
+                  <h3 className="font-display text-2xl md:text-[1.75rem] leading-tight text-[var(--color-text-primary)] mb-3 transition-transform duration-500 group-hover:translate-x-1">{f.name}</h3>
+                  <p className="font-body text-base text-[var(--color-text-secondary)] leading-relaxed">{f.description}</p>
+                </li>
+              ))}
+            </ol>
+          )}
+        </section>
+      )}
 
-      </Container>
+      {/* 7. Reels from this build */}
+      {projectReels.length > 0 && (
+        <section className="py-20 md:py-28 bg-[#0b0b0d] text-white">
+          <div className={wrap}>
+            <div className="text-meta text-white/50 flex items-center gap-3 mb-5">
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] inline-block" />
+              BEHIND THE BUILD
+            </div>
+            <h2 className="font-display text-[clamp(2.5rem,5vw,4.5rem)] leading-none mb-12">Watch it get built.</h2>
+            <ul className="flex gap-4 md:gap-5 overflow-x-auto pb-2 [scrollbar-width:none]" data-lenis-prevent-wheel>
+              {projectReels.map((r, i) => (
+                <li key={r.slug} className="shrink-0 w-[58vw] sm:w-[240px]">
+                  <button type="button" onClick={() => setReelOpen(i)} className="group block w-full text-left" aria-label={`Play: ${r.title}`}>
+                    <div className="relative aspect-[9/16] rounded-xl overflow-hidden bg-white/5">
+                      <img src={`/assets/reels/${r.slug}.jpg`} alt="" loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.05]" />
+                      <span className="absolute inset-0 m-auto w-12 h-12 rounded-full bg-white/90 text-black grid place-items-center opacity-0 group-hover:opacity-100 transition-opacity">▶</span>
+                    </div>
+                    <div className="mt-3 font-meta text-[10px] tracking-widest text-white/45">{r.series.toUpperCase()}</div>
+                    <div className="font-body text-sm text-white/85">{r.title}</div>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
-      {/* Next Project Navigation */}
-      {nextProject && (
-        <div className="cs-section border-t border-[var(--color-border-subtle)] bg-[var(--color-canvas)]">
-          <Container className="py-24 md:py-32">
-            <TransitionLink 
-              to={`/work/${nextProject.slug}`} 
-              className="group relative flex flex-col md:flex-row items-center justify-between py-12 md:py-20 cursor-pointer overflow-hidden outline-none"
-              data-cursor="NEXT PROJECT"
-            >
-              <span className="font-meta text-xs tracking-widest text-[var(--color-text-secondary)] uppercase block mb-4 transition-colors group-hover:text-[var(--color-accent)]">
-                Next Project
-              </span>
-              <h3 className="font-display text-4xl md:text-6xl text-[var(--color-text-primary)] relative z-10 transition-transform duration-500 group-hover:scale-[1.02]">
-                {nextProject.title}
-              </h3>
-              {nextProject.category && (
-                <div className="font-body text-base md:text-lg text-[var(--color-text-secondary)] opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                  {nextProject.category}
-                </div>
-              )}
-              {nextProject.thumbnail && (
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] aspect-video rounded-sm overflow-hidden opacity-0 pointer-events-none group-hover:opacity-10 transition-opacity duration-700 -z-10 mix-blend-luminosity">
-                  <img src={nextProject.thumbnail} alt="" className="parallax-image w-[110%] h-[110%] max-w-none object-contain" />
-                </div>
-              )}
-            </TransitionLink>
-          </Container>
+      {/* 8. Stack, role, challenges */}
+      <section
+        className={`${wrap} py-24 md:py-32 grid lg:grid-cols-12 gap-12 jarvis-section`}
+        data-jarvis-explain={`Built with ${project.technologies?.join(', ') || 'various tools'}. Ahmed's role: ${cs.role || 'Full Stack Developer'}.`}
+      >
+        <div className="cs-reveal lg:col-span-4">
+          <Label className="mb-6">BUILT WITH</Label>
+          <ul className="flex flex-wrap gap-2">
+            {(project.technologies || []).map((t) => (
+              <li key={t} className="font-body text-sm px-3.5 py-1.5 rounded-full border border-[var(--color-border-subtle)] text-[var(--color-text-primary)]">{t}</li>
+            ))}
+          </ul>
+          <Label className="mt-12 mb-4">MY ROLE</Label>
+          <p className="font-body text-lg text-[var(--color-text-primary)]">{cs.role || 'Full Stack Developer'}</p>
         </div>
+        {cs.challenges && (
+          <div className="cs-reveal lg:col-span-7 lg:col-start-6">
+            <Label className="mb-6">THE HARD PART</Label>
+            <p className="font-body text-lg md:text-xl text-[var(--color-text-secondary)] leading-relaxed whitespace-pre-line">{cs.challenges}</p>
+          </div>
+        )}
+      </section>
+
+      {/* 9. Outcome */}
+      {cs.outcome && (
+        <section className={`${wrap} pb-24 md:pb-36`}>
+          <div className="cs-reveal border-t border-[var(--color-border-strong)] pt-12 md:pt-16 jarvis-section" data-jarvis-explain={`The Outcome: ${cs.outcome}`}>
+            <Label className="mb-8">OUTCOME</Label>
+            <p className="font-display text-[clamp(1.75rem,4vw,3.5rem)] leading-[1.15] text-[var(--color-text-primary)] max-w-5xl">{cs.outcome}</p>
+          </div>
+        </section>
+      )}
+
+      {/* 10. Next project, full-bleed */}
+      {next && (
+        <TransitionLink
+          to={`/work/${next.slug}`}
+          className="cs-next group relative block h-[70vh] min-h-[420px] overflow-hidden bg-[#0b0b0d] text-white"
+          data-cursor="NEXT PROJECT"
+        >
+          {nextCover && (
+            <img
+              src={nextCover}
+              alt=""
+              loading="lazy"
+              className={`cs-next-img absolute inset-0 w-full h-full opacity-40 group-hover:opacity-60 transition-opacity duration-700 ${isLogo(nextCover) ? 'object-contain p-[15%]' : 'object-cover object-top'}`}
+            />
+          )}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/90 to-black/20" />
+          <div className={`relative h-full ${wrap} flex flex-col justify-end pb-14 md:pb-20`}>
+            <div className="font-meta text-xs tracking-widest text-white/55 mb-4">NEXT PROJECT →</div>
+            <div className="font-display text-[clamp(3rem,9vw,8rem)] leading-[0.9] transition-transform duration-700 ease-[cubic-bezier(0.19,1,0.22,1)] group-hover:translate-x-4">
+              {next.title}
+            </div>
+            <div className="font-body text-base md:text-lg text-white/60 mt-4">{next.category}</div>
+          </div>
+        </TransitionLink>
       )}
 
       <Footer />
+
+      {reelOpen !== null && projectReels[reelOpen] && (
+        <ReelPlayer
+          key={projectReels[reelOpen].slug}
+          reel={projectReels[reelOpen]}
+          startLang={startLang}
+          onClose={() => setReelOpen(null)}
+          onStep={stepReel}
+        />
+      )}
     </div>
   );
 };

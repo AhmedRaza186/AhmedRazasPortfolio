@@ -155,7 +155,7 @@ export const TransitionProvider = ({ children }) => {
           
           {/* Persona gate: "Who's visiting?" */}
           {!appReady && !linked && (
-            <div className="relative z-20 w-full max-h-full overflow-y-auto py-10" data-lenis-prevent>
+            <div className="absolute inset-0 z-20 overflow-y-auto" data-lenis-prevent>
               <PersonaPicker onPick={handlePick} />
             </div>
           )}

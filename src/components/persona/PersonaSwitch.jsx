@@ -53,17 +53,17 @@ export const PersonaModal = () => {
       role="dialog"
       aria-modal="true"
       aria-label="Who's visiting?"
-      className="fixed inset-0 z-[9500] bg-[var(--color-canvas)] overflow-y-auto flex items-center py-16"
+      className="fixed inset-0 z-[9500] bg-[#0b0b0d] overflow-y-auto"
       data-lenis-prevent
     >
       <button
         type="button"
         onClick={() => setPickerOpen(false)}
-        className="absolute top-6 right-6 md:top-8 md:right-10 font-meta text-xs tracking-widest text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
+        className="absolute top-6 right-6 md:top-8 md:right-10 z-10 font-meta text-xs tracking-widest text-white/50 hover:text-white"
       >
         CLOSE ✕
       </button>
-      <PersonaPicker onPick={pick} compact />
+      <PersonaPicker onPick={pick} />
     </div>,
     document.body
   );

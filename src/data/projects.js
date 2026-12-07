@@ -1,5 +1,6 @@
 const graymat = {
   slug: "graymat",
+  metrics: [{ value: '6', label: 'countries served' }, { value: '20+', label: 'background jobs' }],
   title: "Graymat",
   category: "Professional Work / Full Stack / AI",
   year: 2026,
@@ -38,6 +39,7 @@ const graymat = {
 
 const chotaBoss = {
   slug: "chota-boss-os",
+  metrics: [{ value: '393', label: 'automated tests' }, { value: '46', label: 'database models' }, { value: '8', label: 'Shopify webhooks' }, { value: '5', label: 'user roles' }],
   title: "Chota Boss OS",
   category: "Full Stack / Business Software / AI",
   year: 2026,
@@ -82,6 +84,7 @@ const chotaBoss = {
 
 const tandemBridge = {
   slug: "tandembridge",
+  metrics: [{ value: '5', label: 'AI coding agents' }, { value: '4–7', label: 'steps per plan' }, { value: '2', label: 'review fix rounds' }],
   title: "TandemBridge",
   category: "AI / Developer Tools",
   year: 2026,

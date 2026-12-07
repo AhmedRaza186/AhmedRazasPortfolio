@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { TransitionNavLink } from '../ui/TransitionNavLink';
 import { Container } from './Container';
 import { Logo } from '../common/Logo';
@@ -8,6 +9,9 @@ import { PersonaChip } from '../persona/PersonaSwitch';
 
 export const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
+  const { pathname } = useLocation();
+  // Case study pages open on a dark full-bleed cover: light nav until the bar fills in.
+  const onDark = /^\/work\/[^/]+\/?$/.test(pathname) && !isScrolled;
 
   useEffect(() => {
     const handleScroll = () => {
@@ -29,7 +33,7 @@ export const Navbar = () => {
 
   return (
     <header
-      className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${
+      className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${onDark ? 'nav-on-dark ' : ''}${
         isScrolled
           ? 'bg-[var(--color-canvas)]/90 backdrop-blur-md border-b border-[var(--color-border-subtle)] py-4'
           : 'bg-transparent py-6 md:py-8'
