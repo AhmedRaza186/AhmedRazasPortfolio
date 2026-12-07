@@ -21,25 +21,157 @@ const GROUP_NOTE = {
   Qaafla: 'Building a COD logistics product in public, episode by episode.',
 };
 
-export const ReelPlayer = ({ reel, startLang, onClose, onStep }) => {
+const LangToggle = ({ lang, en, onSwitch }) => (
+  <div className="flex rounded-full bg-white/15 backdrop-blur-md p-1 font-meta text-[11px] tracking-widest">
+    <button type="button" onClick={() => lang !== 'ur' && onSwitch('ur')} className={`px-3 py-1.5 rounded-full ${lang === 'ur' ? 'bg-white text-black' : 'text-white/75'}`}>URDU</button>
+    <button
+      type="button"
+      disabled={!en}
+      onClick={() => lang !== 'en' && onSwitch('en')}
+      title={en ? 'English dub' : 'English dub coming soon'}
+      className={`px-3 py-1.5 rounded-full ${lang === 'en' ? 'bg-white text-black' : 'text-white/75'} disabled:opacity-45 disabled:cursor-not-allowed`}
+    >
+      ENGLISH{!en && ' · SOON'}
+    </button>
+  </div>
+);
+
+const swipeHintKey = 'reels-swipe-hint';
+
+/**
+ * Full-screen reel player. Reels change like a reel feed: the whole strip
+ * (previous poster / current video / next poster) follows the finger and
+ * snaps to the next reel. Wheel and arrow keys do the same on desktop.
+ */
+export const ReelPlayer = ({ reel, prevReel, nextReel, startLang, onClose, onStep }) => {
   const [lang, setLang] = useState(reel.en ? startLang : 'ur');
+  const [shown, setShown] = useState(reel.slug);
+  const [paused, setPaused] = useState(false);
+  const [soundBlocked, setSoundBlocked] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [hint, setHint] = useState(() => {
+    try { return !localStorage.getItem(swipeHintKey); } catch { return false; }
+  });
   const videoRef = useRef(null);
+  const trackRef = useRef(null);
+  const stageRef = useRef(null);
+  const busy = useRef(false);
+  const drag = useRef(null);
   const lenis = useLenis();
   const project = reel.project ? projects.find((p) => p.slug === reel.project) : null;
+  const isPhone = typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches;
+
+  // New reel: reset language and per-reel state during render.
+  if (shown !== reel.slug) {
+    setShown(reel.slug);
+    setLang(reel.en ? startLang : 'ur');
+    setProgress(0);
+    setPaused(false);
+  }
+
+  // Snap the strip back to centre once the next reel is in place.
+  useLayoutEffect(() => {
+    if (trackRef.current) gsap.set(trackRef.current, { y: 0, yPercent: 0 });
+    const t = setTimeout(() => { busy.current = false; }, 250);
+    return () => clearTimeout(t);
+  }, [reel.slug]);
+
+  const dismissHint = () => {
+    if (!hint) return;
+    setHint(false);
+    try { localStorage.setItem(swipeHintKey, '1'); } catch { /* private mode */ }
+  };
+
+  const go = (dir) => {
+    const target = dir > 0 ? nextReel : prevReel;
+    const track = trackRef.current;
+    if (busy.current || !track) return;
+    if (!target) {
+      gsap.to(track, { y: 0, yPercent: 0, duration: 0.35, ease: 'power3.out' });
+      return;
+    }
+    busy.current = true;
+    dismissHint();
+    videoRef.current?.pause();
+    gsap.to(track, {
+      y: 0, yPercent: -dir * 100, duration: 0.42, ease: 'power3.out',
+      onComplete: () => onStep(dir),
+    });
+  };
 
   useEffect(() => {
     lenis?.stop();
     const onKey = (e) => {
       if (e.key === 'Escape') onClose();
-      if (e.key === 'ArrowRight') onStep(1);
-      if (e.key === 'ArrowLeft') onStep(-1);
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); go(1); }
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); go(-1); }
     };
     window.addEventListener('keydown', onKey);
     return () => {
       lenis?.start();
       window.removeEventListener('keydown', onKey);
     };
-  }, [lenis, onClose, onStep]);
+  });
+
+  // Mouse wheel / trackpad: one reel per gesture.
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const onWheel = (e) => {
+      e.preventDefault();
+      if (Math.abs(e.deltaY) < 25) return;
+      go(e.deltaY > 0 ? 1 : -1);
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  });
+
+  // Touch: the strip follows the finger, then commits or springs back.
+  const onTouchStart = (e) => {
+    if (busy.current) return;
+    drag.current = { y0: e.touches[0].clientY, t0: e.timeStamp, dy: 0 };
+  };
+  const onTouchMove = (e) => {
+    const d = drag.current;
+    if (!d) return;
+    let dy = e.touches[0].clientY - d.y0;
+    if ((dy < 0 && !nextReel) || (dy > 0 && !prevReel)) dy *= 0.25; // resistance at the ends
+    d.dy = dy;
+    gsap.set(trackRef.current, { y: dy });
+  };
+  const onTouchEnd = (e) => {
+    const d = drag.current;
+    drag.current = null;
+    if (!d) return;
+    const h = stageRef.current?.clientHeight || 600;
+    const fast = e.timeStamp - d.t0 < 280 && Math.abs(d.dy) > 40;
+    if (Math.abs(d.dy) < 8) return togglePlay();
+    if (Math.abs(d.dy) > h * 0.18 || fast) go(d.dy < 0 ? 1 : -1);
+    else gsap.to(trackRef.current, { y: 0, duration: 0.35, ease: 'power3.out' });
+  };
+
+  const togglePlay = () => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (soundBlocked) {
+      v.muted = false;
+      setSoundBlocked(false);
+      return;
+    }
+    if (v.paused) v.play().catch(() => {});
+    else v.pause();
+  };
+
+  // Try with sound first; browsers that refuse get muted playback and a "tap for sound" cue.
+  const onLoaded = (e) => {
+    const v = e.currentTarget;
+    v.muted = false;
+    v.play().then(() => setSoundBlocked(false)).catch(() => {
+      v.muted = true;
+      setSoundBlocked(true);
+      v.play().catch(() => {});
+    });
+  };
 
   // Switching language keeps the playback position.
   const switchLang = (next) => {
@@ -48,10 +180,7 @@ export const ReelPlayer = ({ reel, startLang, onClose, onStep }) => {
     requestAnimationFrame(() => {
       const nv = videoRef.current;
       if (!nv) return;
-      const seek = () => {
-        nv.currentTime = t;
-        nv.play().catch(() => {});
-      };
+      const seek = () => { nv.currentTime = t; };
       if (nv.readyState >= 1) seek();
       else nv.addEventListener('loadedmetadata', seek, { once: true });
     });
@@ -62,55 +191,105 @@ export const ReelPlayer = ({ reel, startLang, onClose, onStep }) => {
       role="dialog"
       aria-modal="true"
       aria-label={reel.title}
-      className="fixed inset-0 z-[9500] bg-black/90 backdrop-blur-sm flex items-center justify-center p-4"
+      className="fixed inset-0 z-[9500] bg-black sm:bg-black/90 sm:backdrop-blur-sm flex items-center justify-center sm:p-4"
       onClick={onClose}
       data-lenis-prevent
     >
-      <div className="relative flex flex-col items-center gap-4" onClick={(e) => e.stopPropagation()}>
-        <div className="text-center text-white">
+      <div className="relative w-full h-full sm:w-auto sm:h-auto flex flex-col items-center sm:gap-4" onClick={(e) => e.stopPropagation()}>
+        <div className="hidden sm:block text-center text-white">
           <div className="font-meta text-[10px] tracking-widest text-white/50">{reel.series.toUpperCase()}</div>
           <div className="font-display text-lg md:text-xl tracking-tight">{reel.title}</div>
         </div>
-        <video
-          ref={videoRef}
-          key={`${reel.slug}-${lang}`}
-          src={`${BASE}/${reel.slug}.${lang}.mp4`}
-          poster={`${BASE}/${reel.slug}.jpg`}
-          controls
-          autoPlay
-          playsInline
-          className="h-[min(72vh,820px)] aspect-[9/16] rounded-2xl bg-black shadow-2xl"
-        >
-          {lang === 'en' && <track kind="subtitles" srcLang="en" label="English" src={`${BASE}/${reel.slug}.en.vtt`} default />}
-        </video>
 
-        <div className="flex flex-wrap items-center justify-center gap-3 text-white">
-          <button type="button" onClick={() => onStep(-1)} aria-label="Previous reel" className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20">◀</button>
-          <div className="flex rounded-full bg-white/10 p-1 font-meta text-[11px] tracking-widest">
-            <button type="button" onClick={() => lang !== 'ur' && switchLang('ur')} className={`px-3 py-1.5 rounded-full ${lang === 'ur' ? 'bg-white text-black' : 'text-white/70'}`}>URDU</button>
-            <button
-              type="button"
-              disabled={!reel.en}
-              onClick={() => lang !== 'en' && switchLang('en')}
-              title={reel.en ? 'English dub' : 'English dub coming soon'}
-              className={`px-3 py-1.5 rounded-full ${lang === 'en' ? 'bg-white text-black' : 'text-white/70'} disabled:opacity-40 disabled:cursor-not-allowed`}
+        {/* Stage: fills the phone screen, a 9:16 card on larger screens */}
+        <div
+          ref={stageRef}
+          className="relative overflow-hidden bg-black w-full h-[100svh] sm:w-auto sm:h-[min(72vh,820px)] sm:aspect-[9/16] sm:rounded-2xl touch-none select-none"
+          onTouchStart={onTouchStart}
+          onTouchMove={onTouchMove}
+          onTouchEnd={onTouchEnd}
+        >
+          <div ref={trackRef} className="absolute inset-0 will-change-transform">
+            {prevReel && (
+              <img src={`${BASE}/${prevReel.slug}.jpg`} alt="" className="absolute inset-x-0 -top-full h-full w-full object-cover" />
+            )}
+            <video
+              ref={videoRef}
+              key={`${reel.slug}-${lang}`}
+              src={`${BASE}/${reel.slug}.${lang}.mp4`}
+              poster={`${BASE}/${reel.slug}.jpg`}
+              controls={!isPhone}
+              playsInline
+              loop={isPhone}
+              onLoadedData={onLoaded}
+              onPlay={() => setPaused(false)}
+              onPause={() => setPaused(true)}
+              onTimeUpdate={(e) => setProgress(e.currentTarget.currentTime / (e.currentTarget.duration || 1))}
+              className="absolute inset-0 w-full h-full object-cover bg-black"
             >
-              ENGLISH{!reel.en && ' · SOON'}
-            </button>
+              {lang === 'en' && <track kind="subtitles" srcLang="en" label="English" src={`${BASE}/${reel.slug}.en.vtt`} default />}
+            </video>
+            {nextReel && (
+              <img src={`${BASE}/${nextReel.slug}.jpg`} alt="" className="absolute inset-x-0 top-full h-full w-full object-cover" />
+            )}
           </div>
-          <button type="button" onClick={() => onStep(1)} aria-label="Next reel" className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20">▶</button>
+
+          {/* Phone overlay: progress, caption, language, hints */}
+          <div className="sm:hidden pointer-events-none absolute inset-0 text-white">
+            <div className="absolute top-0 inset-x-0 h-[3px] bg-white/20">
+              <div className="h-full bg-white origin-left" style={{ transform: `scaleX(${progress})` }} />
+            </div>
+            <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/85 to-transparent" />
+            {(paused || soundBlocked) && (
+              <div className="absolute inset-0 grid place-items-center">
+                <span className="rounded-full bg-black/55 backdrop-blur-md px-4 py-2.5 font-body text-sm">
+                  {soundBlocked ? '🔇 Tap for sound' : '▶ Tap to play'}
+                </span>
+              </div>
+            )}
+            <div className="absolute inset-x-0 bottom-0 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+              <div className="font-meta text-[10px] tracking-widest text-white/60 mb-1">{reel.series.toUpperCase()}</div>
+              <div className="font-display text-xl leading-tight tracking-tight mb-4">{reel.title}</div>
+              <div className="flex items-center justify-between gap-3 pointer-events-auto">
+                <LangToggle lang={lang} en={reel.en} onSwitch={switchLang} />
+                {project && (
+                  <TransitionLink to={`/work/${project.slug}`} onClick={onClose} className="font-meta text-[10px] tracking-widest text-white/80 border-b border-white/30 pb-0.5">
+                    CASE STUDY →
+                  </TransitionLink>
+                )}
+              </div>
+            </div>
+            {hint && nextReel && (
+              <div className="absolute inset-x-0 bottom-36 flex flex-col items-center gap-1 animate-bounce font-meta text-[10px] tracking-widest text-white/80">
+                <span className="text-lg leading-none">↑</span>
+                SWIPE FOR NEXT
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="hidden sm:flex flex-wrap items-center justify-center gap-3 text-white">
+          <button type="button" onClick={() => go(-1)} aria-label="Previous reel" disabled={!prevReel} className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-30">↑</button>
+          <LangToggle lang={lang} en={reel.en} onSwitch={switchLang} />
+          <button type="button" onClick={() => go(1)} aria-label="Next reel" disabled={!nextReel} className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-30">↓</button>
         </div>
         {project && (
           <TransitionLink
             to={`/work/${project.slug}`}
             onClick={onClose}
-            className="font-meta text-[11px] tracking-widest text-white/70 hover:text-white border-b border-white/25 hover:border-white pb-0.5"
+            className="hidden sm:inline font-meta text-[11px] tracking-widest text-white/70 hover:text-white border-b border-white/25 hover:border-white pb-0.5"
           >
             SEE THE {project.title.toUpperCase()} CASE STUDY →
           </TransitionLink>
         )}
       </div>
-      <button type="button" onClick={onClose} className="absolute top-5 right-6 font-meta text-xs tracking-widest text-white/70 hover:text-white">CLOSE ✕</button>
+      <button
+        type="button"
+        onClick={onClose}
+        className="absolute top-[max(1rem,env(safe-area-inset-top))] right-4 sm:top-5 sm:right-6 z-10 rounded-full bg-black/40 sm:bg-transparent px-3 py-2 font-meta text-xs tracking-widest text-white/85 hover:text-white"
+      >
+        CLOSE ✕
+      </button>
     </div>,
     document.body
   );
@@ -203,6 +382,7 @@ export const ReelsSection = () => {
   const [progress, setProgress] = useState(0);
   const [inView, setInView] = useState(false);
   const [open, setOpen] = useState(null);
+  const [leaving, setLeaving] = useState(null); // outgoing reel while the feed slides
   const sectionRef = useRef(null);
   const videoRef = useRef(null);
   // English first for visitors outside Pakistan (once a dub exists).
@@ -238,6 +418,8 @@ export const ReelsSection = () => {
 
   const select = (slug) => {
     if (slug === activeSlug) return;
+    const dir = reels.findIndex((r) => r.slug === slug) > reels.findIndex((r) => r.slug === activeSlug) ? 1 : -1;
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) setLeaving({ slug: activeSlug, dir });
     setProgress(0);
     setActiveSlug(slug);
   };
@@ -247,14 +429,20 @@ export const ReelsSection = () => {
     select(list[(i + 1) % list.length].slug);
   };
 
-  // Phone swap: a quick fade/scale when the reel changes.
+  // Phone swap: the feed slides like a reel swipe (old one leaves, new one pushes in).
   useLayoutEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!leaving) return;
+    const { dir } = leaving;
     const ctx = gsap.context(() => {
-      gsap.fromTo('.np-screen', { opacity: 0.2, scale: 1.04 }, { opacity: 1, scale: 1, duration: 0.6, ease: 'power3.out' });
-      gsap.fromTo('.np-caption > *', { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, stagger: 0.05, ease: 'power3.out' });
+      gsap.fromTo('.np-screen', { yPercent: dir * 100 }, { yPercent: 0, duration: 0.55, ease: 'power3.inOut' });
+      gsap.fromTo('.np-out', { yPercent: 0 }, {
+        yPercent: -dir * 100, duration: 0.55, ease: 'power3.inOut',
+        onComplete: () => setLeaving(null),
+      });
+      gsap.fromTo('.np-caption > *', { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, stagger: 0.05, ease: 'power3.out', delay: 0.25 });
     }, sectionRef);
     return () => ctx.revert();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeSlug]);
 
   // Entrance: phone rises, playlist rows stagger in.
@@ -312,6 +500,9 @@ export const ReelsSection = () => {
             <div className="np-phone relative mx-auto w-[min(78vw,330px)] lg:w-[min(330px,calc((100svh-11rem)*0.45))]">
               <div className="relative aspect-[9/19] rounded-[2.75rem] p-[10px] bg-gradient-to-b from-[#2a2a2e] to-[#141416] shadow-[0_50px_120px_-30px_rgba(49,87,255,0.45),inset_0_0_0_1px_rgba(255,255,255,0.08)]">
                 <div className="relative w-full h-full rounded-[2.2rem] overflow-hidden bg-black">
+                  {leaving && (
+                    <img key={leaving.slug} src={`${BASE}/${leaving.slug}.jpg`} alt="" className="np-out absolute inset-0 w-full h-full object-cover" />
+                  )}
                   <div className="np-screen absolute inset-0">
                     <video
                       ref={videoRef}
@@ -419,7 +610,14 @@ export const ReelsSection = () => {
       </div>
 
       {open !== null && openIndex >= 0 && (
-        <ReelPlayer reel={list[openIndex]} startLang={startLang} onClose={() => setOpen(null)} onStep={step} key={open} />
+        <ReelPlayer
+          reel={list[openIndex]}
+          prevReel={list.length > 1 ? list[(openIndex - 1 + list.length) % list.length] : null}
+          nextReel={list.length > 1 ? list[(openIndex + 1) % list.length] : null}
+          startLang={startLang}
+          onClose={() => setOpen(null)}
+          onStep={step}
+        />
       )}
     </section>
   );

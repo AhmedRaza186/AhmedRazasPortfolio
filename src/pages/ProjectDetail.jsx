@@ -396,8 +396,9 @@ export const ProjectDetail = () => {
 
       {reelOpen !== null && projectReels[reelOpen] && (
         <ReelPlayer
-          key={projectReels[reelOpen].slug}
           reel={projectReels[reelOpen]}
+          prevReel={projectReels.length > 1 ? projectReels[(reelOpen - 1 + projectReels.length) % projectReels.length] : null}
+          nextReel={projectReels.length > 1 ? projectReels[(reelOpen + 1) % projectReels.length] : null}
           startLang={startLang}
           onClose={() => setReelOpen(null)}
           onStep={stepReel}
