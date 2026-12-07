@@ -2,26 +2,9 @@ import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
+import { loadFonts } from './fonts';
+
 gsap.registerPlugin(ScrollTrigger);
-
-const FONT_HREF =
-  'https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Kalam:wght@300;400;700&display=swap';
-
-const loadFonts = () => {
-  if (typeof document === 'undefined') return Promise.resolve();
-  if (!document.getElementById('nb-fonts')) {
-    const link = document.createElement('link');
-    link.id = 'nb-fonts';
-    link.rel = 'stylesheet';
-    link.href = FONT_HREF;
-    document.head.appendChild(link);
-  }
-  const ready = Promise.all([
-    document.fonts.load('700 40px Caveat'),
-    document.fonts.load('400 18px Kalam'),
-  ]).catch(() => {});
-  return Promise.race([ready, new Promise((r) => setTimeout(r, 1800))]);
-};
 
 const reduced = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -53,14 +36,16 @@ export const Handwrite = ({
   underline = null, // 'single' | 'double'
   lineColor = '#e0525a',
   queue = null,
+  active = false, // for trigger="manual"
   ...rest
 }) => {
   const ref = useRef(null);
+  const startRef = useRef(null);
   const words = String(text).split(/\s+/).filter(Boolean);
 
   useLayoutEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || trigger === 'static') return;
     const ws = el.querySelectorAll('.hw-w');
     const pen = el.querySelector('.hw-pen');
     const lines = el.querySelectorAll('.hw-line path');
@@ -114,7 +99,15 @@ export const Handwrite = ({
     };
 
     let timer;
-    if (trigger === 'scroll') {
+    let started = false;
+    const once = () => {
+      if (started) return;
+      started = true;
+      start();
+    };
+    if (trigger === 'manual') {
+      startRef.current = once;
+    } else if (trigger === 'scroll') {
       st = ScrollTrigger.create({ trigger: el, start: 'top 88%', once: true, onEnter: start });
     } else if (queue) {
       // Take our place in the line now, so later scroll-triggered text waits for us.
@@ -126,11 +119,16 @@ export const Handwrite = ({
 
     return () => {
       dead = true;
+      startRef.current = null;
       clearTimeout(timer);
       st?.kill();
       tl?.kill();
     };
   }, [text, trigger, delay, speed, queue]);
+
+  useEffect(() => {
+    if (trigger === 'manual' && active) startRef.current?.();
+  }, [trigger, active]);
 
   return (
     <Tag ref={ref} aria-label={text} className={`relative ${className}`} {...rest}>

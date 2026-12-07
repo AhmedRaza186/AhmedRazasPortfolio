@@ -22,6 +22,78 @@ class SoundEngine {
   }
 
   // TV channel switch: short burst of band-passed white noise
+  _noise(seconds, crackle = 0) {
+    const len = Math.floor(this.ctx.sampleRate * seconds);
+    const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      const n = Math.random() * 2 - 1;
+      data[i] = crackle && Math.random() < crackle ? n * 2.5 : n;
+    }
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    return src;
+  }
+
+  // Paper page turning: a swish that rises, then a soft flap as it lands
+  playPageFlip(strength = 1) {
+    if (!this.ctx || this.ctx.state === 'suspended') return;
+    const t = this.ctx.currentTime;
+    const swish = this._noise(0.42, 0.015);
+    const band = this.ctx.createBiquadFilter();
+    band.type = 'bandpass';
+    band.Q.value = 0.9;
+    band.frequency.setValueAtTime(900, t);
+    band.frequency.exponentialRampToValueAtTime(3800, t + 0.22);
+    band.frequency.exponentialRampToValueAtTime(1400, t + 0.4);
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.11 * strength, t + 0.12);
+    g.gain.exponentialRampToValueAtTime(0.03 * strength, t + 0.3);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
+    swish.connect(band); band.connect(g); g.connect(this.ctx.destination);
+    swish.start(t); swish.stop(t + 0.43);
+
+    const flap = this._noise(0.09);
+    const low = this.ctx.createBiquadFilter();
+    low.type = 'lowpass';
+    low.frequency.value = 520;
+    const g2 = this.ctx.createGain();
+    g2.gain.setValueAtTime(0.0001, t + 0.34);
+    g2.gain.exponentialRampToValueAtTime(0.22 * strength, t + 0.355);
+    g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.43);
+    flap.connect(low); low.connect(g2); g2.connect(this.ctx.destination);
+    flap.start(t + 0.34); flap.stop(t + 0.44);
+  }
+
+  // A hard cover opening: a low creak of the spine and a soft thud
+  playBookOpen() {
+    if (!this.ctx || this.ctx.state === 'suspended') return;
+    const t = this.ctx.currentTime;
+    const air = this._noise(0.7, 0.03);
+    const low = this.ctx.createBiquadFilter();
+    low.type = 'lowpass';
+    low.frequency.setValueAtTime(380, t);
+    low.frequency.exponentialRampToValueAtTime(1500, t + 0.45);
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.16, t + 0.25);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
+    air.connect(low); low.connect(g); g.connect(this.ctx.destination);
+    air.start(t); air.stop(t + 0.71);
+
+    const osc = this.ctx.createOscillator();
+    const g2 = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(110, t + 0.62);
+    osc.frequency.exponentialRampToValueAtTime(45, t + 0.8);
+    g2.gain.setValueAtTime(0.0001, t + 0.62);
+    g2.gain.exponentialRampToValueAtTime(0.35, t + 0.635);
+    g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.82);
+    osc.connect(g2); g2.connect(this.ctx.destination);
+    osc.start(t + 0.62); osc.stop(t + 0.84);
+  }
+
   playStatic() {
     if (!this.ctx || this.ctx.state === 'suspended') return;
     const len = Math.floor(this.ctx.sampleRate * 0.35);
