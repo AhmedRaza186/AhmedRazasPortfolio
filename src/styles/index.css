@@ -208,3 +208,22 @@
 @keyframes eq-bar { 0%, 100% { transform: scaleY(0.3); } 50% { transform: scaleY(1); } }
 .eq-bar { transform-origin: bottom; animation: eq-bar 0.9s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .eq-bar { animation: none; transform: scaleY(0.6); } }
+
+/* Notebook ("copy") paper for the Writing pages */
+.nb-paper {
+  --rule: 32px;
+  --ink: #22409a;
+  color: var(--ink);
+  background-color: #fdfcf6;
+  background-image: linear-gradient(to bottom, transparent calc(var(--rule) - 1px), #bcd0ea calc(var(--rule) - 1px), #bcd0ea var(--rule));
+  background-size: 100% var(--rule);
+  background-position: 0 -7px;
+  box-shadow: 0 1px 0 rgba(0,0,0,0.04), 0 18px 40px -18px rgba(20,20,40,0.35), 0 2px 6px rgba(20,20,40,0.08);
+}
+.nb-holes {
+  background: radial-gradient(circle at 50% 50%, var(--color-canvas) 5.5px, rgba(0,0,0,0.12) 6.5px, transparent 7.5px) center 48px / 16px 128px repeat-y;
+}
+.font-hand { font-family: "Caveat", "Segoe Print", cursive; }
+.font-script { font-family: "Kalam", "Segoe Print", cursive; }
+.nb-u path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.5s ease; }
+.group:hover .nb-u path, .group:focus-visible .nb-u path { stroke-dashoffset: 0; }
