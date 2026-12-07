@@ -1,93 +1,190 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { Store, UserSearch, CodeXml, Compass } from 'lucide-react';
 import { PERSONAS, usePersona } from '../../context/PersonaContext';
+import { useTheme } from '../../context/ThemeContext';
 
-// One tile per persona: a colour and an icon, like profile avatars.
-const LOOK = {
-  client: { Icon: Store, bg: 'linear-gradient(135deg,#3157FF 0%,#7C9BFF 100%)' },
-  recruiter: { Icon: UserSearch, bg: 'linear-gradient(135deg,#D99000 0%,#FFD25E 100%)' },
-  developer: { Icon: CodeXml, bg: 'linear-gradient(135deg,#0B8F62 0%,#4FE0A2 100%)' },
-  explorer: { Icon: Compass, bg: 'linear-gradient(135deg,#C92A62 0%,#FF8DB0 100%)' },
+// What each row previews on hover: a glimpse of the site that persona gets.
+const PREVIEW = {
+  client: '/assets/projects/ChotaBoss/screen-1.webp',
+  recruiter: '/assets/personal/ahmedRazaPhoto.jpg',
+  developer: '/assets/projects/TandemBridge/watch-terminal.svg',
+  explorer: '/assets/projects/Noir/NoirHero.png',
 };
 
+const karachiTime = () =>
+  new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Karachi', hour: '2-digit', minute: '2-digit' });
+
 /**
- * Profile-picker style "Who's visiting?" screen. Used as the entry gate and
- * as the switcher opened from the navbar chip.
+ * "Who's visiting?" entry screen, in the site's own editorial language:
+ * numbered rows, an accent wipe on hover and a preview that follows the cursor.
+ * Used as the entry gate and as the switcher opened from the navbar chip.
  */
 export const PersonaPicker = ({ onPick }) => {
   const { persona } = usePersona();
+  const { theme } = useTheme();
   const ref = useRef(null);
+  const previewRef = useRef(null);
+  const [hovered, setHovered] = useState(null);
   const [chosen, setChosen] = useState(null);
+  const [time, setTime] = useState(karachiTime);
   const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  useEffect(() => {
+    const t = setInterval(() => setTime(karachiTime()), 20000);
+    return () => clearInterval(t);
+  }, []);
 
   useLayoutEffect(() => {
     if (reduced) return;
     const ctx = gsap.context(() => {
-      gsap.from('.pp-title', { y: 24, opacity: 0, duration: 0.9, ease: 'power3.out', delay: 0.1 });
-      gsap.from('.pp-tile', { y: 30, scale: 0.85, opacity: 0, duration: 0.8, stagger: 0.08, ease: 'back.out(1.6)', delay: 0.25 });
-      gsap.from('.pp-foot', { opacity: 0, duration: 0.8, delay: 0.9 });
+      gsap.from('.pp-in', { y: 18, opacity: 0, duration: 0.8, stagger: 0.06, ease: 'power3.out', delay: 0.1 });
+      gsap.from('.pp-title .pp-w', { yPercent: 110, duration: 1.1, stagger: 0.08, ease: 'power4.out', delay: 0.15 });
+      gsap.from('.pp-row', { y: 40, opacity: 0, duration: 0.9, stagger: 0.07, ease: 'power3.out', delay: 0.35 });
     }, ref);
     return () => ctx.revert();
+  }, [reduced]);
+
+  // Preview card follows the pointer with a little lag.
+  useEffect(() => {
+    const el = previewRef.current;
+    if (!el || reduced) return;
+    const xTo = gsap.quickTo(el, 'x', { duration: 0.5, ease: 'power3.out' });
+    const yTo = gsap.quickTo(el, 'y', { duration: 0.5, ease: 'power3.out' });
+    const move = (e) => { xTo(e.clientX + 28); yTo(e.clientY - 110); };
+    window.addEventListener('pointermove', move);
+    return () => window.removeEventListener('pointermove', move);
   }, [reduced]);
 
   const pick = (id) => {
     if (chosen) return;
     setChosen(id);
+    setHovered(null);
     if (reduced) return onPick(id);
-    // The chosen profile grows, the rest fall away, then the site opens.
+    // The chosen row's accent fills the screen, then the site opens.
     const ctx = gsap.context(() => {
-      gsap.to(`.pp-tile:not([data-id="${id}"])`, { opacity: 0, scale: 0.9, duration: 0.35, ease: 'power2.in' });
-      gsap.to('.pp-title, .pp-foot', { opacity: 0, duration: 0.3 });
-      gsap.to(`.pp-tile[data-id="${id}"] .pp-avatar`, { scale: 1.18, duration: 0.55, ease: 'power3.inOut' });
+      gsap.to(`.pp-row:not([data-id="${id}"]), .pp-in, .pp-title`, { opacity: 0, duration: 0.3, ease: 'power2.in' });
+      const fill = ref.current.querySelector(`.pp-row[data-id="${id}"] .pp-fill`);
+      const r = fill.getBoundingClientRect();
+      gsap.set('.pp-flood', { top: r.top, height: r.height, opacity: 1 });
+      gsap.to('.pp-flood', { top: 0, height: '100%', duration: 0.6, ease: 'power4.inOut', delay: 0.15 });
     }, ref);
     setTimeout(() => {
       onPick(id);
       ctx.revert();
       setChosen(null);
-    }, 600);
+    }, 780);
   };
 
+  // 1-4 on the keyboard picks a row.
+  useEffect(() => {
+    const onKey = (e) => {
+      const n = Number(e.key);
+      if (n >= 1 && n <= PERSONAS.length && !e.metaKey && !e.ctrlKey && !e.altKey) pick(PERSONAS[n - 1].id);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
   return (
-    <div ref={ref} className="min-h-full w-full bg-[#0b0b0d] text-white flex flex-col items-center justify-center px-6 py-16">
-      <h2 className="pp-title font-display text-[clamp(2.25rem,5vw,3.75rem)] font-medium tracking-tight text-center mb-10 md:mb-14">
-        Who&apos;s visiting?
-      </h2>
+    <div ref={ref} className="relative min-h-full w-full bg-[var(--color-canvas)] text-[var(--color-text-primary)] flex flex-col px-5 md:px-10 py-6 md:py-8">
+      {/* Top: identity */}
+      <div className="pp-in flex items-center gap-3 h-10">
+        <img src={theme === 'dark' ? '/assets/personal/AhmedRaza-logo-white.png' : '/assets/personal/AhmedRaza-logo.png'} alt="" className="h-9 w-auto" />
+        <span className="font-body text-base font-semibold tracking-[-0.02em]">Ahmed Raza</span>
+      </div>
 
-      <ul className="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-8 md:gap-x-10" role="list">
-        {PERSONAS.map((p) => {
-          const { Icon, bg } = LOOK[p.id];
-          return (
-            <li key={p.id} className="pp-tile flex justify-center" data-id={p.id}>
-              <button
-                type="button"
-                onClick={() => pick(p.id)}
-                aria-label={`${p.title}: ${p.line}`}
-                className="group flex flex-col items-center gap-3 focus:outline-none cursor-pointer"
-              >
-                <span
-                  className="pp-avatar relative grid place-items-center w-[clamp(96px,13vw,150px)] aspect-square rounded-md ring-0 ring-white transition-[box-shadow,transform] duration-300 group-hover:ring-[3px] group-focus-visible:ring-[3px] group-hover:scale-[1.04]"
-                  style={{ background: bg }}
+      {/* Middle: question + choices */}
+      <div className="flex-1 flex flex-col justify-center max-w-[1400px] w-full mx-auto py-12">
+        <div className="pp-in text-meta text-[var(--color-text-secondary)] flex items-center gap-3 mb-6">
+          <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] inline-block" />
+          BEFORE WE START
+        </div>
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 md:mb-14">
+          <h2 className="pp-title font-display text-[clamp(2.75rem,7vw,6.5rem)] leading-[0.95] tracking-[-0.04em]">
+            {["Who's", 'visiting?'].map((w, i) => (
+              <span key={w} className="inline-block overflow-hidden align-bottom pb-[0.08em] mr-[0.25em]">
+                <span className={`pp-w inline-block ${i ? 'text-[var(--color-text-secondary)]' : ''}`}>{w}</span>
+              </span>
+            ))}
+          </h2>
+          <p className="pp-in font-body text-base md:text-lg text-[var(--color-text-secondary)] max-w-xs md:text-right">
+            Pick one and the site rearranges itself around what you came for.
+          </p>
+        </div>
+
+        <ul className="border-b border-[var(--color-border-subtle)]" role="list" onPointerLeave={() => setHovered(null)}>
+          {PERSONAS.map((p, i) => {
+            const active = hovered === p.id || chosen === p.id;
+            return (
+              <li key={p.id} className="pp-row relative border-t border-[var(--color-border-subtle)]" data-id={p.id}>
+                <button
+                  type="button"
+                  onClick={() => pick(p.id)}
+                  onPointerEnter={() => setHovered(p.id)}
+                  onFocus={() => setHovered(p.id)}
+                  onBlur={() => setHovered(null)}
+                  aria-label={`${p.title}: ${p.line}`}
+                  className="group relative w-full text-left grid grid-cols-[2.5rem_1fr_auto] md:grid-cols-[5rem_1fr_minmax(0,22rem)_3rem] items-center gap-x-4 py-5 md:py-7 px-1 md:px-3 overflow-hidden focus:outline-none cursor-pointer"
                 >
-                  <Icon className="w-[42%] h-[42%] text-white drop-shadow-[0_6px_18px_rgba(0,0,0,0.25)]" strokeWidth={1.75} aria-hidden="true" />
-                  <span aria-hidden="true" className="absolute inset-0 rounded-md bg-[radial-gradient(ellipse_at_30%_15%,rgba(255,255,255,0.35),transparent_55%)]" />
-                </span>
-                <span className="font-body text-base md:text-lg text-white/55 group-hover:text-white group-focus-visible:text-white transition-colors">
-                  {p.title}
-                </span>
-                <span className="font-body text-xs text-white/35 max-w-[150px] text-center leading-snug hidden md:block opacity-0 group-hover:opacity-100 transition-opacity">
-                  {p.line}
-                </span>
-                {persona === p.id && <span className="w-1.5 h-1.5 rounded-full bg-white/70" aria-label="Last time" />}
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+                  <span
+                    aria-hidden="true"
+                    className={`pp-fill absolute inset-0 bg-[var(--color-accent)] origin-left transition-transform duration-500 ease-[cubic-bezier(0.7,0,0.2,1)] ${active ? 'scale-x-100' : 'scale-x-0'}`}
+                  />
+                  <span className={`relative font-meta text-xs tracking-widest transition-colors duration-300 ${active ? 'text-white/70' : 'text-[var(--color-text-secondary)]'}`}>
+                    0{i + 1}
+                  </span>
+                  <span className={`relative font-display text-[clamp(1.75rem,4.2vw,3.75rem)] leading-none tracking-[-0.035em] transition-[color,transform] duration-500 ${active ? 'text-white translate-x-2 md:translate-x-4' : ''}`}>
+                    {p.title}
+                    {persona === p.id && (
+                      <span className={`ml-3 align-middle font-meta text-[10px] tracking-widest px-2 py-1 rounded-full border ${active ? 'border-white/40 text-white/80' : 'border-[var(--color-border-strong)] text-[var(--color-text-secondary)]'}`}>
+                        LAST TIME
+                      </span>
+                    )}
+                    <span className={`md:hidden block mt-2 font-body text-sm tracking-normal transition-colors duration-300 ${active ? 'text-white/80' : 'text-[var(--color-text-secondary)]'}`}>
+                      {p.line}
+                    </span>
+                  </span>
+                  <span className={`relative hidden md:block font-body text-base transition-colors duration-300 ${active ? 'text-white/85' : 'text-[var(--color-text-secondary)]'}`}>
+                    {p.line}
+                  </span>
+                  <span className={`relative text-xl md:text-2xl justify-self-end transition-[color,transform] duration-500 ${active ? 'text-white rotate-45' : 'text-[var(--color-text-secondary)]'}`} aria-hidden="true">
+                    ↗
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
 
-      <p className="pp-foot mt-12 md:mt-16 font-meta text-[11px] tracking-[0.18em] uppercase text-white/35">
-        Switch any time from the menu
-      </p>
+      {/* Bottom: notes */}
+      <div className="pp-in flex flex-wrap items-center justify-between gap-3 font-meta text-[11px] tracking-[0.14em] uppercase text-[var(--color-text-secondary)]">
+        <span>Switch any time from the menu<span className="hidden md:inline"> · Press 1–4</span></span>
+        <span className="flex items-center gap-2">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" />
+          Karachi {time} · Taking projects
+        </span>
+      </div>
+
+      {/* Cursor-follow preview (desktop pointer only) */}
+      <div
+        ref={previewRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed left-0 top-0 z-30 hidden lg:block w-[260px] aspect-[4/3] rounded-lg overflow-hidden shadow-[0_30px_70px_-20px_rgba(0,0,0,0.45)] bg-[var(--color-elevated)] transition-[opacity,scale] duration-300"
+        style={{ opacity: hovered && !chosen ? 1 : 0, scale: hovered && !chosen ? '1' : '0.85' }}
+      >
+        {PERSONAS.map((p) => (
+          <img
+            key={p.id}
+            src={PREVIEW[p.id]}
+            alt=""
+            className={`absolute inset-0 w-full h-full object-cover object-top transition-opacity duration-300 ${hovered === p.id ? 'opacity-100' : 'opacity-0'}`}
+          />
+        ))}
+      </div>
+
+      {/* Flood used by the pick transition */}
+      <div aria-hidden="true" className="pp-flood pointer-events-none fixed inset-x-0 z-40 bg-[var(--color-accent)] opacity-0" />
     </div>
   );
 };
