@@ -5,17 +5,12 @@ import { Magnetic } from '../ui/Magnetic';
 import { TVShowcase } from './TVShowcase';
 import { ReelsSection } from './ReelsSection';
 import { PricingSection } from './PricingSection';
-import { ContactSection } from '../sections/ContactSection';
+import { ProcessSection } from './ProcessSection';
+import { ClientContact } from './ClientContact';
 import { Footer } from '../layout/Footer';
 
 const WHATSAPP = 'https://wa.me/923320397145?text=' + encodeURIComponent("Hi Ahmed, I'd like to discuss a project for my business.");
 
-const steps = [
-  { n: '01', t: 'WhatsApp call', d: 'Tell me about the business and what is slowing it down. 15 minutes, free.' },
-  { n: '02', t: 'Fixed quote', d: 'A clear plan, price and timeline. No hourly surprises.' },
-  { n: '03', t: 'Weekly previews', d: 'You see a live link every week and change direction early.' },
-  { n: '04', t: 'Launch & care', d: 'I put it live, hand it over, and stay on call if you want the Care Plan.' },
-];
 
 const ClientHero = () => {
   const ref = useRef(null);
@@ -81,27 +76,6 @@ const ClientHero = () => {
   );
 };
 
-const Process = () => (
-  <section className="py-20 md:py-28 bg-[var(--color-canvas)] border-t border-[var(--color-border-subtle)]">
-    <div className="max-w-[1400px] mx-auto px-5 md:px-10">
-      <div className="text-meta text-[var(--color-text-secondary)] flex items-center gap-3 mb-5">
-        <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] inline-block" />
-        05 / HOW IT WORKS
-      </div>
-      <SplitText as="h2" text="From WhatsApp to live." className="font-display text-[clamp(3rem,7vw,6rem)] leading-[0.95] tracking-tight text-[var(--color-text-primary)] mb-14" />
-      <ol className="grid md:grid-cols-2 lg:grid-cols-4 gap-x-10 gap-y-12">
-        {steps.map((s) => (
-          <li key={s.n} className="group">
-            <div className="font-display text-5xl md:text-6xl leading-none text-[var(--color-border-strong)] mb-6 transition-colors duration-500 group-hover:text-[var(--color-accent)]">{s.n}</div>
-            <h3 className="font-display text-2xl md:text-3xl tracking-tight text-[var(--color-text-primary)] mb-3">{s.t}</h3>
-            <p className="font-body text-base text-[var(--color-text-secondary)] leading-relaxed">{s.d}</p>
-          </li>
-        ))}
-      </ol>
-    </div>
-  </section>
-);
-
 export const ClientHome = () => {
   // Land at the top when switching into client mode.
   useEffect(() => {
@@ -114,8 +88,8 @@ export const ClientHome = () => {
       <TVShowcase />
       <ReelsSection />
       <PricingSection />
-      <Process />
-      <ContactSection />
+      <ProcessSection />
+      <ClientContact />
       <Footer />
     </>
   );

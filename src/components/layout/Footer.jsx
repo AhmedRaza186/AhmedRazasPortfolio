@@ -76,7 +76,7 @@ export const Footer = () => {
               Let's build something<br />worth building.
             </h2>
             <p className="ft-in font-body text-lg text-white/55 mb-9 max-w-md">
-              Tell me what's slowing your business down. I usually reply the same day.
+              Tell me what's slowing your business down, and we'll figure out the fix together.
             </p>
             <div className="ft-in flex flex-wrap items-center gap-3">
               <a
