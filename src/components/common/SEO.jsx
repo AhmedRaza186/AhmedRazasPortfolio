@@ -10,7 +10,7 @@ export const SEO = ({ title, description, url, image, type = 'website' }) => {
   // Canonical must be the page's own URL, otherwise every page points at the homepage.
   const path = url ?? pathname;
   const seoUrl = path === '/' ? `${siteConfig.url}/` : `${siteConfig.url}${encodeURI(path.replace(/\/$/, ''))}`;
-  const seoImage = `${siteConfig.url}${encodeURI(image || '/og-image.jpg')}`;
+  const seoImage = `${siteConfig.url}${encodeURI(image || siteConfig.ogImage)}`;
 
   return (
     <Helmet>

@@ -18,7 +18,7 @@ const { projects } = await load('src/data/projects.js');
 const { writingArticles } = await load('src/data/writing.js');
 
 const SITE = siteConfig.url.replace(/\/$/, '');
-const DEFAULT_IMAGE = '/og-image.jpg';
+const DEFAULT_IMAGE = siteConfig.ogImage;
 const PERSON_ID = `${SITE}/#person`;
 const WEBSITE_ID = `${SITE}/#website`;
 
@@ -84,7 +84,7 @@ const page = (p) => ({ type: 'website', priority: '0.6', ...p });
 const routes = [
   page({
     path: '/', title: null, description: siteConfig.seoDescription, priority: '1.0',
-    schema: [person, website, { '@type': 'ProfilePage', '@id': `${SITE}/#profile`, url: `${SITE}/`, name: siteConfig.seoTitle, mainEntity: { '@id': PERSON_ID }, isPartOf: { '@id': WEBSITE_ID } }],
+    schema: [person, website, { '@type': 'ProfilePage', '@id': `${SITE}/#profile`, url: `${SITE}/`, name: siteConfig.seoTitle, mainEntity: { '@id': PERSON_ID }, isPartOf: { '@id': WEBSITE_ID }, primaryImageOfPage: { '@type': 'ImageObject', url: absolute(siteConfig.photo), caption: `${siteConfig.name}, ${siteConfig.role}` }, image: absolute(siteConfig.ogImage) }],
     body: `<h1>${esc(siteConfig.name)} — ${esc(siteConfig.role)}</h1>
 <p>${esc(siteConfig.seoDescription)}</p>
 <p>${esc(siteConfig.description)}</p>
