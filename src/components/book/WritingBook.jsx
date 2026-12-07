@@ -408,24 +408,35 @@ export const WritingBook = ({ initialSlug = null }) => {
 
   const [flipped, setFlipped] = useState(0);
   const [anchor, setAnchor] = useState(0); // first content page on show; survives re-layout
+  // Only the leaves around the open spread are drawn; the rest sit in the stack, hidden.
+  const [win, setWin] = useState([0, 1]);
+  const turnTo = (f) => {
+    // Widen the window only as far as the turn needs, so nothing new has to be drawn mid-turn.
+    setWin(([lo, hi]) => [Math.min(lo, Math.min(flipped, f) - 1), Math.max(hi, Math.max(flipped, f))]);
+    setFlipped(f);
+  };
 
   // When the layout changes (resize, phone <-> desktop), stay on the same page.
   const [seen, setSeen] = useState(book);
   if (seen !== book) {
     setSeen(book);
-    if (flipped > 0 && C.length) setFlipped(Math.min(fFor(anchor), maxF));
+    if (flipped > 0 && C.length) {
+      const f = Math.min(fFor(anchor), maxF);
+      setFlipped(f);
+      setWin([f - 1, f + 1]);
+    }
   }
 
   const goToCi = (ci) => {
     if (!C.length) return;
     const f = Math.max(1, Math.min(fFor(ci), maxF));
-    setFlipped(f);
+    turnTo(f);
     setAnchor(cisAt(f)[0] ?? 0);
   };
   const step = (dir) => {
     const f = Math.max(1, Math.min(flipped + dir, maxF));
     if (f === flipped) return;
-    setFlipped(f);
+    turnTo(f);
     setAnchor(cisAt(f)[0] ?? 0);
   };
 
@@ -437,6 +448,7 @@ export const WritingBook = ({ initialSlug = null }) => {
     const target = initialSlug && content.starts[initialSlug] != null ? content.starts[initialSlug] : 0;
     const t = setTimeout(() => {
       const f = Math.max(1, Math.min(mobile ? target + 1 : target % 2 === 0 ? target / 2 + 1 : (target + 1) / 2 + 1, maxF));
+      setWin([-1, f + 1]);
       setFlipped(f);
       setAnchor(target);
     }, 700);
@@ -449,7 +461,10 @@ export const WritingBook = ({ initialSlug = null }) => {
   useEffect(() => {
     const jump = Math.abs(flipped - lastF.current);
     lastF.current = flipped;
-    const t = setTimeout(() => setSettled(flipped), jump ? 950 + 110 * Math.max(0, jump - 1) : 0);
+    const t = setTimeout(() => {
+      setSettled(flipped);
+      setWin([flipped - 2, flipped + 1]); // ready for a turn either way
+    }, jump ? 950 + 110 * Math.max(0, jump - 1) : 0);
     return () => clearTimeout(t);
   }, [flipped]);
   const onShow = settled === flipped ? cisAt(flipped) : [];
@@ -489,7 +504,7 @@ export const WritingBook = ({ initialSlug = null }) => {
     els.forEach((el, i) => {
       if (moving.includes(i)) return;
       gsap.killTweensOf(el);
-      gsap.set(el, { rotationY: i < flipped ? -180 : 0, zIndex: z(i) });
+      gsap.set(el, { rotationY: i < flipped ? -180 : 0, scaleY: 1, zIndex: z(i) });
     });
     moving.forEach((i, n) => {
       const el = els[i];
@@ -509,13 +524,27 @@ export const WritingBook = ({ initialSlug = null }) => {
           el.style.zIndex = String(z(i));
         },
       });
+      // The free edge swings toward you mid-turn; shrink it a touch so it doesn't burst out of the book.
+      const half = (n ? 0.75 : 0.95) / 2;
+      gsap.to(el, {
+        keyframes: [
+          { scaleY: 0.93, duration: half, ease: 'sine.inOut' },
+          { scaleY: 1, duration: half, ease: 'sine.inOut' },
+        ],
+        delay: n * 0.11,
+      });
       gsap.fromTo(shades, { opacity: 0 }, { opacity: 0.5, duration: 0.45, delay: n * 0.11, yoyo: true, repeat: 1, ease: 'sine.inOut' });
     });
 
     const x = mobile || flipped === 0 ? -pageW / 2 : 0;
     const d = instant ? 0 : 0.95;
-    gsap.to(innerRef.current, { x, duration: d, ease: 'power2.inOut' });
-    gsap.to(stageRef.current, { scale: flipped === 0 ? 0.84 : 1, y: flipped === 0 ? 10 : 0, duration: instant ? 0 : 1.1, ease: 'power3.inOut' });
+    // Only move the book when it has somewhere to go: re-setting a transform every frame
+    // makes the browser restyle every page inside it.
+    if (gsap.getProperty(innerRef.current, 'x') !== x) gsap.to(innerRef.current, { x, duration: d, ease: 'power2.inOut' });
+    const scale = flipped === 0 ? 0.84 : 1;
+    if (gsap.getProperty(stageRef.current, 'scaleX') !== scale) {
+      gsap.to(stageRef.current, { scale, y: flipped === 0 ? 10 : 0, duration: instant ? 0 : 1.1, ease: 'power3.inOut' });
+    }
   }, [flipped, leaves, mobile, pageW]);
 
   // Entrance: the closed book arrives.
@@ -565,7 +594,7 @@ export const WritingBook = ({ initialSlug = null }) => {
       <div
         ref={stageRef}
         className="relative touch-pan-y"
-        style={{ width: pageW * 2, height: pageH, perspective: 2400, clipPath: mobile ? 'inset(-60px calc(25% - 14px) -80px 25%)' : undefined }}
+        style={{ width: pageW * 2, height: pageH, perspective: pageW * 8, clipPath: mobile ? 'inset(-60px calc(25% - 14px) -80px 25%)' : undefined }}
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
       >
@@ -573,7 +602,7 @@ export const WritingBook = ({ initialSlug = null }) => {
           {/* Shadow under the book */}
           <div
             aria-hidden="true"
-            className="absolute -bottom-6 h-10 rounded-[50%] bg-black/25 blur-xl transition-all duration-700"
+            className="absolute -bottom-7 h-12 bg-[radial-gradient(closest-side,rgba(0,0,0,0.28),transparent)] transition-[left] duration-700"
             style={{ left: flipped === 0 || mobile ? '52%' : '4%', right: '4%' }}
           />
           {/* Page edges: the thickness still to read, and already read */}
@@ -595,7 +624,11 @@ export const WritingBook = ({ initialSlug = null }) => {
             const ciFront = i === 0 ? -1 : mobile ? i - 1 : 2 * i - 2;
             const ciBack = i === 0 || mobile ? -1 : 2 * i - 1;
             return (
-              <div key={`${mobile ? 'm' : 'd'}-${i}`} className="lf absolute top-0 left-1/2 w-1/2 h-full origin-left [transform-style:preserve-3d]">
+              <div
+                key={`${mobile ? 'm' : 'd'}-${i}`}
+                className="lf absolute top-0 left-1/2 w-1/2 h-full origin-left [transform-style:preserve-3d] will-change-transform"
+                style={{ display: i >= win[0] && i <= win[1] ? undefined : 'none' }}
+              >
                 <div className="absolute inset-0 [backface-visibility:hidden] shadow-[0_1px_2px_rgba(0,0,0,0.12)]">
                   <Face
                     page={leaf.front}
@@ -609,7 +642,7 @@ export const WritingBook = ({ initialSlug = null }) => {
                     onTurn={() => step(1)}
                     canTurn={i === flipped && flipped < maxF}
                   />
-                  <div aria-hidden="true" className="lf-shade absolute inset-0 opacity-0 pointer-events-none bg-gradient-to-l from-black/30 via-black/5 to-transparent" />
+                  <div aria-hidden="true" className="lf-shade absolute inset-0 opacity-0 will-change-[opacity] pointer-events-none bg-gradient-to-l from-black/30 via-black/5 to-transparent" />
                 </div>
                 <div className="absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)]">
                   <Face
@@ -624,7 +657,7 @@ export const WritingBook = ({ initialSlug = null }) => {
                     onTurn={() => step(-1)}
                     canTurn={i === flipped - 1 && flipped > 1}
                   />
-                  <div aria-hidden="true" className="lf-shade absolute inset-0 opacity-0 pointer-events-none bg-gradient-to-r from-black/30 via-black/5 to-transparent" />
+                  <div aria-hidden="true" className="lf-shade absolute inset-0 opacity-0 will-change-[opacity] pointer-events-none bg-gradient-to-r from-black/30 via-black/5 to-transparent" />
                 </div>
               </div>
             );
