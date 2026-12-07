@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { ClientHero } from './ClientHero';
+import { IntroSection } from './IntroSection';
 import { TVShowcase } from './TVShowcase';
 import { ReelsSection } from './ReelsSection';
 import { PricingSection } from './PricingSection';
@@ -16,6 +17,7 @@ export const ClientHome = () => {
   return (
     <>
       <ClientHero />
+      <IntroSection />
       <TVShowcase />
       <ReelsSection />
       <PricingSection />
