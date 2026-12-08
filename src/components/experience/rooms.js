@@ -221,7 +221,7 @@ const framedColumn = (g, x) => {
   [-330, -30].forEach((y) => rect(g, x - 4, y, 46, 4, '#17181b'));
 };
 
-// Zaitoon Ashraf, ground: co-working
+// Zaitoon Ashraf, floor 2: co-working
 const cowork = (g, t) => {
   wall(g, '#8d8a86', '#d6d0c5', '#5d5b5c');
   rect(g, ROOM.left, -ROOM.height, ROOM.right - ROOM.left, 34, '#4b4a4c');
@@ -293,15 +293,15 @@ const cowork = (g, t) => {
   rect(g, 634, -ROOM.height + 34, 34, ROOM.height - 34, '#e9e5dd');
   rect(g, 659, -ROOM.height + 34, 9, ROOM.height - 34, '#c9c4ba');
 
-  // stairs up to the classes, with the green railing
-  for (let i = 0; i < 12; i++) {
-    const x = 690 + i * 16;
-    const y = -i * 32;
-    poly(g, '#8f877d', [[x, y - 8], [x + 16, y - 8], [x + 16, Math.min(y + 34, -8)], [x, Math.min(y + 8, -8)]]);
-    rect(g, x, y - 12, 18, 5, '#6b4a35');
-    stroke(g, '#86c440', 3, [x + 8, y - 12], [x + 8, y - 84]);
-  }
-  stroke(g, '#86c440', 6, [692, -70], [880, -446]);
+  // yellow and navy wall, hex seating below
+  rect(g, 684, -270, 76, 262, '#e0a21e');
+  rect(g, 760, -270, 110, 262, '#18234f');
+  text(g, 'WORK', 862, -226, 34, 'rgba(255,255,255,0.5)', { weight: 800, align: 'right' });
+  text(g, 'COLLABORATION', 862, -210, 11, 'rgba(255,255,255,0.6)', { spacing: 1, align: 'right' });
+  poly(g, '#efe9de', [[690, -8], [690, -46], [704, -56], [766, -56], [780, -46], [780, -8]]);
+  poly(g, '#d2cabb', [[716, -8], [716, -42], [754, -42], [754, -8]]);
+  rect(g, 792, -36, 34, 28, '#5d6b3a', 8);
+  rect(g, 834, -36, 34, 28, '#2f6d7a', 8);
 
   person(g, 396, '#e9ecf2', t, { lanyard: true, dir: -1 });
   person(g, 650, '#2d4f8f', t + 2, { lanyard: true, laptop: true });
@@ -462,18 +462,56 @@ const classes = (g, t, on) => {
   focus(g, 748, -198, 128, 96, on[2]);
 };
 
-// Zaitoon Ashraf, floor 2: a computer lab, seen through the front as he walks up
-const lab = (g, t) => {
-  wall(g, '#9fb0c4', '#d9e0e6', '#6d7580');
-  [160, 360, 560, 760].forEach((x) => {
-    rect(g, x, -366, 80, 6, '#fffdf2', 3);
-    pool(g, x + 40, -350, 130, '230,240,255', 0.3);
+// Zaitoon Ashraf, ground: the way in
+const entrance = (g, t) => {
+  wall(g, '#b9ad9c', '#e6dccd', '#8d857b');
+  [170, 350, 530, 710].forEach((x) => {
+    rect(g, x, -370, 70, 6, '#fffdf2', 3);
+    pool(g, x + 35, -350, 150, '255,232,185', 0.35);
   });
-  rect(g, 620, -286, 190, 110, '#f8faff', 4);
-  [0, 1, 2, 3].forEach((r) => rect(g, 636, -266 + r * 20, 60 + 80 * hash(r + 8), 6, '#8fa6cf', 3));
-  [150, 262, 374, 486].forEach((x, i) => student(g, x, ['#a8483b', '#38608f', '#3f7a55', '#75507f'][i], '#1e1715', t + i));
-  person(g, 640, '#f1ede4', t, { kurta: true, dir: -1, legs: '#f1ede4' });
-  student(g, 740, '#c58b2e', '#1e1715', t + 5);
+  // reception, under the sign
+  rect(g, 250, -316, 290, 250, '#8a5a30', 4);
+  for (let i = 0; i < 24; i++) rect(g, 254 + i * 12, -312, 5, 242, '#a9713e');
+  parkSign(g, 286, -282, 60);
+  person(g, 350, '#e9ecf2', t, { lanyard: true });
+  person(g, 440, '#2d4f8f', t + 2, { dir: -1, lanyard: true });
+  rect(g, 280, -78, 230, 70, '#f1ece3', 6);
+  rect(g, 272, -86, 246, 10, '#5c3a22', 4);
+  text(g, 'RECEPTION', 395, -36, 17, '#5c3a22', { spacing: 4, align: 'center' });
+  // waiting
+  palm(g, 600, -50, 1.3);
+  rect(g, 582, -52, 36, 44, '#efe9de', 6);
+  rect(g, 646, -44, 120, 36, '#27406e', 5);
+  rect(g, 640, -96, 130, 58, '#38548a', 8);
+  rect(g, 640, -52, 130, 14, '#4a69a4', 6);
+  stroke(g, '#2a3040', 13, [700, -56], [728, -54], [730, -10]);
+  rect(g, 688, -108, 26, 56, '#3f7a55', 10);
+  stroke(g, '#3f7a55', 9, [702, -96], [712, -78], [730, -74]);
+  circle(g, 704, -124 + Math.sin(t * 1.3), 14, '#d9a27c');
+  g.fillStyle = '#1e1715';
+  g.beginPath();
+  g.arc(702, -127 + Math.sin(t * 1.3), 14.5, Math.PI * 0.85, Math.PI * 1.95);
+  g.fill();
+  person(g, 140, '#a8483b', t + 1, { bag: '#23262e' });
+  person(g, 186, '#f1ede4', t + 3, { kurta: true, dir: -1, legs: '#f1ede4' });
+  person(g, 830, '#38608f', t + 5, { bag: '#5c2d1f' });
+};
+
+// The green-railed stairs, one storey of them, in the well at x = 0
+export const stairs = (g, storey) => {
+  rect(g, -ROOM.left, -storey, ROOM.left * 2, storey, '#b7aca0');
+  [1, -1].forEach((dir, k) => {
+    const y0 = (-k * storey) / 2;
+    const step = storey / 2 / 8;
+    for (let i = 0; i < 8; i++) {
+      const x = dir * (-68 + i * 17);
+      const y = y0 - i * step;
+      poly(g, k ? '#8a8077' : '#9b9187', [[x, y], [x, y - step], [x + dir * 17, y - step], [x + dir * 17, y]]);
+      rect(g, Math.min(x, x + dir * 17), y - step, 17, 5, '#6b4a35');
+      stroke(g, '#86c440', 2.5, [x + dir * 8, y - step], [x + dir * 8, y - step - 58]);
+    }
+    stroke(g, '#86c440', 5, [dir * -62, y0 - step - 54], [dir * 62, y0 - step * 8 - 58]);
+  });
 };
 
 // The second building's front: plain dark glass for now. Origin at street level.
@@ -625,5 +663,5 @@ const next = (g, t) => {
   stroke(g, '#777', 5, [388, 0], [388, -98]);
 };
 
-export const ZAITOON = [cowork, classes, lab];
+export const ZAITOON = [entrance, classes, cowork];
 export const IDM = [lobby, graymat, next];

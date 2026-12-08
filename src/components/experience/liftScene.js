@@ -1,6 +1,6 @@
 import { clamp, hash, lerp, smooth } from '../journey/terrain';
 import { SIZE, drawHiker } from '../journey/drawHiker';
-import { IDM, ROOM, ZAITOON, facade, office } from './rooms';
+import { IDM, ROOM, ZAITOON, facade, office, stairs } from './rooms';
 
 const STOREY = 420; // floor to floor
 const SLAB = STOREY - ROOM.height;
@@ -17,31 +17,19 @@ const BUILDINGS = [
 // Scroll position (0–1) against: his x, which floor the lift is at, how open its doors are, how far back the camera stands
 const KEYS = [
   [0, -480, 0, 1, 1],
-  [0.05, -200, 0, 1, 1],
-  [0.09, -130, 0, 1, 1],
-  [0.12, 0, 0, 1, 0],
-  [0.135, 0, 0, 0, 0],
-  [0.19, 0, 1, 0, 0],
-  [0.205, 0, 1, 1, 0],
-  [0.36, 660, 1, 1, 0],
-  [0.39, 660, 1, 1, 0],
-  [0.44, 0, 1, 1, 0],
-  [0.455, 0, 1, 0, 0],
-  [0.5, 0, 0, 0, 0],
-  [0.515, 0, 0, 1, 0],
-  [0.59, 840, 0, 1, 0],
-  [0.64, 1150, 0, 1, 1],
-  [0.69, 1370, 0, 1, 1],
-  [0.715, NEXT, 0, 1, 0],
-  [0.73, NEXT, 0, 0, 0],
-  [0.765, NEXT, 1, 0, 0],
-  [0.78, NEXT, 1, 1, 0],
-  [0.88, NEXT + 660, 1, 1, 0],
-  [0.9, NEXT + 660, 1, 1, 0],
-  [0.93, NEXT, 1, 1, 0],
-  [0.94, NEXT, 1, 0, 0],
-  [0.96, NEXT, 2, 0, 0],
-  [0.967, NEXT, 2, 1, 0],
+  [0.06, -190, 0, 1, 1],
+  [0.42, 900, 0, 1, 1],
+  [0.55, 1370, 0, 1, 1],
+  [0.6, NEXT, 0, 1, 0],
+  [0.62, NEXT, 0, 0, 0],
+  [0.67, NEXT, 1, 0, 0],
+  [0.69, NEXT, 1, 1, 0],
+  [0.83, NEXT + 660, 1, 1, 0],
+  [0.86, NEXT + 660, 1, 1, 0],
+  [0.905, NEXT, 1, 1, 0],
+  [0.92, NEXT, 1, 0, 0],
+  [0.95, NEXT, 2, 0, 0],
+  [0.96, NEXT, 2, 1, 0],
   [0.98, NEXT + 110, 2, 1, 0],
   [1, NEXT + 110, 2, 1, 0],
 ];
@@ -56,13 +44,13 @@ const at = (p) => {
 };
 
 // Which text to show, and which of its points he's walking past
-export const stopAt = (p) => (p < 0.165 ? 0 : p < 0.615 ? 1 : p < 0.95 ? 2 : 3);
+export const stopAt = (p) => (p < 0.1 ? 0 : p < 0.46 ? 1 : p < 0.935 ? 2 : 3);
 export const pointAt = (p) => {
   const s = stopAt(p);
   const { x } = at(p);
-  if (s === 1) return p > 0.36 ? 2 : x < 400 ? 0 : x < 610 ? 1 : 2;
+  if (s === 1) return x < 310 ? 0 : x < 610 ? 1 : 2; // the classes are right above him
   // The website screen is upstairs of the bike, so it's his last look before he turns back
-  if (s === 2) return p > 0.865 ? 2 : x < NEXT + 260 ? 0 : 1;
+  if (s === 2) return p > 0.81 ? 2 : x < NEXT + 260 ? 0 : 1;
   return 0;
 };
 
@@ -111,7 +99,7 @@ export const createLift = (canvas, calm) => {
     const z = lerp(lerp(close, far, out), back, wide);
     const follow = mobile ? 0.8 : 0.55;
     const inNext = x >= NEXT;
-    const walk = x < 0 ? (mobile ? -x * x / 530 : 0) : inNext ? NEXT + (x - NEXT) * follow : lerp(x * follow, NEXT, smooth(650, 1450, x));
+    const walk = x < 0 ? (mobile ? -x * x / 530 : 0) : inNext ? NEXT + (x - NEXT) * follow : NEXT * smooth(800, 1450, x);
     const pan = lerp(walk, mobile ? NEXT : 700, out);
     const ax = lerp(W * (mobile ? lerp(0.26, 0.17, wide) : 0.5), W * (mobile ? 0.2 : 0.5), out);
     const ay = lerp(H * (mobile ? 0.9 : lerp(0.82, 0.9, wide)), H * 0.95 - 2 * STOREY * far, out);
@@ -202,8 +190,17 @@ export const createLift = (canvas, calm) => {
         g.fillStyle = '#0b0f1e';
         g.fillRect(-ROOM.left, -STOREY, ROOM.left * 2, STOREY);
         g.fillStyle = '#1d2440';
-        g.fillRect(-72, -STOREY, 4, STOREY);
-        g.fillRect(68, -STOREY, 4, STOREY);
+        if (b.rising) {
+          g.fillRect(-72, -STOREY, 4, STOREY);
+          g.fillRect(68, -STOREY, 4, STOREY);
+        } else {
+          g.save();
+          g.beginPath();
+          g.rect(-ROOM.left, -(b.rooms.length - n) * STOREY, ROOM.left * 2, (b.rooms.length - n) * STOREY);
+          g.clip();
+          stairs(g, STOREY);
+          g.restore();
+        }
         g.fillStyle = '#2b3350';
         if (n === 0) g.fillRect(-ROOM.left - 22, -STOREY, 22, STOREY - 240);
         else g.fillRect(-ROOM.left - 22, -STOREY, 22, STOREY);
@@ -257,28 +254,29 @@ export const createLift = (canvas, calm) => {
       }
 
       // The lift
-      world(fl * STOREY, b.x);
-      g.strokeStyle = '#4a547f';
-      g.lineWidth = 3;
-      g.beginPath();
-      g.moveTo(-14, -CAR.h);
-      g.lineTo(-14, -(b.rooms.length - fl) * STOREY);
-      g.moveTo(14, -CAR.h);
-      g.lineTo(14, -(b.rooms.length - fl) * STOREY);
-      g.stroke();
-      const cab = g.createLinearGradient(0, -CAR.h, 0, 0);
-      cab.addColorStop(0, '#ffe9bf');
-      cab.addColorStop(1, '#c99a62');
-      g.fillStyle = cab;
-      g.fillRect(-CAR.w / 2, -CAR.h, CAR.w, CAR.h);
-      g.fillStyle = 'rgba(90,50,20,0.25)';
-      for (let i = 1; i < 4; i++) g.fillRect(-CAR.w / 2 + i * 34, -CAR.h + 10, 2, CAR.h - 10);
-      g.fillStyle = '#7d5a38';
-      g.fillRect(-CAR.w / 2, -96, CAR.w, 5);
-      g.fillStyle = '#39426a';
-      g.fillRect(-CAR.w / 2 - 6, -CAR.h - 12, CAR.w + 12, 14);
-      g.fillRect(-CAR.w / 2 - 6, -2, CAR.w + 12, 10);
-
+      if (b.rising) {
+        world(fl * STOREY, b.x);
+        g.strokeStyle = '#4a547f';
+        g.lineWidth = 3;
+        g.beginPath();
+        g.moveTo(-14, -CAR.h);
+        g.lineTo(-14, -(b.rooms.length - fl) * STOREY);
+        g.moveTo(14, -CAR.h);
+        g.lineTo(14, -(b.rooms.length - fl) * STOREY);
+        g.stroke();
+        const cab = g.createLinearGradient(0, -CAR.h, 0, 0);
+        cab.addColorStop(0, '#ffe9bf');
+        cab.addColorStop(1, '#c99a62');
+        g.fillStyle = cab;
+        g.fillRect(-CAR.w / 2, -CAR.h, CAR.w, CAR.h);
+        g.fillStyle = 'rgba(90,50,20,0.25)';
+        for (let i = 1; i < 4; i++) g.fillRect(-CAR.w / 2 + i * 34, -CAR.h + 10, 2, CAR.h - 10);
+        g.fillStyle = '#7d5a38';
+        g.fillRect(-CAR.w / 2, -96, CAR.w, 5);
+        g.fillStyle = '#39426a';
+        g.fillRect(-CAR.w / 2 - 6, -CAR.h - 12, CAR.w + 12, 14);
+        g.fillRect(-CAR.w / 2 - 6, -2, CAR.w + 12, 10);
+      }
 
       // The front wall. Up close only a trace of it is left, and none once he's inside.
       const front = lerp(1, 0.1 * wide, clear) * (1 - out);
@@ -339,7 +337,7 @@ export const createLift = (canvas, calm) => {
     // Shade behind the text, then a soft vignette
     view();
     const scrim = mobile ? g.createLinearGradient(0, 0, 0, lerp(sy(camY + ROOM.height) + 40, 400, Math.max(wide, out))) : g.createLinearGradient(0, 0, W * 0.42, 0);
-    const dark = lerp(lerp(0.45, 0.94, smooth(0.14, 0.19, p)), 0.6, out);
+    const dark = lerp(lerp(0.45, 0.94, smooth(0.07, 0.11, p)), 0.6, out);
     scrim.addColorStop(0, `rgba(5,8,20,${dark})`);
     scrim.addColorStop(0.78, `rgba(5,8,20,${dark * 0.97})`);
     scrim.addColorStop(1, 'rgba(5,8,20,0)');
@@ -363,11 +361,11 @@ export const createLift = (canvas, calm) => {
     stand = lerp(stand, speed > 14 ? 0 : 1, 1 - Math.exp(-dt * 12));
     let dir = face < 0 ? -1 : 1;
     if (speed > 14) dir = Math.sign(v);
-    else if (Math.abs(x) < 4 || Math.abs(x - NEXT) < 4) dir = 1; // in the lift he faces the doors
+    else if (Math.abs(x - NEXT) < 4) dir = 1; // in the lift he faces the doors
     face = lerp(face, dir, 1 - Math.exp(-dt * 14));
     const s = stopAt(target);
     const k = pointAt(target);
-    const inside = Math.abs(at(p).f - [0, 1, 1, 2][s]) < 0.1 && x - (s > 1 ? NEXT : 0) > 60;
+    const inside = Math.abs(at(p).f - [0, 0, 1, 2][s]) < 0.1 && x - (s > 1 ? NEXT : 0) > 60;
     glow.forEach((room, n) => room.forEach((a, i) => {
       room[i] = lerp(a, inside && n === s && i === k ? 1 : 0, 1 - Math.exp(-dt * 6));
     }));
