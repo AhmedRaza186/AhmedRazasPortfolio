@@ -3,19 +3,19 @@ import { clamp, hash } from '../journey/terrain';
 
 export const ROOM = { left: 85, right: 880, height: 380 };
 
-export const rect = (g, x, y, w, h, color, r = 0) => {
+const rect = (g, x, y, w, h, color, r = 0) => {
   g.fillStyle = color;
   g.beginPath();
   g.roundRect(x, y, w, h, r);
   g.fill();
 };
-export const circle = (g, x, y, r, color) => {
+const circle = (g, x, y, r, color) => {
   g.fillStyle = color;
   g.beginPath();
   g.arc(x, y, r, 0, 7);
   g.fill();
 };
-export const stroke = (g, color, width, ...pts) => {
+const stroke = (g, color, width, ...pts) => {
   g.strokeStyle = color;
   g.lineWidth = width;
   g.lineCap = 'round';
@@ -24,7 +24,7 @@ export const stroke = (g, color, width, ...pts) => {
   pts.forEach(([x, y]) => g.lineTo(x, y));
   g.stroke();
 };
-export const text = (g, str, x, y, size, color, { weight = 700, spacing = 0, align = 'left' } = {}) => {
+const text = (g, str, x, y, size, color, { weight = 700, spacing = 0, align = 'left' } = {}) => {
   g.font = `${weight} ${size}px Inter, sans-serif`;
   g.letterSpacing = `${spacing}px`;
   g.textAlign = align;
@@ -32,7 +32,7 @@ export const text = (g, str, x, y, size, color, { weight = 700, spacing = 0, ali
   g.fillText(str, x, y);
   g.letterSpacing = '0px';
 };
-export const pool = (g, x, y, r, color, a) => {
+const pool = (g, x, y, r, color, a) => {
   const l = g.createRadialGradient(x, y, 0, x, y, r);
   l.addColorStop(0, `rgba(${color},${a})`);
   l.addColorStop(1, `rgba(${color},0)`);
@@ -78,7 +78,7 @@ const focus = (g, x, y, w, h, on) => {
   g.globalAlpha = 1;
 };
 
-export const poly = (g, color, pts) => {
+const poly = (g, color, pts) => {
   g.fillStyle = color;
   g.beginPath();
   pts.forEach(([x, y]) => g.lineTo(x, y));
@@ -126,7 +126,7 @@ const hexLight = (g, x, y, w, lit) => {
 };
 
 // Someone on their feet. dir: which way they face
-export const person = (g, x, shirt, t, { dir = 1, hair = '#1e1715', legs = '#2a3040', bag, kurta, lanyard, laptop } = {}) => {
+const person = (g, x, shirt, t, { dir = 1, hair = '#1e1715', legs = '#2a3040', bag, kurta, lanyard, laptop } = {}) => {
   const b = Math.sin(t * 1.6 + x) * 1.2;
   g.save();
   g.translate(x, 0);

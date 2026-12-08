@@ -8,14 +8,14 @@ import { SEO } from '../components/common/SEO';
 import { SplitText } from '../components/motion/SplitText';
 import { useSound } from '../context/SoundContext';
 import { achievements } from '../data/achievements';
-import { createMuseum, stopAt } from '../components/museum/museumScene';
+import { createMuseum, stopAt } from '../components/museum/museum3d';
 
 gsap.registerPlugin(ScrollTrigger);
 
-// Walking order, to match where the frames hang in museumScene
+// Walking order, to match where the frames hang in museum3d
 const PIECES = achievements.filter((a) => a.room);
 const STOPS = [
-  { label: 'ENTRANCE', title: 'After hours.', text: 'Scroll to walk through.' },
+  { label: 'ENTRANCE', title: 'After hours.', text: 'You have the torch. Scroll to walk in.' },
   ...PIECES.map((a, i) => ({ ...a, label: `${a.room} · ${i + 1} / ${PIECES.length}`, text: a.description, piece: i })),
   { label: 'THE LAST FRAME', title: 'Reserved.', text: 'For the next one.' },
 ];
@@ -37,7 +37,10 @@ export const Achievements = () => {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    const museum = createMuseum(canvas, PIECES.map((a) => a.picture), window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    let museum = null;
+    try {
+      museum = createMuseum(canvas, PIECES.map((a) => a.picture), window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch { /* no WebGL: the text and the certificates still work */ }
     museumRef.current = museum;
     let last = 0;
     const st = ScrollTrigger.create({
@@ -45,7 +48,7 @@ export const Achievements = () => {
       start: 'top top',
       end: 'bottom bottom',
       onUpdate: ({ progress }) => {
-        museum.seek(progress);
+        museum?.seek(progress);
         const s = stopAt(progress);
         if (s === last) return;
         last = s;
@@ -53,6 +56,7 @@ export const Achievements = () => {
         soundRef.current();
       },
     });
+    if (!museum) return () => st.kill();
     museum.jump(st.progress);
     // Only draw while the museum is on screen
     const io = new IntersectionObserver(([e]) => (e.isIntersecting ? museum.play() : museum.pause()));
@@ -63,7 +67,7 @@ export const Achievements = () => {
       st.kill();
       io.disconnect();
       ro.disconnect();
-      museum.pause();
+      museum.dispose();
     };
   }, []);
 
@@ -79,7 +83,9 @@ export const Achievements = () => {
   };
   const pieceUnder = (e) => {
     const box = canvasRef.current.getBoundingClientRect();
-    return museumRef.current.pieceAt(e.clientX - box.left, e.clientY - box.top);
+    const spot = [e.clientX - box.left, e.clientY - box.top];
+    museumRef.current?.point(...spot);
+    return museumRef.current?.pieceAt(...spot) ?? -1;
   };
 
   const s = STOPS[stop];
@@ -111,7 +117,7 @@ export const Achievements = () => {
             ref={canvasRef}
             className="absolute inset-0 w-full h-full"
             role="img"
-            aria-label="A museum at night. Ahmed walks past his certificates, hung in gold frames, and each spotlight comes on as he reaches it."
+            aria-label="A museum at night, walked through by torchlight. Ahmed's certificates hang in gold frames, and each spotlight comes on as you reach it."
             onPointerMove={(e) => {
               e.currentTarget.style.cursor = pieceUnder(e) < 0 ? '' : 'zoom-in';
             }}
@@ -120,6 +126,7 @@ export const Achievements = () => {
               if (i >= 0) view(i);
             }}
           />
+          <div className="absolute inset-0 pointer-events-none bg-[linear-gradient(#05060b_0%,#05060bd9_30%,transparent_44%)] lg:bg-[linear-gradient(90deg,#05060bfa_0%,#05060bf0_30%,transparent_48%)]" />
           <div
             ref={textRef}
             className="absolute z-10 left-5 right-5 top-[100px] lg:right-auto lg:left-[max(2rem,calc((100vw-80rem)/2+2rem))] lg:top-[calc(50%+40px)] lg:-translate-y-1/2 lg:w-[clamp(300px,28vw,420px)] text-white pointer-events-none jarvis-section"

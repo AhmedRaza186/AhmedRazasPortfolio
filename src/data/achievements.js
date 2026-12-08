@@ -1,4 +1,4 @@
-// In walking order. Those with a room hang in the museum; their positions are in components/museum/museumScene.js
+// In walking order. Those with a room hang in the museum; their positions are in components/museum/museum3d.js
 export const achievements = [
   {
     id: "cisco-html-2025",

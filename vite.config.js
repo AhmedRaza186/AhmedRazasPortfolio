@@ -16,6 +16,7 @@ export default defineConfig({
       includeAssets: ['apple-touch-icon.jpg'],
       injectManifest: {
         globPatterns: ['**/*.{js,css,html,ico,webmanifest}'],
+        globIgnores: ['**/vendor-three-*.js'], // only the museum needs it
         maximumFileSizeToCacheInBytes: 5000000
       },
       manifest: {
@@ -51,6 +52,7 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (id.includes('node_modules')) {
+            if (id.includes('node_modules/three/')) return 'vendor-three';
             if (id.includes('react')) return 'vendor-react';
             if (id.includes('gsap')) return 'vendor-gsap';
             if (id.includes('react-syntax-highlighter') || id.includes('react-markdown') || id.includes('remark')) return 'vendor-markdown';
