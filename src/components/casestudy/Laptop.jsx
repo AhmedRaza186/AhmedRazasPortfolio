@@ -1,7 +1,7 @@
 // A laptop drawn with CSS. Set --lid (degrees, 0 is open) on it or on a parent.
-export const Laptop = ({ children, className = '', lidClass = '' }) => (
+export const Laptop = ({ children, className = '' }) => (
   <div className={`relative [transform-style:preserve-3d] ${className}`}>
-    <div className={`relative aspect-video p-[1.1%] rounded-t-[2.2%] bg-[#0c0d11] ring-2 ring-[var(--color-border-strong)] shadow-[0_-30px_90px_-30px_rgba(0,0,0,0.25)] origin-bottom [transform:rotateX(calc(var(--lid,0)*-1deg))] ${lidClass}`}>
+    <div className="relative aspect-video p-[1.1%] rounded-t-[2.2%] bg-[#0c0d11] ring-2 ring-[var(--color-border-strong)] shadow-[0_-30px_90px_-30px_rgba(0,0,0,0.25)] origin-bottom [transform:rotateX(calc(var(--lid,0)*-1deg))]">
       <div className="relative w-full h-full overflow-hidden rounded-[0.8%] bg-[#14161f]">{children}</div>
     </div>
     {/* The keyboard, lying almost flat towards you */}

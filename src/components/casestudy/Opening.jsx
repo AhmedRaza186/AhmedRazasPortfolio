@@ -18,7 +18,7 @@ const fit = (e) => {
   e.currentTarget.dataset.fit = kind;
 };
 
-export const Shot = ({ src, alt }) => (
+const Shot = ({ src, alt }) => (
   <img
     src={src}
     alt={alt}
