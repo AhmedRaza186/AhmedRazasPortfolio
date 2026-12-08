@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { TransitionNavLink } from '../ui/TransitionNavLink';
 import { Container } from './Container';
@@ -41,7 +41,7 @@ export const Navbar = () => {
     >
       <Container className="flex items-center justify-between">
         <div className="flex-shrink-0 z-50 relative">
-          <Logo />
+          <Logo variant={onDark ? 'white' : 'default'} />
         </div>
 
         {/* Desktop Navigation */}

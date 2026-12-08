@@ -234,10 +234,10 @@ const autoQA = {
   logoImg: null,
   thumbnail: "/assets/projects/AutoQA/autoQA-logo.svg",
   uiScreenshots: [
-    "/assets/projects/AutoQA/auto-qa-rouge.vercel.app_workspace (1).png",
-    "/assets/projects/AutoQA/auto-qa-rouge.vercel.app_workspace.png",
-    "/assets/projects/AutoQA/autoqa2.png",
     "/assets/projects/AutoQA/localhost_3000_.png",
+    "/assets/projects/AutoQA/auto-qa-rouge.vercel.app_workspace.png",
+    "/assets/projects/AutoQA/auto-qa-rouge.vercel.app_workspace (1).png",
+    "/assets/projects/AutoQA/autoqa2.png",
     "/assets/projects/AutoQA/localhost_3000_workspace_github=connected.png"
   ],
   demo: {
@@ -325,9 +325,9 @@ const goldenKeyEstates = {
   logoImg: null,
   thumbnail: "/assets/projects/GoldenKey/thumbnail.png",
   uiScreenshots: [
-    "/assets/projects/GoldenKey/Screenshot 2026-05-14 164846.png",
-    "/assets/projects/GoldenKey/Screenshot 2026-05-15 154512.png",
     "/assets/projects/GoldenKey/Screenshot 2026-05-15 155820.png",
+    "/assets/projects/GoldenKey/Screenshot 2026-05-15 154512.png",
+    "/assets/projects/GoldenKey/Screenshot 2026-05-14 164846.png",
     "/assets/projects/GoldenKey/Screenshot 2026-05-15 170431.png",
     "/assets/projects/GoldenKey/Screenshot 2026-05-15 184822.png",
     "/assets/projects/GoldenKey/Screenshot 2026-05-15 190712.png"
@@ -372,7 +372,7 @@ const userManagementSystem = {
   featured: false,
   logoImg: null,
   thumbnail: null,
-  uiScreenshots: [],
+  uiScreenshots: ["/assets/projects/UserManagement/screen-1.webp"],
   demo: {
     type: "linkedin",
     url: "https://www.linkedin.com/feed/update/urn:li:activity:7452359894923460608/?originTrackingId=eunfc3cBRnSN%2B%2BFz7jAYzw%3D%3D"
@@ -497,7 +497,7 @@ const quizify = {
   featured: false,
   logoImg: null,
   thumbnail: "/assets/projects/Quizify/quizify-logo.jpg",
-  uiScreenshots: [],
+  uiScreenshots: ["/assets/projects/Quizify/screen-1.webp"],
   demo: {
     type: "linkedin",
     url: "https://www.linkedin.com/feed/update/urn:li:activity:7457085885537280002/?originTrackingId=G3rBrVuXQkmTXKipB7ES4g%3D%3D"
@@ -532,7 +532,7 @@ const healthMate = {
   featured: false,
   logoImg: null,
   thumbnail: "/assets/projects/Healthmate/healthmate-logo.jpg",
-  uiScreenshots: [],
+  uiScreenshots: ["/assets/projects/Healthmate/screen-1.webp"],
   demo: {
     type: "linkedin",
     url: "https://www.linkedin.com/feed/update/urn:li:activity:7429524809665110016/?originTrackingId=ztXzZ7piQ9u9eFCgKxiaOg%3D%3D"
@@ -567,7 +567,7 @@ const rollClash = {
   featured: false,
   logoImg: null,
   thumbnail: "/assets/projects/Rollclash/rollclash-logo.jpg",
-  uiScreenshots: [],
+  uiScreenshots: ["/assets/projects/Rollclash/screen-1.webp"],
   demo: {
     type: "linkedin",
     url: "https://www.linkedin.com/feed/update/urn:li:activity:7396530695965208576/?originTrackingId=z5%2BzP%2FtnTXSBGXzTTXSgKw%3D%3D"
@@ -601,7 +601,7 @@ const guessMyNumber = {
   featured: false,
   logoImg: null,
   thumbnail: "/assets/projects/Guessmynumber/guessmynumber-logo.jpg",
-  uiScreenshots: [],
+  uiScreenshots: ["/assets/projects/Guessmynumber/screen-1.webp"],
   demo: {
     type: "linkedin",
     url: "https://www.linkedin.com/feed/update/urn:li:activity:7402336069133733888/?originTrackingId=kyr5DSssTCmMeNztfOhj6Q%3D%3D"
@@ -635,7 +635,7 @@ const ticTacToe = {
   featured: false,
   logoImg: null,
   thumbnail: "/assets/projects/Tictactoe/tictactoe-log.jpg",
-  uiScreenshots: [],
+  uiScreenshots: ["/assets/projects/Tictactoe/screen-1.webp"],
   demo: {
     type: "linkedin",
     url: "https://www.linkedin.com/feed/update/urn:li:activity:7374767817335808001/?originTrackingId=V84RUI2STiSQWJOajDQVXw%3D%3D"
@@ -669,7 +669,7 @@ const eatUCrave = {
   featured: false,
   logoImg: null,
   thumbnail: "/assets/projects/Eatyoucrave/eatyoucrave-logo.jpg",
-  uiScreenshots: [],
+  uiScreenshots: ["/assets/projects/Eatyoucrave/screen-1.webp"],
   demo: {
     type: "linkedin",
     url: "https://www.linkedin.com/feed/update/urn:li:activity:7391783898428448768/?originTrackingId=%2Bx%2BCt%2FadQ5u3GJdm5A3V3w%3D%3D"
@@ -703,7 +703,7 @@ const buyYouWant = {
   featured: false,
   logoImg: null,
   thumbnail: "/assets/projects/Buyyouwant/buyyouwant-logo.jpg",
-  uiScreenshots: [],
+  uiScreenshots: ["/assets/projects/Buyyouwant/screen-1.webp"],
   demo: {
     type: "linkedin",
     url: "https://www.linkedin.com/feed/update/urn:li:activity:7385610773785636864/?originTrackingId=qI3TLHaOSbWKi32%2F4kcWrw%3D%3D"
@@ -737,7 +737,7 @@ const linkUp = {
   featured: false,
   logoImg: null,
   thumbnail: "/assets/projects/Linkup/linkup-logo.jpg",
-  uiScreenshots: [],
+  uiScreenshots: ["/assets/projects/Linkup/screen-1.webp"],
   demo: {
     type: "linkedin",
     url: "https://www.linkedin.com/feed/update/urn:li:activity:7398170873117032448/?originTrackingId=s39Ac2%2F7RZeG5EZOBIn%2F4w%3D%3D"
@@ -771,7 +771,7 @@ const luxurs = {
   featured: false,
   logoImg: null,
   thumbnail: "/assets/projects/Luxurs/luxurs-logo.jpg",
-  uiScreenshots: [],
+  uiScreenshots: ["/assets/projects/Luxurs/screen-1.webp"],
   demo: {
     type: "linkedin",
     url: "https://www.linkedin.com/feed/update/urn:li:activity:7388855999979261954/?originTrackingId=9OKMGzrTRquk%2F0u5CNLfjQ%3D%3D"
@@ -805,7 +805,7 @@ const fakeStore = {
   featured: false,
   logoImg: null,
   thumbnail: "/assets/projects/Fakestore/fakestore-logo.jpg",
-  uiScreenshots: [],
+  uiScreenshots: ["/assets/projects/Fakestore/screen-1.webp"],
   demo: {
     type: "linkedin",
     url: "https://www.linkedin.com/feed/update/urn:li:activity:7420051573294166016/?originTrackingId=UCUm3ETyTb2ZsEWMHRNy7A%3D%3D"
@@ -840,7 +840,7 @@ const forkify = {
   featured: false,
   logoImg: null,
   thumbnail: "/assets/projects/Forkify/forkify-logo.jpg",
-  uiScreenshots: [],
+  uiScreenshots: ["/assets/projects/Forkify/screen-1.webp"],
   demo: {
     type: "linkedin",
     url: "https://www.linkedin.com/feed/update/urn:li:activity:7418260292884836352/?originTrackingId=H0YOEYPhSFai%2B%2Fie%2BUP%2FXw%3D%3D"
@@ -875,7 +875,7 @@ const newsWave = {
   featured: false,
   logoImg: null,
   thumbnail: "/assets/projects/Newswave/newswave-logo.jpg",
-  uiScreenshots: [],
+  uiScreenshots: ["/assets/projects/Newswave/screen-1.webp"],
   demo: {
     type: "linkedin",
     url: "https://www.linkedin.com/feed/update/urn:li:activity:7417123938578755586/?originTrackingId=cUaDO8RqQMG2bDFJsU73gQ%3D%3D"
@@ -910,7 +910,7 @@ const atmos = {
   featured: false,
   logoImg: null,
   thumbnail: "/assets/projects/Atmos/atmos-logo.jpg",
-  uiScreenshots: [],
+  uiScreenshots: ["/assets/projects/Atmos/screen-1.webp"],
   demo: {
     type: "linkedin",
     url: "https://www.linkedin.com/feed/update/urn:li:activity:7415374400100925440/?originTrackingId=yXqB5EowRx%2BcInkMb5Q7Sg%3D%3D"
