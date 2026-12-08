@@ -103,6 +103,7 @@ const focus = (g, x, y, w, h, on) => {
   g.globalAlpha = 1;
 };
 
+// The second building, ground
 const lobby = (g) => {
   wall(g, '#232b45', '#3a4566', '#171c2c');
   lamps(g, [230, 480, 730], '255,220,170');
@@ -114,8 +115,7 @@ const lobby = (g) => {
     for (let i = -3; i <= 3; i++) stroke(g, '#3f7a55', 6, [x, -38], [x + i * 8, -80 - 6 * (3 - Math.abs(i))], [x + i * 15, -92]);
   });
   rect(g, 150, -190, 106, 60, '#141a2c', 4);
-  text(g, '2  GRAYMAT', 160, -166, 11, '#ffdca8', { spacing: 1 });
-  text(g, '1  SAYLANI', 160, -145, 11, '#ffdca8', { spacing: 1 });
+  text(g, '1  GRAYMAT', 160, -155, 11, '#ffdca8', { spacing: 1 });
 };
 
 const poly = (g, color, pts) => {
@@ -165,8 +165,64 @@ const hexLight = (g, x, y, w, lit) => {
   stroke(g, '#fff8e6', 5, ...pts, pts[0]);
 };
 
-// 1: Saylani, at Zaitoon Ashraf IT Park. focus: 0 the booths, 1 the project room, 2 the certificate
-const saylani = (g, t, on) => {
+// Someone on their feet. dir: which way they face
+const person = (g, x, shirt, t, { dir = 1, hair = '#1e1715', legs = '#2a3040', bag, kurta, lanyard, laptop } = {}) => {
+  const b = Math.sin(t * 1.6 + x) * 1.2;
+  g.save();
+  g.translate(x, 0);
+  g.scale(dir, 1);
+  stroke(g, legs, 13, [-5, -74], [-7, -8]);
+  stroke(g, legs, 13, [5, -74], [7, -8]);
+  rect(g, -14, -9, 20, 8, '#14161c', 4);
+  rect(g, 2, -9, 20, 8, '#14161c', 4);
+  if (bag) rect(g, -28, -130 + b, 18, 46, bag, 8);
+  rect(g, -16, -138 + b, 32, kurta ? 98 : 70, shirt, 12);
+  if (lanyard) {
+    stroke(g, '#2f55ff', 2, [4, -136 + b], [9, -104 + b]);
+    rect(g, 4, -104 + b, 10, 13, '#fff', 2);
+  }
+  stroke(g, '#c98f6a', 8, [2, -98 + b], [26, -100 + b + Math.sin(t * 1.2 + x) * 3]);
+  stroke(g, shirt, 10, [-4, -126 + b], [0, -100 + b], [14, -99 + b]);
+  if (laptop) {
+    stroke(g, '#c8d0dc', 3, [18, -105 + b], [38, -105 + b], [48, -126 + b]);
+    pool(g, 30, -120, 36, '120,180,255', 0.35);
+  }
+  circle(g, 2, -154 + b, 14.5, '#d9a27c');
+  g.fillStyle = hair;
+  g.beginPath();
+  g.arc(0, -157 + b, 15, Math.PI * 0.8, Math.PI * 1.95);
+  g.fill();
+  g.restore();
+};
+// A theatre seat from the side, with a student in it if there's a shirt
+const seat = (g, x, t, shirt, olive) => {
+  rect(g, x - 18, -8, 30, 8, '#17181b', 2);
+  rect(g, x - 8, -40, 9, 34, '#17181b');
+  poly(g, '#2c2d30', [[x - 34, -112], [x - 22, -114], [x - 10, -40], [x - 22, -40]]);
+  poly(g, olive ? '#7c7d35' : '#d8ccb4', [[x - 27, -116], [x - 17, -112], [x - 5, -44], [x - 13, -42]]);
+  rect(g, x - 14, -50, 38, 13, olive ? '#6f7030' : '#c9bda5', 5);
+  if (shirt) {
+    const b = Math.sin(t * 1.2 + x) * 1.2;
+    stroke(g, '#2a3040', 12, [x - 4, -56], [x + 22, -54], [x + 24, -8]);
+    rect(g, x - 18, -108, 26, 54, shirt, 10);
+    stroke(g, shirt, 9, [x - 6, -96], [x + 2, -76], [x + 18, -70]);
+    circle(g, x - 2, -124 + b, 14, '#d9a27c');
+    g.fillStyle = x % 3 ? '#1e1715' : '#35231a';
+    g.beginPath();
+    g.arc(x - 4, -127 + b, 14.5, Math.PI * 0.8, Math.PI * 1.95);
+    g.fill();
+  }
+  rect(g, x - 10, -72, 34, 6, '#4a1d18', 3);
+  poly(g, olive ? '#6f7030' : '#c9bda5', [[x - 6, -66], [x + 20, -66], [x + 14, -40], [x - 4, -40]]);
+};
+const framedColumn = (g, x) => {
+  rect(g, x, -ROOM.height, 38, ROOM.height - 8, '#f2efe9');
+  [x - 4, x + 8, x + 38].forEach((c) => rect(g, c, -330, 4, 322, '#17181b'));
+  [-330, -30].forEach((y) => rect(g, x - 4, y, 46, 4, '#17181b'));
+};
+
+// Zaitoon Ashraf, ground: co-working
+const cowork = (g, t) => {
   wall(g, '#8d8a86', '#d6d0c5', '#5d5b5c');
   rect(g, ROOM.left, -ROOM.height, ROOM.right - ROOM.left, 34, '#4b4a4c');
   [-372, -358].forEach((y) => stroke(g, '#77757a', 4, [ROOM.left, y], [ROOM.right, y]));
@@ -209,7 +265,6 @@ const saylani = (g, t, on) => {
   stroke(g, '#222', 2, [238, -226], [238, -190]);
   poly(g, '#2b2420', [[232, -190], [244, -190], [252, -168], [224, -168]]);
   pool(g, 238, -172, 60, '255,205,120', 0.6);
-  focus(g, 104, -206, 264, 204, on[0]);
 
   // white column
   rect(g, 374, -ROOM.height + 34, 34, ROOM.height - 34, '#e9e5dd');
@@ -234,31 +289,23 @@ const saylani = (g, t, on) => {
   g.fillRect(418, -250, 206, 242);
   [418, 486, 555, 621].forEach((x) => rect(g, x - 2, -250, 4, 242, '#15161a'));
   [-250, -90, -12].forEach((y) => rect(g, 416, y, 208, 4, '#15161a'));
-  focus(g, 412, -256, 216, 252, on[1]);
 
   rect(g, 634, -ROOM.height + 34, 34, ROOM.height - 34, '#e9e5dd');
   rect(g, 659, -ROOM.height + 34, 9, ROOM.height - 34, '#c9c4ba');
 
-  // yellow and navy wall with the certificate, hex seating below
-  rect(g, 684, -270, 76, 262, '#e0a21e');
-  rect(g, 760, -270, 110, 262, '#18234f');
-  text(g, 'WORK', 862, -226, 34, 'rgba(255,255,255,0.2)', { weight: 800, align: 'right' });
-  text(g, 'COLLABORATION', 862, -210, 11, 'rgba(255,255,255,0.28)', { spacing: 1, align: 'right' });
-  rect(g, 712, -190, 112, 80, '#3a2a1c', 3);
-  rect(g, 717, -185, 102, 70, '#f8f8f6');
-  poly(g, '#0a56a4', [[717, -185], [741, -185], [717, -152]]);
-  poly(g, '#5db947', [[746, -185], [755, -185], [729, -150], [722, -150]]);
-  poly(g, '#0a56a4', [[819, -115], [795, -115], [819, -148]]);
-  poly(g, '#5db947', [[790, -115], [781, -115], [807, -150], [814, -150]]);
-  text(g, 'CERTIFICATE', 769, -158, 10, '#111', { weight: 800, align: 'center' });
-  rect(g, 742, -153, 54, 8, '#0a56a4');
-  [0, 1, 2].forEach((r) => rect(g, 745 + r * 4, -138 + r * 6, 48 - r * 8, 2, '#9aa'));
-  pool(g, 768, -150, 110, '255,225,160', 0.3);
-  poly(g, '#efe9de', [[690, -8], [690, -46], [704, -56], [766, -56], [780, -46], [780, -8]]);
-  poly(g, '#d2cabb', [[716, -8], [716, -42], [754, -42], [754, -8]]);
-  rect(g, 792, -36, 34, 28, '#5d6b3a', 8);
-  rect(g, 834, -36, 34, 28, '#2f6d7a', 8);
-  focus(g, 704, -198, 128, 96, on[2]);
+  // stairs up to the classes, with the green railing
+  for (let i = 0; i < 12; i++) {
+    const x = 690 + i * 16;
+    const y = -i * 32;
+    poly(g, '#8f877d', [[x, y - 8], [x + 16, y - 8], [x + 16, Math.min(y + 34, -8)], [x, Math.min(y + 8, -8)]]);
+    rect(g, x, y - 12, 18, 5, '#6b4a35');
+    stroke(g, '#86c440', 3, [x + 8, y - 12], [x + 8, y - 84]);
+  }
+  stroke(g, '#86c440', 6, [692, -70], [880, -446]);
+
+  person(g, 396, '#e9ecf2', t, { lanyard: true, dir: -1 });
+  person(g, 650, '#2d4f8f', t + 2, { lanyard: true, laptop: true });
+  person(g, 716, '#f1ede4', t + 3, { kurta: true, dir: -1, legs: '#f1ede4' });
 
   [[180, -340, 90, 1], [440, -330, 110, 0], [530, -318, 100, 1], [300, -336, 80, 0], [720, -326, 100, 0], [810, -316, 96, 1]].forEach(([x, y, w, l]) => hexLight(g, x, y, w, l));
 };
@@ -322,6 +369,134 @@ export const facade = (g) => {
   g.shadowOffsetY = 6;
   parkSign(g, -70, -640, 76);
   g.restore();
+};
+
+// Zaitoon Ashraf, floor 1: the classes. focus: 0 the hall, 1 the lounge, 2 the certificate
+const classes = (g, t, on) => {
+  wall(g, '#d8cbb8', '#f1e8da', '#b9b2a8');
+  rect(g, ROOM.left, -ROOM.height, ROOM.right - ROOM.left, 30, '#efe6d8');
+  // the hall: plaster band, line-drawn skyline, strip lights
+  for (let i = 0; i < 9; i++) {
+    const x = 92 + i * 49;
+    g.strokeStyle = '#bfae96';
+    g.lineWidth = 2;
+    g.strokeRect(x, -346, 45, 22);
+    stroke(g, '#bfae96', 1.5, [x, -346], [x + 45, -324]);
+    stroke(g, '#bfae96', 1.5, [x + 45, -346], [x, -324]);
+  }
+  [[110, -180], [160, -220], [214, -190], [266, -240], [316, -200]].forEach(([x, y], i) => {
+    stroke(g, '#b5a58e', 2, [x, -100], [x, y], [x + 18, y - (i % 2 ? 46 : 18)], [x + 36, y], [x + 36, -100]);
+    g.beginPath();
+    g.arc(x + 18, y + 40, 11, Math.PI, 0);
+    g.stroke();
+  });
+  [[110, 90], [240, 90], [370, 90]].forEach(([x, w]) => {
+    rect(g, x, -366, w, 6, '#fffdf2', 3);
+    pool(g, x + w / 2, -356, 130, '255,236,190', 0.3);
+  });
+  // projector and what's on it
+  rect(g, 366, -306, 148, 106, '#4f5a48', 2);
+  rect(g, 374, -298, 132, 90, '#fbfcff', 2);
+  rect(g, 374, -298, 132, 15, '#0a56a4');
+  rect(g, 374, -283, 132, 3, '#5db947');
+  text(g, 'const course = "Web & App";', 382, -262, 8.5, '#1c2340', { weight: 600 });
+  [0, 1, 2, 3].forEach((r) => rect(g, 382 + (r % 2) * 10, -250 + r * 10, 30 + 60 * hash(r + Math.floor(t * 0.5)), 4, r % 2 ? '#9fb4d8' : '#6f8fd0', 2));
+  pool(g, 440, -250, 130, '220,232,255', 0.35);
+  // rows behind, then the front row
+  g.save();
+  g.translate(24, -20);
+  g.globalAlpha = 0.85;
+  [112, 166, 220, 274, 328].forEach((x, i) => seat(g, x, t, i % 2 ? '#7a8699' : ['#86475c', '#436b7d', '#57714c'][i / 2], i % 2 === 0));
+  g.restore();
+  [116, 172, 228, 284, 340].forEach((x, i) => seat(g, x, t + 1, ['#38608f', '#a8483b', null, '#3f7a55', '#4b4a67'][i], i % 2));
+  person(g, 478, '#27406e', t, { dir: -1, lanyard: true });
+  focus(g, 92, -316, 430, 310, on[0]);
+  framedColumn(g, 530);
+
+  // the lounge: turf, tree, neon, the team's table
+  g.save();
+  g.shadowColor = '#2fc4ee';
+  g.shadowBlur = 16;
+  text(g, 'GAME OVER', 600, -286, 27, '#58d5f7', { weight: 800, spacing: 2 });
+  g.restore();
+  ['..####..', '.######.', '##o##o##', '##o##o##', '########', '########', '#.##.##.'].forEach((row, r) => [...row].forEach((c, k) => {
+    if (c !== '.') rect(g, 650 + k * 9, -262 + r * 9, 9.5, 9.5, c === 'o' ? '#23262e' : '#f2b22c');
+  }));
+  rect(g, 576, -16, 164, 10, '#3f8f35', 5);
+  rect(g, 600, -150, 9, 136, '#6b4a30');
+  for (let i = 0; i < 16; i++) circle(g, 604 + (hash(i) - 0.5) * 70, -182 + (hash(i + 20) - 0.5) * 70, 19, ['#2c5f35', '#366f3e', '#244f2c'][i % 3]);
+  rect(g, 580, -50, 54, 38, '#f2b22c', 6);
+  student(g, 650, '#c8553d', '#1e1715', t + 2);
+  person(g, 716, '#1f2228', t + 4, { dir: -1, laptop: true });
+  rect(g, 588, -24, 34, 18, '#e08a3c', 9);
+  focus(g, 572, -318, 170, 312, on[1]);
+
+  // the yellow arch, with the certificate
+  g.strokeStyle = '#f2b22c';
+  g.lineWidth = 20;
+  g.beginPath();
+  g.arc(812, -150, 62, Math.PI * 0.9, Math.PI * 2.1);
+  g.stroke();
+  [770, 800, 826, 852].forEach((x, i) => {
+    stroke(g, '#4b463f', 1.5, [x, -340], [x, -270 + (i % 2) * 16]);
+    g.beginPath();
+    g.arc(x, -260 + (i % 2) * 16, 9, 0, 7);
+    g.stroke();
+  });
+  rect(g, 758, -50, 112, 8, '#f2b22c', 3);
+  rect(g, 768, -44, 8, 38, '#d8951c');
+  rect(g, 852, -44, 8, 38, '#d8951c');
+  g.save();
+  g.translate(44, 0);
+  rect(g, 712, -190, 112, 80, '#3a2a1c', 3);
+  rect(g, 717, -185, 102, 70, '#f8f8f6');
+  poly(g, '#0a56a4', [[717, -185], [741, -185], [717, -152]]);
+  poly(g, '#5db947', [[746, -185], [755, -185], [729, -150], [722, -150]]);
+  poly(g, '#0a56a4', [[819, -115], [795, -115], [819, -148]]);
+  poly(g, '#5db947', [[790, -115], [781, -115], [807, -150], [814, -150]]);
+  text(g, 'CERTIFICATE', 769, -158, 10, '#111', { weight: 800, align: 'center' });
+  rect(g, 742, -153, 54, 8, '#0a56a4');
+  [0, 1, 2].forEach((r) => rect(g, 745 + r * 4, -138 + r * 6, 48 - r * 8, 2, '#9aa'));
+  pool(g, 768, -150, 110, '255,225,160', 0.3);
+  g.restore();
+  focus(g, 748, -198, 128, 96, on[2]);
+};
+
+// Zaitoon Ashraf, floor 2: a computer lab, seen through the front as he walks up
+const lab = (g, t) => {
+  wall(g, '#9fb0c4', '#d9e0e6', '#6d7580');
+  [160, 360, 560, 760].forEach((x) => {
+    rect(g, x, -366, 80, 6, '#fffdf2', 3);
+    pool(g, x + 40, -350, 130, '230,240,255', 0.3);
+  });
+  rect(g, 620, -286, 190, 110, '#f8faff', 4);
+  [0, 1, 2, 3].forEach((r) => rect(g, 636, -266 + r * 20, 60 + 80 * hash(r + 8), 6, '#8fa6cf', 3));
+  [150, 262, 374, 486].forEach((x, i) => student(g, x, ['#a8483b', '#38608f', '#3f7a55', '#75507f'][i], '#1e1715', t + i));
+  person(g, 640, '#f1ede4', t, { kurta: true, dir: -1, legs: '#f1ede4' });
+  student(g, 740, '#c58b2e', '#1e1715', t + 5);
+};
+
+// The second building's front: plain dark glass for now. Origin at street level.
+export const office = (g) => {
+  const L = -110;
+  const R = ROOM.right + 24;
+  const glass = g.createLinearGradient(L, -850, R, 0);
+  glass.addColorStop(0, '#1c2233');
+  glass.addColorStop(0.5, '#34405e');
+  glass.addColorStop(1, '#1a2032');
+  g.fillStyle = glass;
+  g.fillRect(L, -850, R - L, 850);
+  for (let i = 0; i < 48; i++) {
+    const warm = hash(i + 11) > 0.7;
+    rect(g, L + 12 + (i % 8) * 127, -770 + Math.floor(i / 8) * 88, 103, 72, warm ? 'rgba(255,215,150,0.5)' : 'rgba(140,170,220,0.16)', 2);
+  }
+  rect(g, L - 10, -858, R - L + 20, 22, '#4a5474', 2);
+  rect(g, L, -240, R - L, 240, '#232a3e');
+  for (let x = 110; x < R - 90; x += 130) rect(g, x, -200, 108, 180, 'rgba(255,220,165,0.4)', 2);
+  rect(g, -62, -236, 124, 236, '#0f1422');
+  rect(g, -54, -228, 51, 228, '#6d86ad');
+  rect(g, 3, -228, 51, 228, '#6d86ad');
+  text(g, 'IDM PAKISTAN', 110, -262, 46, '#fff', { weight: 800, spacing: 3 });
 };
 
 const parcel = (g, x, y, s, back) => {
@@ -450,4 +625,5 @@ const next = (g, t) => {
   stroke(g, '#777', 5, [388, 0], [388, -98]);
 };
 
-export const ROOMS = [lobby, saylani, graymat, next];
+export const ZAITOON = [cowork, classes, lab];
+export const IDM = [lobby, graymat, next];

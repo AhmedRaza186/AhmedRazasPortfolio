@@ -1,33 +1,49 @@
 import { clamp, hash, lerp, smooth } from '../journey/terrain';
 import { SIZE, drawHiker } from '../journey/drawHiker';
-import { ROOM, ROOMS, facade } from './rooms';
+import { IDM, ROOM, ZAITOON, facade, office } from './rooms';
 
 const STOREY = 420; // floor to floor
 const SLAB = STOREY - ROOM.height;
 const CAR = { w: 138, h: 250 };
 const flat = () => 0;
 
-// Scroll position (0–1) against: his x from the lift, which floor the lift is at, how open the doors are
+const NEXT = 1500; // where the second building's lift stands
+// stop: which text belongs to each of its floors. rising: still being built on top
+const BUILDINGS = [
+  { x: 0, rooms: ZAITOON, front: facade, stops: [0, 1, 0] },
+  { x: NEXT, rooms: IDM, front: office, stops: [0, 2, 3], rising: true },
+];
+
+// Scroll position (0–1) against: his x, which floor the lift is at, how open its doors are, how far back the camera stands
 const KEYS = [
-  [0, -330, 0, 1],
-  [0.07, 0, 0, 1],
-  [0.1, 0, 0, 0],
-  [0.2, 0, 1, 0],
-  [0.23, 0, 1, 1],
-  [0.4, 640, 1, 1],
-  [0.43, 640, 1, 1],
-  [0.49, 0, 1, 1],
-  [0.51, 0, 1, 0],
-  [0.59, 0, 2, 0],
-  [0.62, 0, 2, 1],
-  [0.78, 660, 2, 1],
-  [0.81, 660, 2, 1],
-  [0.86, 0, 2, 1],
-  [0.875, 0, 2, 0],
-  [0.93, 0, 3, 0],
-  [0.945, 0, 3, 1],
-  [0.97, 110, 3, 1],
-  [1, 110, 3, 1],
+  [0, -480, 0, 1, 1],
+  [0.05, -200, 0, 1, 1],
+  [0.09, -130, 0, 1, 1],
+  [0.12, 0, 0, 1, 0],
+  [0.135, 0, 0, 0, 0],
+  [0.19, 0, 1, 0, 0],
+  [0.205, 0, 1, 1, 0],
+  [0.36, 660, 1, 1, 0],
+  [0.39, 660, 1, 1, 0],
+  [0.44, 0, 1, 1, 0],
+  [0.455, 0, 1, 0, 0],
+  [0.5, 0, 0, 0, 0],
+  [0.515, 0, 0, 1, 0],
+  [0.59, 840, 0, 1, 0],
+  [0.64, 1150, 0, 1, 1],
+  [0.69, 1370, 0, 1, 1],
+  [0.715, NEXT, 0, 1, 0],
+  [0.73, NEXT, 0, 0, 0],
+  [0.765, NEXT, 1, 0, 0],
+  [0.78, NEXT, 1, 1, 0],
+  [0.88, NEXT + 660, 1, 1, 0],
+  [0.9, NEXT + 660, 1, 1, 0],
+  [0.93, NEXT, 1, 1, 0],
+  [0.94, NEXT, 1, 0, 0],
+  [0.96, NEXT, 2, 0, 0],
+  [0.967, NEXT, 2, 1, 0],
+  [0.98, NEXT + 110, 2, 1, 0],
+  [1, NEXT + 110, 2, 1, 0],
 ];
 const at = (p) => {
   let i = 0;
@@ -36,19 +52,22 @@ const at = (p) => {
   const b = KEYS[i + 1];
   const t = clamp((p - a[0]) / (b[0] - a[0]));
   const e = t * t * (3 - 2 * t);
-  return { x: lerp(a[1], b[1], t), f: lerp(a[2], b[2], e), door: lerp(a[3], b[3], e) };
+  return { x: lerp(a[1], b[1], t), f: lerp(a[2], b[2], e), door: lerp(a[3], b[3], e), wide: lerp(a[4], b[4], e) };
 };
 
-// Which floor's text to show, and which of its points he's walking past
-export const stopAt = (p) => (p < 0.16 ? 0 : p < 0.55 ? 1 : p < 0.9 ? 2 : 3);
+// Which text to show, and which of its points he's walking past
+export const stopAt = (p) => (p < 0.165 ? 0 : p < 0.615 ? 1 : p < 0.95 ? 2 : 3);
 export const pointAt = (p) => {
   const s = stopAt(p);
   const { x } = at(p);
-  if (s === 1) return p > 0.4 ? 2 : x < 330 ? 0 : x < 570 ? 1 : 2;
+  if (s === 1) return p > 0.36 ? 2 : x < 400 ? 0 : x < 610 ? 1 : 2;
   // The website screen is upstairs of the bike, so it's his last look before he turns back
-  if (s === 2) return p > 0.755 ? 2 : x < 260 ? 0 : 1;
+  if (s === 2) return p > 0.865 ? 2 : x < NEXT + 260 ? 0 : 1;
   return 0;
 };
+
+// A front wall turns to glass as he comes up to it, and back once he's gone by
+const seeThrough = (b, x) => 1 - smooth(70, 260, Math.max(b.x - 110 - x, x - b.x - ROOM.right - 24, 0));
 
 const makeCanvas = () => document.createElement('canvas');
 
@@ -81,22 +100,26 @@ export const createLift = (canvas, calm) => {
   };
 
   const render = (time) => {
-    const { f, door } = at(p);
+    const { f, door, wide } = at(p);
     const t = calm ? 0 : time;
     const out = smooth(0.95, 1, p);
     const close = mobile ? clamp(H / 900, 0.75, 1.1) : clamp(H / 640, 1.1, 1.7);
     // the last view fits the whole building, street to crane
-    const far = Math.min((H * 0.95 - (mobile ? 190 : 110)) / 2240, (W * (mobile ? 0.85 : 0.45)) / 1010);
-    const intro = 1 - smooth(0.035, 0.1, p); // the first view stands back to take in the front of the building
-    const z = lerp(close, far, out) * lerp(1, 0.62, intro);
-    const pan = (x < 0 && !mobile ? 0 : x * (mobile ? (x < 0 ? 0.55 : 0.8) : 0.55)) * (1 - out);
-    const ax = lerp(W * (mobile ? 0.26 : 0.5), W * (mobile ? 0.2 : 0.5), out);
-    const ay = lerp(H * (mobile ? 0.9 : 0.82), H * 0.95 - 3 * STOREY * far, out);
+    const far = Math.min((H * 0.95 - (mobile ? 190 : 110)) / 1850, (W * (mobile ? 0.85 : 0.45)) / 1010);
+    // and the street views fit the building he's walking up to
+    const back = mobile ? Math.min((H * 0.9 - 280) / 1380, (W * 0.8) / 904) : (H * 0.9 - 100) / 1380;
+    const z = lerp(lerp(close, far, out), back, wide);
+    const follow = mobile ? 0.8 : 0.55;
+    const inNext = x >= NEXT;
+    const walk = x < 0 ? (mobile ? -x * x / 530 : 0) : inNext ? NEXT + (x - NEXT) * follow : lerp(x * follow, NEXT, smooth(650, 1450, x));
+    const pan = lerp(walk, mobile ? NEXT : 700, out);
+    const ax = lerp(W * (mobile ? lerp(0.26, 0.17, wide) : 0.5), W * (mobile ? 0.2 : 0.5), out);
+    const ay = lerp(H * (mobile ? 0.9 : lerp(0.82, 0.9, wide)), H * 0.95 - 2 * STOREY * far, out);
     const camY = f * STOREY;
     const sx = (wx) => ax + (wx - pan) * z;
     const sy = (wy) => ay - (wy - camY) * z;
     const view = () => g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const world = (wy) => g.setTransform(dpr * z, 0, 0, dpr * z, dpr * sx(0), dpr * sy(wy));
+    const world = (wy, wx = 0) => g.setTransform(dpr * z, 0, 0, dpr * z, dpr * sx(wx), dpr * sy(wy));
 
     // Night sky and city, sinking as the lift rises
     view();
@@ -138,11 +161,11 @@ export const createLift = (canvas, calm) => {
     // Street
     world(0);
     g.fillStyle = '#0a0d18';
-    g.fillRect(-3000, 0, 7000, 1500);
+    g.fillRect(-4000, 0, 11000, 1500);
     g.fillStyle = '#2c3350';
-    g.fillRect(-3000, 0, 7000, 6);
+    g.fillRect(-4000, 0, 11000, 6);
     if (f < 1.2) {
-      [-240, -620].forEach((lx) => {
+      [-240, -620, 1010, 1270].forEach((lx) => {
         g.fillStyle = '#1b2138';
         g.fillRect(lx - 3, -250, 6, 250);
         g.fillRect(lx - 3, -252, 46, 6);
@@ -156,101 +179,116 @@ export const createLift = (canvas, calm) => {
       });
     }
 
-    // The building: every floor, then its slab. A floor lights up as the lift reaches it.
-    ROOMS.forEach((draw, n) => {
-      const base = n * STOREY;
-      if (sy(base + STOREY) > H + 40 || sy(base) < -40) return;
-      world(base);
-      draw(g, t, glow[n]);
-      const lit = n === 3 ? 0.75 * smooth(2.4, 2.95, f) : n === 0 ? 1 : smooth(n - 0.7, n - 0.1, f);
-      g.fillStyle = `rgba(5,8,20,${0.82 * (1 - lit)})`;
-      g.fillRect(ROOM.left, -ROOM.height, ROOM.right - ROOM.left, ROOM.height);
-      // shaft, walls, slab
-      g.fillStyle = '#0b0f1e';
-      g.fillRect(-ROOM.left, -STOREY, ROOM.left * 2, STOREY);
-      g.fillStyle = '#1d2440';
-      g.fillRect(-72, -STOREY, 4, STOREY);
-      g.fillRect(68, -STOREY, 4, STOREY);
-      g.fillStyle = '#2b3350';
-      if (n === 0) g.fillRect(-ROOM.left - 22, -STOREY, 22, STOREY - 240);
-      else g.fillRect(-ROOM.left - 22, -STOREY, 22, STOREY);
-      g.fillRect(ROOM.left - 6, -STOREY, 12, STOREY - CAR.h);
-      g.fillRect(ROOM.right, -STOREY, 22, STOREY);
-      g.fillRect(ROOM.left - 6, -STOREY, ROOM.right - ROOM.left + 28, SLAB);
-      g.fillStyle = '#3d4770';
-      g.fillRect(ROOM.left - 6, -STOREY, ROOM.right - ROOM.left + 28, 5);
-      // floor number by the lift
-      g.fillStyle = Math.abs(f - n) < 0.3 ? '#ffcf8f' : '#56618f';
-      g.font = '700 20px Inter, sans-serif';
-      g.textAlign = 'center';
-      g.fillText(n === 0 ? 'G' : String(n), 0, -CAR.h - 34);
-    });
-    // above: bare frame and a crane
-    world(ROOMS.length * STOREY);
-    g.strokeStyle = '#39426a';
-    g.lineWidth = 9;
-    for (let cx = -ROOM.left - 10; cx <= ROOM.right + 20; cx += 195) {
+    // Each building: every floor, then its slab. A floor lights up as the lift reaches it, or as the front turns to glass.
+    BUILDINGS.forEach((b) => {
+      if (sx(b.x - 130) > W || sx(b.x + ROOM.right + 40) < 0) return;
+      const here = b.x === 0 ? x < 1200 : x >= 1200;
+      const fl = here ? f : 0;
+      const clear = seeThrough(b, x);
+      b.rooms.forEach((draw, n) => {
+        const base = n * STOREY;
+        if (sy(base + STOREY) > H + 40 || sy(base) < -40) return;
+        world(base, b.x);
+        g.save();
+        g.beginPath();
+        g.rect(ROOM.left, -ROOM.height, ROOM.right - ROOM.left, ROOM.height);
+        g.clip();
+        draw(g, t, glow[b.stops[n]]);
+        g.restore();
+        const lit = Math.max(1 - smooth(0.1, 0.75, Math.abs(fl - n)), clear * wide, out) * (b.rising && n === 2 ? 0.75 : 1);
+        g.fillStyle = `rgba(5,8,20,${0.82 * (1 - lit)})`;
+        g.fillRect(ROOM.left, -ROOM.height, ROOM.right - ROOM.left, ROOM.height);
+        // shaft, walls, slab
+        g.fillStyle = '#0b0f1e';
+        g.fillRect(-ROOM.left, -STOREY, ROOM.left * 2, STOREY);
+        g.fillStyle = '#1d2440';
+        g.fillRect(-72, -STOREY, 4, STOREY);
+        g.fillRect(68, -STOREY, 4, STOREY);
+        g.fillStyle = '#2b3350';
+        if (n === 0) g.fillRect(-ROOM.left - 22, -STOREY, 22, STOREY - 240);
+        else g.fillRect(-ROOM.left - 22, -STOREY, 22, STOREY);
+        g.fillRect(ROOM.left - 6, -STOREY, 12, STOREY - CAR.h);
+        g.fillRect(ROOM.right, -STOREY, 22, n === 0 && !b.rising ? STOREY - 240 : STOREY); // the first building's back door
+        g.fillRect(ROOM.left - 6, -STOREY, ROOM.right - ROOM.left + 28, SLAB);
+        g.fillStyle = '#3d4770';
+        g.fillRect(ROOM.left - 6, -STOREY, ROOM.right - ROOM.left + 28, 5);
+        // floor number by the lift
+        g.fillStyle = Math.abs(fl - n) < 0.3 ? '#ffcf8f' : '#56618f';
+        g.font = '700 20px Inter, sans-serif';
+        g.textAlign = 'center';
+        g.fillText(n === 0 ? 'G' : String(n), 0, -CAR.h - 34);
+      });
+      // above: bare frame and a crane
+      if (b.rising) {
+        world(b.rooms.length * STOREY, b.x);
+        g.strokeStyle = '#39426a';
+        g.lineWidth = 9;
+        for (let cx = -ROOM.left - 10; cx <= ROOM.right + 20; cx += 195) {
+          g.beginPath();
+          g.moveTo(cx, 0);
+          g.lineTo(cx, -300 - 90 * hash(cx + 4000));
+          g.stroke();
+      }
       g.beginPath();
-      g.moveTo(cx, 0);
-      g.lineTo(cx, -300 - 90 * hash(cx + 4000));
+      g.moveTo(-ROOM.left - 10, -230);
+      g.lineTo(ROOM.right + 14, -230);
       g.stroke();
-    }
-    g.beginPath();
-    g.moveTo(-ROOM.left - 10, -230);
-    g.lineTo(ROOM.right + 14, -230);
-    g.stroke();
-    g.strokeStyle = '#d8a13a';
-    g.lineWidth = 8;
-    g.beginPath();
-    g.moveTo(620, 0);
-    g.lineTo(620, -560);
-    g.moveTo(250, -500);
-    g.lineTo(900, -500);
-    g.moveTo(620, -560);
-    g.lineTo(290, -500);
-    g.moveTo(620, -560);
-    g.lineTo(870, -500);
-    g.stroke();
-    g.lineWidth = 3;
-    const sway = Math.sin(t * 0.8) * 8;
-    g.beginPath();
-    g.moveTo(320, -500);
-    g.lineTo(320 + sway, -360);
-    g.stroke();
-    g.fillStyle = '#8f4a38';
-    g.fillRect(292 + sway, -360, 56, 34);
+      g.strokeStyle = '#d8a13a';
+      g.lineWidth = 8;
+      g.beginPath();
+      g.moveTo(620, 0);
+      g.lineTo(620, -560);
+      g.moveTo(250, -500);
+      g.lineTo(900, -500);
+      g.moveTo(620, -560);
+      g.lineTo(290, -500);
+      g.moveTo(620, -560);
+      g.lineTo(870, -500);
+      g.stroke();
+      g.lineWidth = 3;
+      const sway = Math.sin(t * 0.8) * 8;
+      g.beginPath();
+      g.moveTo(320, -500);
+      g.lineTo(320 + sway, -360);
+      g.stroke();
+      g.fillStyle = '#8f4a38';
+      g.fillRect(292 + sway, -360, 56, 34);
 
-    // The lift
-    world(camY);
-    g.strokeStyle = '#4a547f';
-    g.lineWidth = 3;
-    g.beginPath();
-    g.moveTo(-14, -CAR.h);
-    g.lineTo(-14, -CAR.h - 4000);
-    g.moveTo(14, -CAR.h);
-    g.lineTo(14, -CAR.h - 4000);
-    g.stroke();
-    const cab = g.createLinearGradient(0, -CAR.h, 0, 0);
-    cab.addColorStop(0, '#ffe9bf');
-    cab.addColorStop(1, '#c99a62');
-    g.fillStyle = cab;
-    g.fillRect(-CAR.w / 2, -CAR.h, CAR.w, CAR.h);
-    g.fillStyle = 'rgba(90,50,20,0.25)';
-    for (let i = 1; i < 4; i++) g.fillRect(-CAR.w / 2 + i * 34, -CAR.h + 10, 2, CAR.h - 10);
-    g.fillStyle = '#7d5a38';
-    g.fillRect(-CAR.w / 2, -96, CAR.w, 5);
-    g.fillStyle = '#39426a';
-    g.fillRect(-CAR.w / 2 - 6, -CAR.h - 12, CAR.w + 12, 14);
-    g.fillRect(-CAR.w / 2 - 6, -2, CAR.w + 12, 10);
+      }
 
-    // The front wall, dissolving once he's at the door
-    const front = 1 - smooth(0.05, 0.1, p);
-    if (front > 0) {
-      world(0);
-      g.globalAlpha = front;
-      facade(g);
-      g.globalAlpha = 1;
-    }
+      // The lift
+      world(fl * STOREY, b.x);
+      g.strokeStyle = '#4a547f';
+      g.lineWidth = 3;
+      g.beginPath();
+      g.moveTo(-14, -CAR.h);
+      g.lineTo(-14, -(b.rooms.length - fl) * STOREY);
+      g.moveTo(14, -CAR.h);
+      g.lineTo(14, -(b.rooms.length - fl) * STOREY);
+      g.stroke();
+      const cab = g.createLinearGradient(0, -CAR.h, 0, 0);
+      cab.addColorStop(0, '#ffe9bf');
+      cab.addColorStop(1, '#c99a62');
+      g.fillStyle = cab;
+      g.fillRect(-CAR.w / 2, -CAR.h, CAR.w, CAR.h);
+      g.fillStyle = 'rgba(90,50,20,0.25)';
+      for (let i = 1; i < 4; i++) g.fillRect(-CAR.w / 2 + i * 34, -CAR.h + 10, 2, CAR.h - 10);
+      g.fillStyle = '#7d5a38';
+      g.fillRect(-CAR.w / 2, -96, CAR.w, 5);
+      g.fillStyle = '#39426a';
+      g.fillRect(-CAR.w / 2 - 6, -CAR.h - 12, CAR.w + 12, 14);
+      g.fillRect(-CAR.w / 2 - 6, -2, CAR.w + 12, 10);
+
+
+      // The front wall. Up close only a trace of it is left, and none once he's inside.
+      const front = lerp(1, 0.1 * wide, clear) * (1 - out);
+      if (front > 0.01) {
+        world(0, b.x);
+        g.globalAlpha = front;
+        b.front(g);
+        g.globalAlpha = 1;
+      }
+    });
 
     // Ahmed
     const hs = z * 1.12;
@@ -268,7 +306,7 @@ export const createLift = (canvas, calm) => {
     drawHiker(bg, x, dir, t, 0, { ground: flat, indoors: true, stand });
     bg.setTransform(1, 0, 0, 1, 0, 0);
     bg.globalCompositeOperation = 'source-atop';
-    bg.fillStyle = `rgba(16,14,40,${x < -90 ? 0.35 : 0.12})`;
+    bg.fillStyle = `rgba(16,14,40,${x < -90 || (x > 900 && x < NEXT - 90) ? 0.35 : 0.12})`;
     bg.fillRect(0, 0, px, px);
     eg.globalCompositeOperation = 'copy';
     eg.drawImage(body, 0, 0);
@@ -287,7 +325,7 @@ export const createLift = (canvas, calm) => {
     g.globalAlpha = 1;
 
     // Glass doors, closing over him
-    world(camY);
+    world(camY, x < 1200 ? 0 : NEXT);
     const half = (CAR.w / 2) * (1 - door);
     if (half > 1) {
       g.fillStyle = 'rgba(150,190,235,0.2)';
@@ -300,8 +338,8 @@ export const createLift = (canvas, calm) => {
 
     // Shade behind the text, then a soft vignette
     view();
-    const scrim = mobile ? g.createLinearGradient(0, 0, 0, sy(camY + ROOM.height) + 40) : g.createLinearGradient(0, 0, W * 0.42, 0);
-    const dark = lerp(lerp(0.45, 0.94, smooth(0.3, 0.9, f)), 0.35, out);
+    const scrim = mobile ? g.createLinearGradient(0, 0, 0, lerp(sy(camY + ROOM.height) + 40, 400, Math.max(wide, out))) : g.createLinearGradient(0, 0, W * 0.42, 0);
+    const dark = lerp(lerp(0.45, 0.94, smooth(0.14, 0.19, p)), 0.6, out);
     scrim.addColorStop(0, `rgba(5,8,20,${dark})`);
     scrim.addColorStop(0.78, `rgba(5,8,20,${dark * 0.97})`);
     scrim.addColorStop(1, 'rgba(5,8,20,0)');
@@ -325,11 +363,11 @@ export const createLift = (canvas, calm) => {
     stand = lerp(stand, speed > 14 ? 0 : 1, 1 - Math.exp(-dt * 12));
     let dir = face < 0 ? -1 : 1;
     if (speed > 14) dir = Math.sign(v);
-    else if (Math.abs(x) < 4) dir = 1; // in the lift he faces the doors
+    else if (Math.abs(x) < 4 || Math.abs(x - NEXT) < 4) dir = 1; // in the lift he faces the doors
     face = lerp(face, dir, 1 - Math.exp(-dt * 14));
     const s = stopAt(target);
     const k = pointAt(target);
-    const inside = Math.abs(at(p).f - s) < 0.1 && x > 60;
+    const inside = Math.abs(at(p).f - [0, 1, 1, 2][s]) < 0.1 && x - (s > 1 ? NEXT : 0) > 60;
     glow.forEach((room, n) => room.forEach((a, i) => {
       room[i] = lerp(a, inside && n === s && i === k ? 1 : 0, 1 - Math.exp(-dt * 6));
     }));

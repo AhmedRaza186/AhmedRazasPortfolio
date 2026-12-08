@@ -10,9 +10,9 @@ import { createLift, pointAt, stopAt } from '../components/experience/liftScene'
 gsap.registerPlugin(ScrollTrigger);
 
 const FLOORS = [
-  { label: 'GROUND FLOOR', title: 'Going up.', intro: 'Scroll to take the lift.' },
+  { label: 'ZAITOON ASHRAF IT PARK', title: 'Come inside.', intro: 'Scroll to walk in.' },
   {
-    label: 'FLOOR 1',
+    label: 'ZAITOON ASHRAF · FLOOR 1',
     title: 'Saylani',
     role: 'Web & App Development Intern',
     meta: 'May 11, 2026 – August 10, 2026 · Internship (bootcamp), Karachi',
@@ -23,7 +23,7 @@ const FLOORS = [
     ],
   },
   {
-    label: 'FLOOR 2',
+    label: 'IDM PAKISTAN · FLOOR 1',
     title: 'Graymat',
     role: 'Full Stack Engineer',
     meta: 'Aug 2026 – Present · IDM Pakistan · Full-time · Karachi, Pakistan',
@@ -34,7 +34,7 @@ const FLOORS = [
       'Own the graymat.ai website, including an MCP setup so merchants connect through Claude or ChatGPT.',
     ],
   },
-  { label: 'FLOOR 3', title: 'Next floor.', intro: 'Under construction.' },
+  { label: 'FLOOR 2', title: 'Next floor.', intro: 'Under construction.' },
 ];
 
 const explain = (f) => (f.role ? `Ahmed was at ${f.title} as a ${f.role}. ${f.intro || ''} ${f.points.join(' ')}` : `${f.title} ${f.intro}`);
@@ -100,13 +100,13 @@ export const Experience = () => {
             EXPERIENCE
           </span>
           <SplitText as="h1" trigger="mount" delay={0.55} text={'Professional\nExperience.'} className="font-display text-[clamp(3.5rem,7vw,6.5rem)] leading-[0.9] tracking-tight text-[var(--color-text-primary)]" />
-          <p className="mt-8 font-meta text-[11px] tracking-[0.22em] uppercase text-[var(--color-text-secondary)]">Scroll to go up ↓</p>
+          <p className="mt-8 font-meta text-[11px] tracking-[0.22em] uppercase text-[var(--color-text-secondary)]">Scroll to walk in ↓</p>
         </div>
       </Container>
 
-      <div ref={trackRef} className="relative h-[700svh]">
+      <div ref={trackRef} className="relative h-[900svh]">
         <div className="sticky top-0 h-[100svh] overflow-hidden bg-[#060a1a]">
-          <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" role="img" aria-label="A building cut open at night. Ahmed rides the lift from Saylani at Zaitoon Ashraf IT Park on floor 1 to the Graymat operations floor on floor 2. Floor 3 is under construction." />
+          <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" role="img" aria-label="A street at night. Zaitoon Ashraf IT Park turns see-through as Ahmed walks up, showing the classes inside. He takes the lift to Saylani on floor 1, then walks on to the Graymat office at IDM Pakistan, where the next floor is under construction." />
           <div
             ref={textRef}
             className="absolute z-10 left-5 right-5 top-[100px] lg:right-auto lg:left-[max(2rem,calc((100vw-80rem)/2+2rem))] lg:top-[calc(50%+40px)] lg:-translate-y-1/2 lg:w-[clamp(300px,26vw,380px)] text-white jarvis-section"
