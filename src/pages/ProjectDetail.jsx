@@ -64,7 +64,7 @@ const Run = ({ app }) => {
     <>
       <button
         type="button"
-        className="font-meta text-xs tracking-widest rounded-full px-5 py-3 bg-white text-black hover:bg-[var(--color-accent)] hover:text-white transition-colors"
+        className="font-meta text-xs tracking-widest rounded-full px-5 py-3 bg-[var(--color-text-primary)] text-[var(--color-canvas)] hover:bg-[var(--color-accent)] hover:text-white transition-colors"
         onClick={() => {
           setOn(true);
           lenis?.stop();
@@ -117,12 +117,8 @@ export const ProjectDetail = () => {
   useLayoutEffect(() => {
     if (!project || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const ctx = gsap.context(() => {
-      // Cover: image eases in, then drifts and zooms as the page scrolls away.
-      gsap.fromTo('.cs-cover-img', { scale: 1.25 }, { scale: 1.05, duration: 2, ease: 'expo.out', delay: 0.4 });
-      gsap.to('.cs-cover-img-wrap', {
-        scale: 1.15, yPercent: 12, ease: 'none',
-        scrollTrigger: { trigger: '.cs-cover', start: 'top top', end: 'bottom top', scrub: true },
-      });
+      // Cover: the image eases in; the words lift away with the scroll.
+      gsap.fromTo('.cs-cover-zoom', { scale: 1.15 }, { scale: 1, duration: 2, ease: 'expo.out', delay: 0.4 });
       gsap.to('.cs-cover-copy', {
         yPercent: -30, opacity: 0, ease: 'none',
         scrollTrigger: { trigger: '.cs-cover', start: 'top top', end: '70% top', scrub: true },
@@ -177,28 +173,26 @@ export const ProjectDetail = () => {
     <div ref={pageRef} className="bg-[var(--color-canvas)] -mt-24 md:-mt-32">
       <SEO title={project.title} description={project.description || `Case study for ${project.title}`} image={project.thumbnail} />
 
-      {/* 1. Full-bleed cover */}
+      {/* 1. Cover: the words on the left, the project fading in on the right */}
       <section
-        className="cs-cover relative h-[100svh] min-h-[560px] overflow-hidden bg-[#0b0b0d] jarvis-section"
+        className="cs-cover relative md:h-[100svh] md:min-h-[600px] overflow-hidden bg-[var(--color-canvas)] jarvis-section"
         data-jarvis-explain={`This is ${project.title}, a ${project.category} project from ${project.year}. ${project.description || ''}`}
       >
-        <div className="cs-cover-img-wrap absolute inset-0">
+        <div className="cs-cover-img absolute inset-x-0 top-20 h-[24svh] md:inset-y-0 md:left-[46%] md:h-auto overflow-hidden [mask-image:linear-gradient(#000_60%,transparent)] md:[mask-image:linear-gradient(to_right,transparent,#000_40%),linear-gradient(transparent_8%,#000_20%,#000_72%,transparent)] [mask-composite:intersect]">
           <img
             src={cover}
             alt=""
-            className={`cs-cover-img w-full h-full ${coverIsLogo ? 'object-contain p-[18%] opacity-60' : 'object-cover object-top'}`}
+            className={`cs-cover-zoom w-full h-full ${coverIsLogo ? 'object-contain p-[18%]' : 'object-cover object-left-top'}`}
           />
         </div>
-        <div className="absolute inset-0 bg-black/45" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-black/40" />
-        <div className={`cs-cover-copy relative h-full ${wrap} flex flex-col justify-end pb-60 md:pb-40 text-white`}>
+        <div className={`cs-cover-copy relative h-full ${wrap} flex flex-col justify-end pt-[calc(24svh+5rem)] pb-10 md:pt-32 md:pb-40 text-[var(--color-text-primary)]`}>
           <button
             onClick={() => navigate('/work')}
-            className="cs-cover-fade self-start mb-4 font-meta text-xs tracking-widest text-white/60 hover:text-white"
+            className="cs-cover-fade self-start mb-4 font-meta text-xs tracking-widest text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
           >
             ← ALL WORK
           </button>
-          <div className="cs-cover-fade font-meta text-xs tracking-widest text-white/60 mb-5">
+          <div className="cs-cover-fade font-meta text-xs tracking-widest text-[var(--color-text-secondary)] mb-5">
             {project.category} · {project.year}
           </div>
           <SplitText
@@ -206,9 +200,9 @@ export const ProjectDetail = () => {
             trigger="mount"
             delay={0.55}
             text={project.title}
-            className="font-display text-[clamp(3rem,min(10vw,15svh),9.5rem)] leading-[0.9] mb-6 md:mb-8"
+            className="font-display text-[clamp(3rem,min(7.4vw,13svh),7.5rem)] leading-[0.95] mb-5 md:mb-7 md:max-w-[48%]"
           />
-          <p className="cs-cover-fade font-body text-lg md:text-2xl text-white/75 max-w-3xl leading-relaxed mb-8">{project.description}</p>
+          <p className="cs-cover-fade font-body text-lg md:text-xl text-[var(--color-text-secondary)] max-w-[34rem] leading-relaxed mb-8">{project.description}</p>
           <div className="cs-cover-fade flex flex-wrap gap-3">
             {runs && <Run app={project} />}
             {links.map((l, i) => (
@@ -217,7 +211,7 @@ export const ProjectDetail = () => {
                 href={l.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`font-meta text-xs tracking-widest rounded-full px-5 py-3 transition-colors ${i === 0 && !runs ? 'bg-white text-black hover:bg-[var(--color-accent)] hover:text-white' : 'border border-white/30 text-white hover:border-white'}`}
+                className={`font-meta text-xs tracking-widest rounded-full px-5 py-3 transition-colors ${i === 0 && !runs ? 'bg-[var(--color-text-primary)] text-[var(--color-canvas)] hover:bg-[var(--color-accent)] hover:text-white' : 'border border-[var(--color-border-strong)] hover:border-[var(--color-text-primary)]'}`}
               >
                 {l.label.toUpperCase()} ↗
               </a>
@@ -226,14 +220,14 @@ export const ProjectDetail = () => {
               <button
                 type="button"
                 onClick={() => setReelOpen(0)}
-                className="font-meta text-xs tracking-widest rounded-full px-5 py-3 border border-white/30 text-white hover:border-white"
+                className="font-meta text-xs tracking-widest rounded-full px-5 py-3 border border-[var(--color-border-strong)] hover:border-[var(--color-text-primary)]"
               >
                 ▶ WATCH THE REEL
               </button>
             )}
           </div>
         </div>
-        <div aria-hidden="true" className="absolute bottom-6 right-5 md:right-10 font-meta text-[10px] tracking-[0.3em] text-white/40">SCROLL ↓</div>
+        <div aria-hidden="true" className="absolute bottom-6 right-5 md:right-10 font-meta text-[10px] tracking-[0.3em] text-[var(--color-text-secondary)]">SCROLL ↓</div>
       </section>
 
       {/* 2. Metrics */}
