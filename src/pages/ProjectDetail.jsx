@@ -11,15 +11,14 @@ import { SplitText, ScrubText } from '../components/motion/SplitText';
 import { ReelPlayer, ReelCard } from '../components/client/ReelsSection';
 import { Opening, Shot } from '../components/casestudy/Opening';
 import { Laptop } from '../components/casestudy/Laptop';
-import { Wallpaper } from '../components/os/Wallpaper';
 import { apps } from '../components/os/apps';
 import { usePersona } from '../context/PersonaContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const wrap = 'max-w-[1400px] mx-auto px-5 md:px-10';
-const solid = 'inline-flex items-center min-h-11 px-5 rounded-full text-sm font-semibold bg-white text-[#10142a] hover:bg-[#dfe5ff] transition-colors';
-const ghost = 'inline-flex items-center min-h-11 px-5 rounded-full text-sm font-semibold text-white bg-black/35 ring-1 ring-white/35 hover:bg-black/60 transition-colors';
+const solid = 'inline-flex items-center min-h-11 px-5 rounded-full text-sm font-semibold bg-[var(--color-text-primary)] text-[var(--color-canvas)] hover:bg-[var(--color-accent)] hover:text-white transition-colors';
+const ghost = 'inline-flex items-center min-h-11 px-5 rounded-full text-sm font-semibold text-[var(--color-text-primary)] border border-[var(--color-border-strong)] hover:border-[var(--color-text-primary)] transition-colors';
 
 /** Counts up the numeric part of a metric ("393", "20+", "4–7") when it scrolls in. */
 const Metric = ({ value, label }) => {
@@ -127,16 +126,20 @@ const CaseStudy = ({ project, next }) => {
 
       <div className="jarvis-section" data-jarvis-explain={`This is ${project.title}, a ${project.category} project from ${project.year}. ${project.description || ''}`}>
         <Opening title={project.title} shots={shots}>
-          <div className="mx-auto max-w-4xl text-center text-white">
-            <TransitionLink to="/work" className="inline-block py-2 text-sm text-white/85 hover:text-white underline underline-offset-4 decoration-white/40">All work</TransitionLink>
-            <SplitText as="h1" trigger="mount" delay={0.4} text={project.title} className="mt-1 font-display text-[clamp(2.6rem,6.2vw,5.6rem)] leading-[0.95] tracking-tight" />
-            <p className="mx-auto mt-4 max-w-[62ch] text-[15px] md:text-lg leading-relaxed text-white/90">{project.description}</p>
-            <div className="mt-5 flex flex-wrap justify-center gap-2">
-              {runs && <Run app={project} />}
-              {links.map(([href, label], i) => (
-                <a key={href} href={href} target="_blank" rel="noopener noreferrer" className={!runs && i === 0 ? solid : ghost}>{label} ↗</a>
-              ))}
-              {videos.length > 0 && <button type="button" onClick={() => setReelOpen(0)} className={ghost}>Watch the reel</button>}
+          <div className={`${wrap} grid lg:grid-cols-12 gap-x-10 gap-y-4 items-end`}>
+            <div className="lg:col-span-7">
+              <TransitionLink to="/work" className="inline-block py-2 text-sm text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]">← All work</TransitionLink>
+              <SplitText as="h1" trigger="mount" delay={0.4} text={project.title} className="font-display text-[clamp(2.75rem,7vw,6.5rem)] leading-[0.95] tracking-tight text-[var(--color-text-primary)]" />
+            </div>
+            <div className="lg:col-span-5">
+              <p className="max-w-[56ch] text-[15px] md:text-lg leading-relaxed text-[var(--color-text-secondary)]">{project.description}</p>
+              <div className="mt-5 flex flex-wrap gap-2">
+                {runs && <Run app={project} />}
+                {links.map(([href, label], i) => (
+                  <a key={href} href={href} target="_blank" rel="noopener noreferrer" className={!runs && i === 0 ? solid : ghost}>{label} ↗</a>
+                ))}
+                {videos.length > 0 && <button type="button" onClick={() => setReelOpen(0)} className={runs || links.length ? ghost : solid}>Watch the reel</button>}
+              </div>
             </div>
           </div>
         </Opening>
@@ -179,14 +182,14 @@ const CaseStudy = ({ project, next }) => {
       )}
 
       {cs.features?.length > 0 && (
-        <section className="bg-[#171638] text-white py-20 md:py-32">
-          <div className={`${wrap} grid lg:grid-cols-12 gap-x-10 gap-y-12`}>
-            <h2 className="lg:col-span-4 lg:sticky lg:top-28 self-start font-display text-4xl md:text-6xl leading-none tracking-tight">What it does</h2>
-            <dl className="lg:col-span-8 grid sm:grid-cols-2 gap-x-12 gap-y-12">
+        <section className={`${wrap} pb-20 md:pb-32`}>
+          <div className="pt-10 md:pt-16 border-t border-[var(--color-border-strong)] text-[var(--color-text-primary)] grid lg:grid-cols-12 gap-x-10 gap-y-12">
+            <h2 className="lg:col-span-5 lg:sticky lg:top-28 self-start font-display text-3xl md:text-5xl tracking-tight">What it does</h2>
+            <dl className="lg:col-span-7 grid sm:grid-cols-2 gap-x-12 gap-y-12">
               {cs.features.map((f) => (
                 <div key={f.name} className="jarvis-section" data-jarvis-explain={`${f.name}. ${f.description}`}>
-                  <dt className="font-display text-2xl md:text-[1.75rem] leading-tight text-[#ffc08f]">{f.name}</dt>
-                  <dd className="mt-3 max-w-[46ch] leading-relaxed text-white/85">{f.description}</dd>
+                  <dt className="font-display text-2xl md:text-[1.75rem] leading-tight">{f.name}</dt>
+                  <dd className="mt-3 max-w-[46ch] leading-relaxed text-[var(--color-text-secondary)]">{f.description}</dd>
                 </div>
               ))}
             </dl>
@@ -195,12 +198,12 @@ const CaseStudy = ({ project, next }) => {
       )}
 
       {videos.length > 0 && (
-        <section className="py-20 md:py-28 bg-[#0b0b0d] text-white">
-          <div className={wrap}>
-            <h2 className="font-display text-[clamp(2.5rem,5vw,4.5rem)] leading-none mb-12">Watch it get built.</h2>
+        <section className={`${wrap} pb-20 md:pb-32`}>
+          <div className="pt-10 md:pt-16 border-t border-[var(--color-border-strong)]">
+            <h2 className="text-[var(--color-text-primary)] font-display text-[clamp(2.5rem,5vw,4.5rem)] leading-none mb-12">Watch it get built.</h2>
             <ul className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5" role="list">
               {videos.map((r, i) => (
-                <li key={r.slug}><ReelCard reel={r} dark onOpen={() => setReelOpen(i)} /></li>
+                <li key={r.slug}><ReelCard reel={r} onOpen={() => setReelOpen(i)} /></li>
               ))}
             </ul>
           </div>
@@ -208,11 +211,10 @@ const CaseStudy = ({ project, next }) => {
       )}
 
       {/* The next project, with its laptop waiting to be opened */}
-      <TransitionLink to={`/work/${next.slug}`} className="group relative block h-[80svh] min-h-[480px] max-h-[820px] overflow-hidden text-white text-center [perspective:2000px] [perspective-origin:50%_35%]">
-        <Wallpaper />
-        <div className="relative z-10 pt-16 md:pt-20 px-5">
-          <p className="text-base text-white/90">Next project</p>
-          <p className="mt-2 font-display text-[clamp(2.6rem,7vw,6rem)] leading-[0.95] tracking-tight">{next.title}</p>
+      <TransitionLink to={`/work/${next.slug}`} className="group relative block h-[80svh] min-h-[480px] max-h-[820px] overflow-hidden border-t border-[var(--color-border-strong)] text-[var(--color-text-primary)] [perspective:2000px] [perspective-origin:50%_35%]">
+        <div className={`relative z-10 pt-12 md:pt-16 ${wrap}`}>
+          <p className="text-base text-[var(--color-text-secondary)]">Next project</p>
+          <p className="mt-2 font-display text-[clamp(2.6rem,7vw,6rem)] leading-[0.95] tracking-tight group-hover:text-[var(--color-accent)] transition-colors">{next.title}</p>
         </div>
         <div className="absolute bottom-[10%] left-1/2 -ml-[min(43vw,340px)] w-[min(86vw,680px)] [transform-style:preserve-3d] [--lid:52] group-hover:[--lid:24] group-focus-visible:[--lid:24]">
           <Laptop lidClass="transition-transform duration-500 ease-out motion-reduce:transition-none"><Shot src={next.shots[0]} alt="" /></Laptop>

@@ -1,7 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Wallpaper } from '../os/Wallpaper';
 import { Laptop } from './Laptop';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -106,10 +105,9 @@ export const Opening = ({ title, shots, children }) => {
 
   if (calm)
     return (
-      <section className="relative isolate pt-36 pb-20 bg-[#171638]">
-        <div className="absolute inset-0 -z-10"><Wallpaper /></div>
-        <div className="px-5">{children}</div>
-        <ul className="mt-14 mx-auto max-w-5xl px-5 grid gap-6">
+      <section className="pt-32 md:pt-40">
+        {children}
+        <ul className="mt-14 mx-auto max-w-[1400px] px-5 md:px-10 grid gap-6">
           {shots.map((src, i) => (
             <li key={src} className="aspect-video overflow-hidden rounded-xl bg-[#14161f]"><Shot src={src} alt={`${title}, screen ${i + 1} of ${n}`} /></li>
           ))}
@@ -120,8 +118,7 @@ export const Opening = ({ title, shots, children }) => {
   return (
     <section ref={track} className="relative" style={{ height: `${(tour + 1) * 100}svh` }}>
       <div ref={stage} className="sticky top-0 h-[100svh] min-h-[560px] overflow-hidden [perspective:2000px] [perspective-origin:50%_35%]">
-        <Wallpaper />
-        <div ref={copy} className="absolute z-10 inset-x-0 top-24 md:top-28 px-5">{children}</div>
+        <div ref={copy} className="absolute z-10 inset-x-0 top-24 md:top-32">{children}</div>
         <div ref={laptop} className="absolute origin-bottom [transform-style:preserve-3d]">
           <Laptop>
             <div ref={strip} className="flex w-full h-full will-change-transform">
@@ -132,7 +129,7 @@ export const Opening = ({ title, shots, children }) => {
           </Laptop>
         </div>
         {n > 1 && at !== null && (
-          <p className="absolute top-[104px] inset-x-0 z-10 text-center text-sm text-white tabular-nums">{title}, screen {at + 1} of {n}</p>
+          <p className="absolute top-[104px] inset-x-0 z-10 text-center text-sm text-[var(--color-text-secondary)] tabular-nums">{title}, screen {at + 1} of {n}</p>
         )}
       </div>
     </section>
