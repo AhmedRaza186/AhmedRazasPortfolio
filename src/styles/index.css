@@ -240,6 +240,6 @@
 @keyframes jy-drift { from { transform: translateX(-40px); } to { transform: translateX(40px); } }
 .jy-cloud { animation: jy-drift 14s ease-in-out infinite alternate; }
 .jy-cloud-2 { animation-duration: 19s; animation-direction: alternate-reverse; }
-@keyframes jy-pulse { 0%, 100% { transform: scale(0.8); opacity: 0.35; } 50% { transform: scale(1.25); opacity: 0.12; } }
-.jy-pulse { transform-box: fill-box; transform-origin: center; animation: jy-pulse 1.8s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .jy-cloud, .jy-pulse { animation: none; } }
+@keyframes jy-flag { from { transform: skewY(-2deg) scaleX(1); } to { transform: skewY(3deg) scaleX(0.95); } }
+.jy-flag { transform-box: fill-box; transform-origin: left center; animation: jy-flag 1.1s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .jy-cloud, .jy-flag { animation: none; } }
