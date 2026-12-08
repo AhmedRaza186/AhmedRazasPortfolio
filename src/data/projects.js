@@ -15,6 +15,7 @@ const graymat = {
   ],
   demo: { type: "local", url: null },
   liveUrl: "https://graymat.ai/",
+  embed: false, // the site refuses to load inside another page
   githubUrl: null,
   linkedinUrl: null,
   technologies: ["Next.js", "TypeScript", "PostgreSQL", "Drizzle ORM", "Node.js", "MCP", "Meta Ads API", "TikTok Ads API"],

@@ -1,281 +1,123 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { TransitionLink } from '../components/ui/TransitionLink';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useEffect, useState } from 'react';
 import { Container } from '../components/layout/Container';
-import { Grid } from '../components/layout/Grid';
 import { Footer } from '../components/layout/Footer';
-import { DotGridBackground } from '../components/ui/DotGridBackground';
-import { ProjectMockup } from '../components/micro/ProjectMockup';
-import { projects } from '../data/projects';
 import { SEO } from '../components/common/SEO';
-import { SplitText } from '../components/motion/SplitText';
+import { TransitionLink } from '../components/ui/TransitionLink';
+import { Desktop } from '../components/os/Desktop';
+import { Phone } from '../components/os/Phone';
+import { FOLDERS, apps } from '../components/os/apps';
+import { useSound } from '../context/SoundContext';
 
-const FILTERS = ['All', 'Full Stack', 'Frontend', 'AI & Tools', 'API Projects', 'Games'];
-
-const isMatch = (project, filter) => {
-  if (filter === 'All') return true;
-  if (filter === 'Full Stack' && project.category.includes('Full Stack')) return true;
-  if (filter === 'Frontend' && project.category.includes('Frontend')) return true;
-  if (filter === 'AI & Tools' && (project.category.includes('AI') || project.category.includes('Tools'))) return true;
-  if (filter === 'API Projects' && project.category.includes('API')) return true;
-  if (filter === 'Games' && project.category.includes('Games')) return true;
-  return false;
+const wide = '(min-width: 1024px)';
+const useWide = () => {
+  const [is, setIs] = useState(() => window.matchMedia(wide).matches);
+  useEffect(() => {
+    const q = window.matchMedia(wide);
+    const on = () => setIs(q.matches);
+    q.addEventListener('change', on);
+    return () => q.removeEventListener('change', on);
+  }, []);
+  return is;
 };
 
-gsap.registerPlugin(ScrollTrigger);
-
-export const Work = () => {
-  const pageRef = useRef(null);
-  const [activeFilter, setActiveFilter] = useState('All');
-
-  useEffect(() => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) return;
-
-    let ctx = gsap.context(() => {
-      // Header Sequence
-      const tl = gsap.timeline();
-      tl.from('.aw-meta', { y: 20, opacity: 0, duration: 0.6, ease: 'power2.out' })
-        .from('.aw-title', { y: 30, opacity: 0, duration: 0.8, ease: 'power2.out' }, '-=0.4')
-        .from('.aw-desc', { y: 20, opacity: 0, duration: 0.6, ease: 'power2.out' }, '-=0.4');
-
-      // Project Reveal
-      const sections = gsap.utils.toArray('.aw-section-title, .aw-project-card');
-      sections.forEach((item) => {
-        gsap.from(item, {
-          scrollTrigger: {
-            trigger: item,
-            start: 'top 90%',
-          },
-          y: 30,
-          opacity: 0,
-          duration: 0.6,
-          ease: 'power3.out'
-        });
-      });
-
-      // Parallax Effect for Images
-      gsap.utils.toArray('.parallax-image').forEach((img) => {
-        gsap.fromTo(img, 
-          { yPercent: -15 },
-          {
-            yPercent: 15,
-            ease: "none",
-            scrollTrigger: {
-              trigger: img.parentElement,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: true
-            }
-          }
-        );
-      });
-    }, pageRef);
-
-    return () => ctx.revert();
-  }, []);
-
-  // Filter Animation
-  useEffect(() => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) return;
-
-    const elements = document.querySelectorAll('.filtered-project');
-    if(elements.length > 0) {
-      gsap.fromTo(elements, 
-        { opacity: 0, y: 20 }, 
-        { opacity: 1, y: 0, duration: 0.4, stagger: 0.05, ease: 'power2.out', clearProps: 'all' }
-      );
+// The laptop starting up, once per visit
+const Boot = () => {
+  const [on, setOn] = useState(() => {
+    try {
+      return !sessionStorage.getItem('os-booted') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    } catch {
+      return false;
     }
-  }, [activeFilter]);
-
-  const filteredProjects = projects.filter(p => isMatch(p, activeFilter));
-  const featuredProjects = filteredProjects.filter(p => p.featured);
-  const y2026Projects = filteredProjects.filter(p => String(p.year) === '2026' && !p.featured);
-  const archiveProjects = filteredProjects.filter(p => String(p.year) !== '2026' && !p.featured);
-
-
-
-  const renderArchiveCard = (project, index) => (
-    <TransitionLink 
-      key={project.slug} 
-      to={`/work/${project.slug}`}
-      className="aw-project-card jarvis-section filtered-project group flex flex-col gap-4 border-t border-[var(--color-border-subtle)] pt-6 pb-2"
-      data-jarvis-explain={`Project: ${project.title}. ${project.description}`}
-    >
-      <div className="flex justify-between items-start mb-2">
-        <span className="font-meta text-[10px] tracking-widest text-[var(--color-text-secondary)]">
-          {String(index + 1).padStart(2, '0')}
-        </span>
-        <span className="font-meta text-[10px] tracking-widest text-[var(--color-text-secondary)]">
-          {project.year || "2025"}
-        </span>
-      </div>
-      
-      <div className="flex gap-5 md:gap-6">
-        <div className="w-20 h-20 md:w-24 md:h-24 bg-[var(--color-border-subtle)] shrink-0 overflow-hidden flex items-center justify-center p-3">
-          {project.thumbnail ? (
-            <img 
-              src={project.thumbnail} 
-              alt={project.title} 
-              loading="lazy"
-              className="parallax-image w-[110%] h-[110%] max-w-none object-contain grayscale group-hover:grayscale-0 group-hover:scale-[1.15] transition-all duration-700 ease-out" 
-            />
-          ) : <ProjectMockup slug={project.slug} />}
-        </div>
-        <div className="flex flex-col justify-center py-1">
-          <h3 className="font-display text-2xl md:text-3xl text-[var(--color-text-primary)] group-hover:text-[var(--color-accent)] transition-all duration-300 relative pl-0 group-hover:pl-4">
-            <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] opacity-0 group-hover:opacity-100 transition-all duration-300"></span>
-            {project.title}
-          </h3>
-          <p className="font-body text-sm md:text-base text-[var(--color-text-secondary)] line-clamp-2 mt-2">
-            {project.description}
-          </p>
-        </div>
-      </div>
-
-      <div className="flex items-center justify-between mt-4 pt-4 border-t border-[var(--color-border-subtle)] border-opacity-30">
-        <div className="font-meta text-[10px] tracking-widest text-[var(--color-text-secondary)] uppercase line-clamp-1 flex-1 pr-4">
-          {project.technologies ? project.technologies.slice(0, 3).join(' • ') : project.category}
-        </div>
-        <div className="font-meta text-[10px] tracking-widest text-[var(--color-text-primary)] group-hover:text-[var(--color-accent)] transition-colors flex items-center gap-2 whitespace-nowrap">
-          VIEW CASE STUDY <span className="opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300">↗</span>
-        </div>
-      </div>
-    </TransitionLink>
-  );
-
+  });
+  if (!on) return null;
   return (
-    <div ref={pageRef} className="bg-[var(--color-canvas)] min-h-screen pt-8 md:pt-12 flex flex-col relative">
-      <SEO title="Selected Works" description="A showcase of my recent full stack web development projects." />
-      <DotGridBackground />
-      <Container className="mb-16 md:mb-24 flex-grow relative z-10">
-        
-        {/* Header */}
-        <Grid className="mb-20 md:mb-32 jarvis-section" data-jarvis-explain="This is the Work archive. It contains a collection of products, experiments, and interfaces Ahmed has built over time.">
-          <div className="col-span-4 md:col-span-12 lg:col-span-10">
-            <div className="aw-meta flex items-center justify-between mb-8">
-              <div className="font-meta text-xs tracking-widest text-[var(--color-text-secondary)] flex items-center gap-3">
-                <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] inline-block"></span>
-                PROJECT ARCHIVE
-              </div>
-              <TransitionLink to="/" className="font-meta text-xs tracking-widest text-[var(--color-text-secondary)] hover:text-[var(--color-accent)] transition-colors">
-                BACK HOME ↗
-              </TransitionLink>
-            </div>
-            
-            <SplitText as="h1" trigger="mount" delay={0.55} text={"EVERYTHING I'VE BUILT."} className="font-display text-[clamp(3.5rem,8vw,7rem)] leading-[0.9] tracking-tight text-[var(--color-text-primary)] mb-8" />
-            
-            <div className="aw-desc">
-              <p className="font-body text-lg md:text-xl text-[var(--color-text-secondary)] max-w-2xl leading-relaxed">
-                A collection of products, experiments, interfaces and systems I've worked on over time.
-              </p>
-            </div>
-          </div>
-        </Grid>
+    <div
+      className="absolute inset-0 z-[9999] grid place-content-center gap-6 bg-black text-white text-center animate-[os-off_0.4s_2.2s_ease_forwards]"
+      aria-hidden="true"
+      onAnimationEnd={(e) => {
+        if (e.animationName !== 'os-off') return;
+        try { sessionStorage.setItem('os-booted', '1'); } catch { /* private mode */ }
+        setOn(false);
+      }}
+    >
+      <p className="font-display text-4xl tracking-tight">AhmedOS</p>
+      <span className="block w-44 h-1 rounded-full bg-white/20 overflow-hidden">
+        <span className="block h-full bg-white origin-left animate-[os-load_2s_cubic-bezier(0.6,0,0.2,1)_forwards]" />
+      </span>
+    </div>
+  );
+};
 
-        {/* Filter Row */}
-        <div data-lenis-prevent-horizontal className="mb-20 overflow-x-auto no-scrollbar border-b border-[var(--color-border-subtle)] pb-4 flex gap-6 md:gap-10">
-          {FILTERS.map(filter => (
+// Everything on one page, for anyone in a hurry
+const List = () => {
+  const [filter, setFilter] = useState(null);
+  const shown = filter ? FOLDERS.find((f) => f.id === filter).apps : apps;
+  return (
+    <section id="list" aria-labelledby="list-title" className="py-20 md:py-28 scroll-mt-20">
+      <Container>
+        <h2 id="list-title" className="font-display text-4xl md:text-5xl tracking-tight text-[var(--color-text-primary)]">Or just the list</h2>
+        <div role="group" aria-label="Filter" className="mt-8 flex flex-wrap gap-2">
+          {[{ id: null, title: 'All' }, ...FOLDERS].map((f) => (
             <button
-              key={filter}
-              onClick={() => setActiveFilter(filter)}
-              className={`font-meta text-xs tracking-widest uppercase transition-colors duration-300 focus:outline-none flex-shrink-0 relative ${activeFilter === filter ? 'text-[var(--color-text-primary)]' : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'}`}
+              key={f.title}
+              type="button"
+              aria-pressed={f.id === filter}
+              onClick={() => setFilter(f.id)}
+              className={`min-h-11 px-4 rounded-full border text-sm transition-colors ${f.id === filter ? 'bg-[var(--color-text-primary)] text-[var(--color-canvas)] border-transparent' : 'border-[var(--color-border-strong)] text-[var(--color-text-primary)] hover:bg-[var(--color-elevated)]'}`}
             >
-              {filter}
-              {activeFilter === filter && (
-                <span className="absolute -bottom-[17px] left-0 w-full h-[1px] bg-[var(--color-accent)]"></span>
-              )}
+              {f.title}
             </button>
           ))}
         </div>
-
-        {/* FEATURED PROJECTS */}
-        {featuredProjects.length > 0 && (
-          <div className="mb-24 md:mb-32 jarvis-section" data-jarvis-explain="These are Ahmed's featured projects, showcasing his best and most complex work.">
-            <h2 className="aw-section-title font-display text-2xl md:text-3xl text-[var(--color-text-primary)] mb-12 pb-4 border-b border-[var(--color-border-strong)]">
-              FEATURED
-            </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-16 lg:gap-20">
-            {featuredProjects.map((project, index) => (
-              <TransitionLink 
-                key={project.slug} 
-                to={`/work/${project.slug}`}
-                className="aw-project-card jarvis-section filtered-project group block"
-                data-jarvis-explain={`Featured Project: ${project.title}. ${project.description}`}
-              >
-                <div className="w-full aspect-[16/9] lg:aspect-square bg-[var(--color-elevated)] rounded-sm overflow-hidden mb-6 md:mb-8 relative flex items-center justify-center">
-                  {project.thumbnail ? (
-                    <img 
-                      src={project.thumbnail} 
-                      alt={project.title} 
-                      loading="lazy"
-                      className="parallax-image w-[110%] h-[110%] max-w-none object-contain p-12 lg:p-16 filter grayscale group-hover:grayscale-0 group-hover:scale-[1.15] transition-all duration-700"
-                    />
-                  ) : <ProjectMockup slug={project.slug} />}
-                </div>
-                
-                <div className="flex flex-col">
-                  <div className="font-meta text-[10px] tracking-widest text-[var(--color-text-secondary)] mb-3 flex items-center justify-between">
-                    <span>{String(index + 1).padStart(2, '0')}</span>
-                    <span>{project.year || "2026"}</span>
-                  </div>
-                  <h3 className="font-display text-3xl md:text-4xl text-[var(--color-text-primary)] group-hover:text-[var(--color-accent)] transition-all duration-300 mb-3 relative pl-0 group-hover:pl-5">
-                    <span className="absolute left-0 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-[var(--color-accent)] opacity-0 group-hover:opacity-100 transition-all duration-300"></span>
-                    {project.title}
-                  </h3>
-                  <p className="font-body text-base text-[var(--color-text-secondary)] line-clamp-2 max-w-md mb-6">
-                    {project.description}
-                  </p>
-                  
-                  <div className="font-meta text-[10px] tracking-widest text-[var(--color-text-primary)] group-hover:text-[var(--color-accent)] transition-colors flex items-center gap-2">
-                    VIEW CASE STUDY <span className="opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300">↗</span>
-                  </div>
-                </div>
+        <ul className="mt-8 border-t border-[var(--color-border-strong)]">
+          {shown.map((a) => (
+            <li key={a.id} className="border-b border-[var(--color-border-subtle)]">
+              <TransitionLink to={`/work/${a.slug}`} className="jarvis-section group grid grid-cols-[1fr_auto] md:grid-cols-[1.1fr_2fr_auto] gap-x-6 items-baseline py-4" data-jarvis-explain={`Project: ${a.title}. ${a.description}`}>
+                <span className="font-display text-xl md:text-2xl text-[var(--color-text-primary)] group-hover:text-[var(--color-accent)] transition-colors">{a.title}</span>
+                <span className="max-md:order-last max-md:col-span-2 text-sm text-[var(--color-text-secondary)] line-clamp-1">{a.description}</span>
+                <span className="text-sm tabular-nums text-[var(--color-text-secondary)]">{a.year}</span>
               </TransitionLink>
-            ))}
-          </div>
-        </div>
-      )}
-
-        {/* 2026 ARCHIVE */}
-        {y2026Projects.length > 0 && (
-          <div className="mb-24 md:mb-32 jarvis-section" data-jarvis-explain="Here you can see the projects developed in 2026.">
-            <h2 className="aw-section-title font-display text-2xl md:text-3xl text-[var(--color-text-primary)] mb-12 pb-4 border-b border-[var(--color-border-strong)]">
-              2026
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 md:gap-x-16 gap-y-12">
-              {y2026Projects.map((p, i) => renderArchiveCard(p, featuredProjects.length + i))}
-            </div>
-          </div>
-        )}
-
-        {/* 2025 & EARLIER ARCHIVE */}
-        {archiveProjects.length > 0 && (
-          <div className="mb-16 jarvis-section" data-jarvis-explain="And here is the archive of projects from 2025 and earlier.">
-            <h2 className="aw-section-title font-display text-2xl md:text-3xl text-[var(--color-text-primary)] mb-12 pb-4 border-b border-[var(--color-border-strong)]">
-              2025 & EARLIER
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 md:gap-x-16 gap-y-12">
-              {archiveProjects.map((p, i) => renderArchiveCard(p, featuredProjects.length + y2026Projects.length + i))}
-            </div>
-          </div>
-        )}
-
-        {filteredProjects.length === 0 && (
-          <div className="py-20 text-center flex flex-col items-center">
-            <div className="font-meta text-xs tracking-widest text-[var(--color-text-secondary)] mb-4 uppercase">
-              NO PROJECTS FOUND
-            </div>
-            <p className="font-body text-xl text-[var(--color-text-primary)]">
-              Try adjusting your filter to explore other work.
-            </p>
-          </div>
-        )}
-
+            </li>
+          ))}
+        </ul>
       </Container>
-      
+    </section>
+  );
+};
+
+export const Work = () => {
+  const { playPing } = useSound();
+  const laptop = useWide();
+
+  return (
+    <div className="relative bg-[var(--color-canvas)]">
+      <SEO title="Selected Works" description="A showcase of my recent full stack web development projects." />
+      <style>{`
+        @keyframes os-open { from { opacity: 0; scale: 0.94; } }
+        @keyframes os-off { to { opacity: 0; } }
+        @keyframes os-load { from { scale: 0 1; } }
+      `}</style>
+      <div className="jarvis-section" data-jarvis-explain="This is Ahmed's laptop. Every project he has built is an app on it, and most of them run live in their windows.">
+        {laptop ? (
+          <div className="px-6 -mt-4">
+            <div className="mx-auto max-w-[1500px]">
+              <div className="p-3 pb-3.5 rounded-t-[26px] bg-[#0c0d11] ring-1 ring-white/15 shadow-2xl">
+                <div className="relative h-[calc(100svh-190px)] min-h-[520px] rounded-[14px] overflow-hidden isolate">
+                  <Desktop onSound={playPing} />
+                  <Boot />
+                </div>
+              </div>
+              <div className="relative -mx-3 h-4 rounded-b-[18px] bg-[linear-gradient(#b9bdc6,#7b808b)]">
+                <span className="absolute left-1/2 -translate-x-1/2 top-0 w-40 h-2 rounded-b-lg bg-[#646975]" />
+              </div>
+            </div>
+            <p className="mt-4 text-center text-sm"><a href="#list" className="underline underline-offset-4 text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]">In a hurry? See the list</a></p>
+          </div>
+        ) : (
+          <Phone onSound={playPing} />
+        )}
+      </div>
+      <List />
       <Footer />
     </div>
   );
