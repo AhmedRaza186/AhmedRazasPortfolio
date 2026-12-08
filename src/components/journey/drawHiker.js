@@ -1,4 +1,4 @@
-import { clamp, ground, lerp, smooth } from './terrain';
+import { clamp, ground as mountain, lerp, smooth } from './terrain';
 
 /* Ahmed in side view. Feet and poles stay planted on the ground while the body moves over them.
    Everything is worked out facing right; dir -1 mirrors the ground, so he can walk back down. */
@@ -58,8 +58,9 @@ const getShapes = () => {
   return shapes;
 };
 
-/* g: 2d context with its origin at his ground point, y down, 1 unit = 1 world unit. */
-export const drawHiker = (g, worldX, dir, time, lookUp) => {
+/* g: 2d context with its origin at his ground point, y down, 1 unit = 1 world unit.
+   indoors: no poles or bedroll, and a laptop bag. stand: 0 walking, 1 standing still. */
+export const drawHiker = (g, worldX, dir, time, lookUp, { ground = mountain, indoors = false, stand = 0 } = {}) => {
   const S = getShapes();
   const G = (u) => ground(dir * u);
   const x = dir * worldX;
@@ -70,18 +71,21 @@ export const drawHiker = (g, worldX, dir, time, lookUp) => {
   g.lineJoin = 'round';
 
   const feet = [contact(G, x, 0, 15), contact(G, x, 1, 15)];
-  const ankles = feet.map((f) => [f.x - x - 2 + f.late * 5, gy - f.y - 9 - f.late * 7]);
+  const ankles = feet.map((f, i) => [
+    lerp(f.x - x - 2 + f.late * 5, i ? 5 : -5, stand),
+    lerp(gy - f.y - 9 - f.late * 7, -9, stand),
+  ]);
 
   // Hip: as high as both legs allow
   const hx = 3;
-  let hy = -78;
+  let hy = lerp(-78, -81.5, stand);
   ankles.forEach(([ax, ay]) => {
     const dx = Math.min(70, Math.abs(ax - hx));
     hy = Math.max(hy, ay - Math.sqrt(73 * 73 - dx * dx));
   });
   hy = Math.min(hy, -50);
 
-  const lean = clamp(0.1 + slope * 0.5, -0.02, 0.42) * (1 - 0.6 * lookUp);
+  const lean = clamp((indoors ? 0.05 * (1 - stand) : 0.1) + slope * 0.5, -0.02, 0.42) * (1 - 0.6 * lookUp);
   const along = (n, side) => [hx + Math.sin(lean) * n + Math.cos(lean) * side, hy - Math.cos(lean) * n + Math.sin(lean) * side + breath];
   const shoulder = along(46, 1);
   const at = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];
@@ -114,7 +118,7 @@ export const drawHiker = (g, worldX, dir, time, lookUp) => {
     g.save();
     g.translate(a[0], a[1] + 5);
     const flat = -Math.atan2(G(f.x + 14) - G(f.x - 8), 22);
-    g.rotate(f.s > 0 ? lerp(0.55, flat - 0.15, smooth(0, 0.75, f.s)) : flat + f.late * 0.55);
+    g.rotate((1 - stand) * (f.s > 0 ? lerp(0.55, flat - 0.15, smooth(0, 0.75, f.s)) : flat + f.late * 0.55));
     g.fillStyle = boot;
     g.fill(S.boot);
     g.fillStyle = '#17100b';
@@ -126,15 +130,18 @@ export const drawHiker = (g, worldX, dir, time, lookUp) => {
     const c = contact(G, x - 26, offset, 0);
     const tx = c.x + 34 - x;
     const ty = gy - G(c.x + 34) - (c.s > 0 ? Math.sin(Math.PI * c.s) * 14 : 0);
-    const hand = [shoulder[0] + 22 + (tx - 20) * 0.22, shoulder[1] + 25 - (tx - 20) * 0.1];
+    const swing = Math.sin((x / STEP + offset) * Math.PI) * (1 - stand);
+    const hand = indoors ? [shoulder[0] + 4 + swing * 20, shoulder[1] + 45 - Math.abs(swing) * 5] : [shoulder[0] + 22 + (tx - 20) * 0.22, shoulder[1] + 25 - (tx - 20) * 0.1];
     const elbow = joint(shoulder[0], shoulder[1], hand[0], hand[1], UPPER, FORE, -1);
     const d = Math.hypot(hand[0] - tx, hand[1] - ty) || 1;
-    g.strokeStyle = '#c6ccd6';
-    g.lineWidth = 2.2;
-    g.beginPath();
-    g.moveTo(tx, ty);
-    g.lineTo(hand[0] + ((hand[0] - tx) / d) * 8, hand[1] + ((hand[1] - ty) / d) * 8);
-    g.stroke();
+    if (!indoors) {
+      g.strokeStyle = '#c6ccd6';
+      g.lineWidth = 2.2;
+      g.beginPath();
+      g.moveTo(tx, ty);
+      g.lineTo(hand[0] + ((hand[0] - tx) / d) * 8, hand[1] + ((hand[1] - ty) / d) * 8);
+      g.stroke();
+    }
     const cuff = at(elbow, hand, 0.45);
     limb(cuff, hand, 4.4, 3.6, SKIN);
     limb(shoulder, elbow, 7.4, 6, sleeve);
@@ -162,24 +169,35 @@ export const drawHiker = (g, worldX, dir, time, lookUp) => {
   g.save();
   g.translate(hx, hy + breath * 0.4);
   g.rotate(lean);
-  g.fillStyle = '#a84a2a';
-  g.fill(S.pack);
-  g.fillStyle = '#843718';
-  g.beginPath();
-  g.roundRect(-41, -32, 14, 24, 5);
-  g.fill();
-  g.fillStyle = '#5f7a55';
-  g.beginPath();
-  g.roundRect(-38, -68, 30, 13, 6.5);
-  g.fill();
-  g.strokeStyle = '#dcd2bd';
-  g.lineWidth = 1.6;
-  g.beginPath();
-  g.moveTo(-30, -68);
-  g.lineTo(-30, -40);
-  g.moveTo(-17, -68);
-  g.lineTo(-17, -40);
-  g.stroke();
+  if (indoors) {
+    g.fillStyle = '#3a3f4d';
+    g.beginPath();
+    g.roundRect(-27, -50, 20, 42, 8);
+    g.fill();
+    g.fillStyle = '#2b2f3a';
+    g.beginPath();
+    g.roundRect(-30, -32, 10, 20, 4);
+    g.fill();
+  } else {
+    g.fillStyle = '#a84a2a';
+    g.fill(S.pack);
+    g.fillStyle = '#843718';
+    g.beginPath();
+    g.roundRect(-41, -32, 14, 24, 5);
+    g.fill();
+    g.fillStyle = '#5f7a55';
+    g.beginPath();
+    g.roundRect(-38, -68, 30, 13, 6.5);
+    g.fill();
+    g.strokeStyle = '#dcd2bd';
+    g.lineWidth = 1.6;
+    g.beginPath();
+    g.moveTo(-30, -68);
+    g.lineTo(-30, -40);
+    g.moveTo(-17, -68);
+    g.lineTo(-17, -40);
+    g.stroke();
+  }
   g.fillStyle = NAVY;
   g.fill(S.torso);
   g.save();
@@ -190,7 +208,7 @@ export const drawHiker = (g, worldX, dir, time, lookUp) => {
   g.fillRect(-20, -30.5, 40, 1.8);
   g.fillRect(-20, -26, 40, 1.8);
   g.restore();
-  g.strokeStyle = '#6d2c14';
+  g.strokeStyle = indoors ? '#2b2f3a' : '#6d2c14';
   g.lineWidth = 4;
   g.beginPath();
   g.moveTo(-4, -53);
