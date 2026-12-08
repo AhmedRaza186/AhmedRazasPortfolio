@@ -5,7 +5,7 @@ import { Container } from '../components/layout/Container';
 import { SEO } from '../components/common/SEO';
 import { SplitText } from '../components/motion/SplitText';
 import { useSound } from '../context/SoundContext';
-import { createLift, pointAt, stopAt } from '../components/experience/liftScene';
+import { createStreet, pointAt, stopAt } from '../components/experience/streetScene';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -23,7 +23,7 @@ const FLOORS = [
     ],
   },
   {
-    label: 'IDM PAKISTAN · FLOOR 1',
+    label: 'IDM PAKISTAN',
     title: 'Graymat',
     role: 'Full Stack Engineer',
     meta: 'Aug 2026 – Present · IDM Pakistan · Full-time · Karachi, Pakistan',
@@ -34,7 +34,7 @@ const FLOORS = [
       'Own the graymat.ai website, including an MCP setup so merchants connect through Claude or ChatGPT.',
     ],
   },
-  { label: 'FLOOR 2', title: 'Next floor.', intro: 'Under construction.' },
+  { label: 'UP NEXT', title: 'Next building.', intro: 'Under construction.' },
 ];
 
 const explain = (f) => (f.role ? `Ahmed was at ${f.title} as a ${f.role}. ${f.intro || ''} ${f.points.join(' ')}` : `${f.title} ${f.intro}`);
@@ -53,14 +53,14 @@ export const Experience = () => {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    const lift = createLift(canvas, window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const street = createStreet(canvas, window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     let last = 0;
     const st = ScrollTrigger.create({
       trigger: trackRef.current,
       start: 'top top',
       end: 'bottom bottom',
       onUpdate: ({ progress }) => {
-        lift.seek(progress);
+        street.seek(progress);
         setPoint(pointAt(progress));
         const s = stopAt(progress);
         if (s === last) return;
@@ -69,17 +69,17 @@ export const Experience = () => {
         soundRef.current();
       },
     });
-    lift.jump(st.progress);
+    street.jump(st.progress);
     // Only draw while the building is on screen
-    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? lift.play() : lift.pause()));
+    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? street.play() : street.pause()));
     io.observe(canvas);
-    const ro = new ResizeObserver(lift.resize);
+    const ro = new ResizeObserver(street.resize);
     ro.observe(canvas);
     return () => {
       st.kill();
       io.disconnect();
       ro.disconnect();
-      lift.pause();
+      street.pause();
     };
   }, []);
 
@@ -106,7 +106,7 @@ export const Experience = () => {
 
       <div ref={trackRef} className="relative h-[700svh]">
         <div className="sticky top-0 h-[100svh] overflow-hidden bg-[#060a1a]">
-          <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" role="img" aria-label="A street at night. Zaitoon Ashraf IT Park turns see-through as Ahmed walks up, showing the classes of the Saylani bootcamp on floor 1. He walks through and on to the Graymat office at IDM Pakistan, where the next floor is under construction." />
+          <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" role="img" aria-label="A street at night. Zaitoon Ashraf IT Park turns see-through as Ahmed walks up, showing the classes of the Saylani bootcamp on floor 1. He walks on to IDM Pakistan, with its garden, seminar basement, reception and the floor where Graymat is built. The next building is under construction." />
           <div
             ref={textRef}
             className="absolute z-10 left-5 right-5 top-[100px] lg:right-auto lg:left-[max(2rem,calc((100vw-80rem)/2+2rem))] lg:top-[calc(50%+40px)] lg:-translate-y-1/2 lg:w-[clamp(300px,26vw,380px)] text-white jarvis-section"

@@ -1,4 +1,4 @@
-/* The floors of the building, in cross-section. Units: x = 0 at the lift, floor at y = 0, y down. */
+/* The buildings on the street, in cross-section. Units: x = 0 at the stairs, floor at y = 0, y down. */
 import { clamp, hash } from '../journey/terrain';
 
 export const ROOM = { left: 85, right: 880, height: 380 };
@@ -49,31 +49,6 @@ const wall = (g, top, bottom, floor) => {
   g.fillRect(ROOM.left, -ROOM.height, ROOM.right - ROOM.left, ROOM.height);
   rect(g, ROOM.left, -8, ROOM.right - ROOM.left, 8, floor);
 };
-const lamps = (g, xs, color) => {
-  xs.forEach((x) => {
-    const c = g.createLinearGradient(0, -ROOM.height, 0, 0);
-    c.addColorStop(0, `rgba(${color},0.3)`);
-    c.addColorStop(1, `rgba(${color},0)`);
-    g.globalCompositeOperation = 'screen';
-    g.fillStyle = c;
-    g.beginPath();
-    g.moveTo(x - 24, -364);
-    g.lineTo(x + 24, -364);
-    g.lineTo(x + 130, 0);
-    g.lineTo(x - 130, 0);
-    g.fill();
-    g.globalCompositeOperation = 'source-over';
-    rect(g, x - 30, -372, 60, 8, '#fff6df', 3);
-  });
-};
-// The company name, as lit letters on the back wall
-const sign = (g, str, color, glow) => {
-  g.save();
-  g.shadowColor = glow;
-  g.shadowBlur = 26;
-  text(g, str, 122, -284, 84, color, { weight: 800, spacing: -2 });
-  g.restore();
-};
 // A student at a desk, from the side, facing right
 const student = (g, x, shirt, hair, t) => {
   const nod = Math.sin(t * 1.3 + x) * 1.2;
@@ -101,21 +76,6 @@ const focus = (g, x, y, w, h, on) => {
   g.roundRect(x, y, w, h, 8);
   g.stroke();
   g.globalAlpha = 1;
-};
-
-// The second building, ground
-const lobby = (g) => {
-  wall(g, '#232b45', '#3a4566', '#171c2c');
-  lamps(g, [230, 480, 730], '255,220,170');
-  rect(g, 300, -74, 210, 74, '#5b4636', 6);
-  rect(g, 292, -82, 226, 10, '#7d6450', 4);
-  text(g, 'RECEPTION', 405, -32, 18, '#ffdca8', { spacing: 4, align: 'center' });
-  [610, 800].forEach((x) => {
-    rect(g, x - 18, -40, 36, 40, '#8a5a3c', 4);
-    for (let i = -3; i <= 3; i++) stroke(g, '#3f7a55', 6, [x, -38], [x + i * 8, -80 - 6 * (3 - Math.abs(i))], [x + i * 15, -92]);
-  });
-  rect(g, 150, -190, 106, 60, '#141a2c', 4);
-  text(g, '1  GRAYMAT', 160, -155, 11, '#ffdca8', { spacing: 1 });
 };
 
 const poly = (g, color, pts) => {
@@ -497,44 +457,218 @@ const entrance = (g, t) => {
   person(g, 830, '#38608f', t + 5, { bag: '#5c2d1f' });
 };
 
-// The green-railed stairs, one storey of them, in the well at x = 0
-export const stairs = (g, storey) => {
-  rect(g, -ROOM.left, -storey, ROOM.left * 2, storey, '#b7aca0');
+// One storey of stairs, in the well at x = 0
+export const stairs = (g, storey, { wall: back, riser, tread, rail }) => {
+  rect(g, -ROOM.left, -storey, ROOM.left * 2, storey, back);
   [1, -1].forEach((dir, k) => {
     const y0 = (-k * storey) / 2;
     const step = storey / 2 / 8;
     for (let i = 0; i < 8; i++) {
       const x = dir * (-68 + i * 17);
       const y = y0 - i * step;
-      poly(g, k ? '#8a8077' : '#9b9187', [[x, y], [x, y - step], [x + dir * 17, y - step], [x + dir * 17, y]]);
-      rect(g, Math.min(x, x + dir * 17), y - step, 17, 5, '#6b4a35');
-      stroke(g, '#86c440', 2.5, [x + dir * 8, y - step], [x + dir * 8, y - step - 58]);
+      poly(g, riser, [[x, y], [x, y - step], [x + dir * 17, y - step], [x + dir * 17, y]]);
+      rect(g, Math.min(x, x + dir * 17), y - step, 17, 5, tread);
+      stroke(g, rail, 2.5, [x + dir * 8, y - step], [x + dir * 8, y - step - 58]);
     }
-    stroke(g, '#86c440', 5, [dir * -62, y0 - step - 54], [dir * 62, y0 - step * 8 - 58]);
+    stroke(g, rail, 5, [dir * -62, y0 - step - 54], [dir * 62, y0 - step * 8 - 58]);
   });
 };
 
-// The second building's front: plain dark glass for now. Origin at street level.
-export const office = (g) => {
+// The IDM Pakistan logo: two blue bars and a green dot. x, y: top left; s: height.
+const idmMark = (g, x, y, s) => {
+  const k = s / 100;
+  const at = (pts) => pts.map(([a, b]) => [x + a * k, y + b * k]);
+  poly(g, '#2f6fe0', at([[28, 0], [62, 0], [32, 100], [0, 100]]));
+  poly(g, '#4a8cf5', at([[68, 0], [104, 0], [104, 40], [70, 100], [38, 100]]));
+  circle(g, x + 76 * k, y + 74 * k, 26 * k, '#6cc425');
+};
+const bush = (g, x, y, s) => [[-18, -14, 20], [16, -16, 20], [0, -34, 22]].forEach(([dx, dy, r], i) => circle(g, x + dx * s, y + dy * s, r * s, ['#2f6a38', '#3a7a42', '#458a49'][i]));
+const pebbles = (g, x, y, w, h) => {
+  rect(g, x, y, w, h, '#8a7f6c');
+  for (let i = 0; i < (w * h) / 260; i++) rect(g, x + hash(i + x) * (w - 6), y + hash(i + 70) * (h - 10), 4, 11, ['#b5aa94', '#6f6556', '#d0c6b0'][i % 3], 2);
+};
+
+// The garden at the side of IDM Pakistan
+export const garden = (g, t) => {
+  pebbles(g, -390, -150, 290, 150);
+  rect(g, -396, -162, 296, 14, '#c9cdd2');
+  // frangipani
+  stroke(g, '#6e5a41', 9, [-300, 0], [-306, -90], [-340, -150]);
+  stroke(g, '#6e5a41', 7, [-306, -90], [-262, -160]);
+  [[-340, -156], [-306, -186], [-262, -166]].forEach(([x, y], k) => {
+    const sway = Math.sin(t * 0.9 + k) * 3;
+    for (let i = 0; i < 11; i++) {
+      const a = (i / 11) * 6.28;
+      stroke(g, i % 2 ? '#3f8f3f' : '#5cad4d', 11, [x, y], [x + Math.cos(a) * 36 + sway, y + Math.sin(a) * 26]);
+    }
+    [-12, 6, 16].forEach((d) => circle(g, x + d, y - 10 + d * 0.4, 4.5, '#fff6dc'));
+  });
+  // the little bent tree
+  stroke(g, '#4d3a28', 8, [-170, 0], [-180, -36], [-162, -80]);
+  for (let i = 0; i < 12; i++) circle(g, -162 + (hash(i + 3) - 0.5) * 76, -118 + (hash(i + 33) - 0.5) * 62, 19, ['#4f9a45', '#5fad50', '#3f8438'][i % 3]);
+  bush(g, -240, 0, 0.9);
+  bush(g, -372, 0, 0.8);
+  rect(g, -396, -7, 296, 9, '#4f9a3c', 3);
+  // wall lamp
+  rect(g, -226, -128, 12, 20, '#ffe3a6', 4);
+  pool(g, -220, -116, 110, '255,215,140', 0.45);
+};
+
+// The front of IDM Pakistan: white walls, dark fins, the sign. Origin at street level.
+export const villa = (g) => {
   const L = -110;
   const R = ROOM.right + 24;
-  const glass = g.createLinearGradient(L, -850, R, 0);
-  glass.addColorStop(0, '#1c2233');
-  glass.addColorStop(0.5, '#34405e');
-  glass.addColorStop(1, '#1a2032');
-  g.fillStyle = glass;
-  g.fillRect(L, -850, R - L, 850);
-  for (let i = 0; i < 48; i++) {
-    const warm = hash(i + 11) > 0.7;
-    rect(g, L + 12 + (i % 8) * 127, -770 + Math.floor(i / 8) * 88, 103, 72, warm ? 'rgba(255,215,150,0.5)' : 'rgba(140,170,220,0.16)', 2);
+  // upper floor: wall, recess, fins
+  rect(g, L + 20, -790, R - L - 40, 400, '#d9dde2');
+  rect(g, 40, -780, 660, 236, '#1c2028');
+  rect(g, 60, -740, 120, 170, '#f1c98a');
+  rect(g, 330, -740, 150, 170, 'rgba(241,201,138,0.5)');
+  for (let x = 40; x <= 700; x += 22) rect(g, x, -784, 9, 240, '#0c0e13');
+  [-60, 750].forEach((x) => {
+    rect(g, x - 6, -726, 86, 132, '#20242c');
+    rect(g, x, -720, 74, 120, '#3c4a60');
+    rect(g, x + 35, -720, 4, 120, '#20242c');
+  });
+  rect(g, 846, -700, 40, 44, '#b9bec6', 3);
+  // roof and the jutting band
+  rect(g, L - 30, -880, R - L + 60, 100, '#f1f3f5', 2);
+  rect(g, L - 30, -790, R - L + 60, 12, '#aeb4bd');
+  rect(g, L - 16, -560, R - L + 32, 130, '#e9ecef', 2);
+  rect(g, L, -430, R - L, 34, '#858c97');
+  // street wall, stone at its foot
+  const w = g.createLinearGradient(0, -396, 0, 0);
+  w.addColorStop(0, '#b9bcc0');
+  w.addColorStop(1, '#d3d4d3');
+  g.fillStyle = w;
+  g.fillRect(L, -396, R - L, 396);
+  pebbles(g, L, -64, R - L, 64);
+  // bamboo
+  rect(g, 610, -416, R - 610, 122, '#7d3a24');
+  for (let x = 612; x < R - 6; x += 9) rect(g, x, -418 - 4 * hash(x), 7, 124, ['#a9502f', '#934427', '#b96138'][Math.floor(hash(x + 9) * 3)], 2);
+  // sign
+  rect(g, 70, -412, 530, 122, '#161d2f', 3);
+  rect(g, 594, -412, 10, 122, '#dfe3e8');
+  idmMark(g, 100, -390, 78);
+  text(g, 'IDM', 196, -356, 40, '#fff', { weight: 800 });
+  text(g, 'PAKISTAN', 196, -320, 40, '#fff', { weight: 800 });
+  text(g, '#BANODIGITALMARKETER', 400, -318, 14, '#7fb0ff', { spacing: 0.5 });
+  pool(g, 330, -350, 300, '160,190,255', 0.2);
+  // door, garage, planting
+  rect(g, -62, -236, 124, 236, '#0e1014');
+  rect(g, -54, -228, 108, 228, '#1b1f27');
+  circle(g, 40, -110, 5, '#c9a24e');
+  rect(g, 560, -190, 220, 190, '#0e1014');
+  for (let y = -180; y < 0; y += 22) rect(g, 566, y, 208, 3, '#20242c');
+  bush(g, 170, 0, 1.6);
+  bush(g, 260, 0, 1.3);
+  bush(g, 440, 0, 1.5);
+  bush(g, 850, 0, 1.7);
+};
+
+// IDM Pakistan, basement: the seminar room
+const seminar = (g, t) => {
+  rect(g, ROOM.left, -ROOM.height, 800, ROOM.height, '#1a1b1e');
+  // triangle wall
+  g.save();
+  g.beginPath();
+  g.rect(ROOM.left, -300, 800, 220);
+  g.clip();
+  rect(g, ROOM.left, -300, 800, 220, '#efe8d8');
+  for (let r = 0; r < 4; r++) {
+    for (let c = 0; c < 15; c++) {
+      const x = 85 + c * 55;
+      const y = -300 + r * 55;
+      const k = Math.floor(hash(r * 31 + c * 7) * 4);
+      if (k < 3) poly(g, ['#26272b', '#c4ab78', '#26272b'][k], k % 2 ? [[x, y], [x + 55, y], [x, y + 55]] : [[x + 55, y], [x + 55, y + 55], [x, y + 55]]);
+    }
   }
-  rect(g, L - 10, -858, R - L + 20, 22, '#4a5474', 2);
-  rect(g, L, -240, R - L, 240, '#232a3e');
-  for (let x = 110; x < R - 90; x += 130) rect(g, x, -200, 108, 180, 'rgba(255,220,165,0.4)', 2);
-  rect(g, -62, -236, 124, 236, '#0f1422');
-  rect(g, -54, -228, 51, 228, '#6d86ad');
-  rect(g, 3, -228, 51, 228, '#6d86ad');
-  text(g, 'IDM PAKISTAN', 110, -262, 46, '#fff', { weight: 800, spacing: 3 });
+  g.restore();
+  rect(g, ROOM.left, -80, 800, 80, '#3a3936');
+  rect(g, ROOM.left, -8, 800, 8, '#a59a86');
+  [130, 380, 630].forEach((x) => {
+    rect(g, x, -356, 150, 7, '#fbfdff', 3);
+    pool(g, x + 75, -340, 180, '235,240,255', 0.3);
+  });
+  // what's being presented
+  rect(g, 560, -270, 190, 118, '#101218', 4);
+  rect(g, 566, -264, 178, 106, '#eef3fb', 2);
+  rect(g, 574, -256, 104, 58, '#2b3550', 2);
+  poly(g, '#fff', [[618, -240], [618, -214], [640, -227]]);
+  [0, 1, 2, 3].forEach((r) => rect(g, 690, -256 + r * 22, 44, 15, ['#c8553d', '#5d8fd8', '#5db947', '#e0a21e'][r], 2));
+  rect(g, 574, -188, 90, 6, '#9fb0cc', 3);
+  pool(g, 655, -210, 150, '190,215,255', 0.35);
+  // speaker
+  person(g, 770, '#4a2f26', t, { dir: -1, legs: '#16181d' });
+  poly(g, '#121316', [[722, -8], [722, -92], [716, -104], [762, -104], [756, -92], [756, -8]]);
+  stroke(g, '#c8d0dc', 3, [728, -107], [748, -107], [757, -126]);
+  // planted wall
+  rect(g, 838, -330, 42, 322, '#2c6a2c');
+  for (let i = 0; i < 40; i++) circle(g, 842 + hash(i) * 36, -326 + hash(i + 50) * 316, 8, ['#3f8f3a', '#347a32', '#52a548'][i % 3]);
+  // the audience
+  [130, 194, 258, 322, 386, 450, 514].forEach((x, i) => {
+    const b = Math.sin(t * 1.1 + i * 2);
+    const shirt = ['#8fb2d6', '#e8e6e0', '#7f9fc8', '#2c3f8f', '#c9c2b4', '#a8483b', '#5f6f86'][i];
+    stroke(g, '#9aa0a8', 4, [x - 24, 0], [x - 12, -48], [x + 14, -48], [x + 22, 0]);
+    poly(g, '#17181b', [[x - 30, -104], [x - 22, -104], [x - 8, -50], [x + 20, -50], [x + 20, -44], [x - 14, -44]]);
+    stroke(g, '#2a3040', 12, [x - 6, -56], [x + 20, -54], [x + 22, -8]);
+    rect(g, x - 18, -108, 26, 54, shirt, 10);
+    stroke(g, shirt, 9, [x - 6, -96], [x + 2, -76], [x + 16, -66]);
+    circle(g, x - 2, -124 + b, 14, '#d09a74');
+    g.fillStyle = i === 4 ? '#2f55c8' : '#1e1715';
+    g.beginPath();
+    g.arc(x - 4, -127 + b, 14.5, Math.PI * 0.8, Math.PI * 1.95);
+    g.fill();
+  });
+};
+
+// IDM Pakistan, ground: reception
+const reception = (g, t) => {
+  wall(g, '#c3cbcf', '#e6eaec', '#23262b');
+  rect(g, ROOM.left, -ROOM.height, 430, 372, '#10956f');
+  // high windows over the green wall
+  rect(g, ROOM.left, -372, 350, 58, '#dfe4e4');
+  [0, 1, 2].forEach((i) => rect(g, 92 + i * 114, -366, 108, 46, '#27343c'));
+  idmMark(g, 130, -286, 88);
+  text(g, 'IDM', 238, -246, 40, '#121417', { weight: 800, spacing: 1 });
+  text(g, 'PAKISTAN', 238, -206, 40, '#121417', { weight: 800, spacing: 1 });
+  palm(g, 486, -60, 1.3);
+  rect(g, 470, -62, 32, 54, '#e8ecee', 5);
+  // the big window
+  rect(g, 540, -350, 180, 230, '#2d2620');
+  [0, 1, 2].forEach((c) => [0, 1].forEach((r) => rect(g, 546 + c * 58, r ? -248 : -344, 52, r ? 122 : 88, r ? '#c3d3dc' : '#dbe6ec')));
+  // who's there
+  person(g, 250, '#23262e', t, { lanyard: true });
+  rect(g, 160, -96, 290, 88, '#b5b8ba', 3);
+  rect(g, 154, -102, 302, 8, '#cfd2d3', 2);
+  text(g, 'IDMPAKISTAN', 305, -54, 27, '#15171a', { weight: 800, align: 'center' });
+  text(g, '#BANODIGITALMARKETER', 305, -32, 13, '#2f7de0', { align: 'center' });
+  stroke(g, '#15171a', 5, [470, -8], [470, -122], [130, -122]);
+  person(g, 520, '#a8483b', t + 2, { dir: -1, bag: '#23262e' });
+  // sofa and round table
+  rect(g, 690, -98, 176, 60, '#c9c1b4', 10);
+  rect(g, 684, -56, 186, 46, '#bab1a3', 8);
+  rect(g, 700, -92, 56, 34, '#ddd6ca', 10);
+  stroke(g, '#2a3040', 13, [810, -62], [780, -60], [778, -10]);
+  rect(g, 798, -116, 26, 58, '#5f6f86', 10);
+  stroke(g, '#5f6f86', 9, [808, -104], [798, -84], [780, -78]);
+  circle(g, 808, -130 + Math.sin(t * 1.2), 14, '#d9a27c');
+  g.fillStyle = '#1e1715';
+  g.beginPath();
+  g.arc(810, -133 + Math.sin(t * 1.2), 14.5, Math.PI * 1.05, Math.PI * 2.2);
+  g.fill();
+  rect(g, 620, -52, 110, 7, '#d9b27a', 3);
+  [632, 718].forEach((x) => stroke(g, '#17181b', 4, [x, -46], [x, -8]));
+  pool(g, 300, -240, 260, '190,255,225', 0.2);
+};
+
+// Someone at a long desk, facing right
+const worker = (g, x, shirt, t, scarf) => {
+  student(g, x, shirt, '#1e1715', t);
+  if (!scarf) return;
+  const y = -118 + Math.sin(t * 1.3 + x) * 1.2;
+  circle(g, x - 18, y - 1, 15, scarf);
+  rect(g, x - 32, y, 24, 30, scarf, 8);
+  circle(g, x - 11, y + 1, 9.5, '#d9a27c');
 };
 
 const parcel = (g, x, y, s, back) => {
@@ -543,92 +677,85 @@ const parcel = (g, x, y, s, back) => {
   rect(g, x + s * 0.14, y - s * 0.6, s * 0.26, s * 0.2, back ? '#ff6a5a' : '#f7f2e6', 1);
 };
 
-// 2: the operations floor. focus: 0 job pipeline, 1 ads, returns and couriers, 2 website and MCP
+// IDM Pakistan, floor 1: where Graymat is built. focus: 0 job pipeline, 1 ads and returns, 2 website and MCP
 const graymat = (g, t, on) => {
-  wall(g, '#1c2340', '#3b4470', '#12162a');
-  lamps(g, [200, 450, 700], '190,210,255');
-  sign(g, 'GRAYMAT', '#ffffff', '#7fa4ff');
+  wall(g, '#a9a8a6', '#e4e2dd', '#1b1c20');
+  poly(g, '#efede8', [[85, -300], [420, -380], [640, -380], [300, 0], [85, 0]]);
+  poly(g, '#d39a1f', [[700, -380], [880, -380], [880, 0], [440, 0]]);
+  poly(g, '#1d1e22', [[85, -140], [240, 0], [85, 0]]);
+  rect(g, ROOM.left, -ROOM.height, 800, 26, '#141518');
+  rect(g, ROOM.left, -8, 800, 8, '#17181b');
+
+  text(g, 'GRAYMAT', 112, -288, 40, '#14296e', { weight: 800, spacing: -1 });
 
   // background jobs, one lane per client
-  rect(g, 118, -250, 196, 126, '#0b1020', 6);
+  rect(g, 112, -270, 196, 122, '#0b1020', 6);
   for (let r = 0; r < 4; r++) {
-    const y = -228 + r * 28;
-    stroke(g, '#2b3768', 3, [138, y], [294, y]);
-    for (let c = 0; c < 4; c++) circle(g, 140 + c * 51, y, 6, (t * 0.7 + r * 0.6) % 4 > c ? '#5dffa0' : '#33406f');
-    circle(g, 140 + (((t * 0.7 + r * 0.6) % 4) / 4) * 154, y, 4, '#fff');
+    const y = -248 + r * 27;
+    stroke(g, '#2b3768', 3, [132, y], [288, y]);
+    for (let c = 0; c < 4; c++) circle(g, 134 + c * 51, y, 6, (t * 0.7 + r * 0.6) % 4 > c ? '#5dffa0' : '#33406f');
+    circle(g, 134 + (((t * 0.7 + r * 0.6) % 4) / 4) * 154, y, 4, '#fff');
   }
-  focus(g, 112, -256, 208, 138, on[0]);
+  focus(g, 104, -278, 212, 138, on[0]);
 
-  // ads: two lines climbing
-  rect(g, 336, -250, 170, 92, '#0b1020', 6);
+  // ads climbing, returns going under the scanner
+  rect(g, 340, -316, 236, 168, '#0b1020', 6);
+  text(g, 'ADS', 354, -298, 11, '#9fb0e6', { spacing: 2 });
   [['#7fa4ff', 3], ['#ff7ab8', 9]].forEach(([c, s], k) => {
     const pts = [];
-    for (let i = 0; i <= 12; i++) pts.push([350 + i * 11.8, -176 - i * (3.4 - k * 1.1) - 10 * hash(i + s) - Math.sin(t * 1.4 + i * 0.7 + k) * 2]);
+    for (let i = 0; i <= 12; i++) pts.push([356 + i * 17, -242 - i * (3 - k) - 8 * hash(i + s) - Math.sin(t * 1.4 + i * 0.7 + k) * 2]);
     stroke(g, c, 2.5, ...pts);
   });
-  text(g, 'ADS', 348, -232, 10, '#9fb0e6', { spacing: 2 });
-
-  // conveyor: parcels pass under the scanner, returns flash red
-  rect(g, 120, -60, 480, 12, '#2a2f45', 6);
-  for (let i = 0; i < 20; i++) {
-    const bx = 130 + i * 24.2;
-    circle(g, bx, -54, 5, '#59617f');
-    stroke(g, '#2a2f45', 1.5, [bx, -54], [bx + Math.cos(t * 5) * 4, -54 + Math.sin(t * 5) * 4]);
-  }
-  [150, 360, 570].forEach((x) => stroke(g, '#232840', 7, [x, -50], [x, 0]));
-  let flash = null;
-  for (let i = 0; i < 6; i++) {
-    const n = Math.floor((t * 46 + i * 84) / 504);
-    const u = (t * 46 + i * 84) % 504;
-    const x = 112 + u;
-    const back = hash(i * 3 + n * 17) > 0.6;
-    g.globalAlpha = clamp(Math.min(u / 24, (504 - u) / 24));
-    parcel(g, x, -60, 34 + 12 * hash(i + n * 5), back);
+  text(g, 'RETURNS', 354, -214, 11, '#9fb0e6', { spacing: 2 });
+  rect(g, 352, -166, 212, 5, '#33406f', 2);
+  for (let i = 0; i < 4; i++) {
+    const u = (t * 26 + i * 48) % 192;
+    g.globalAlpha = clamp(Math.min(u / 16, (192 - u) / 16));
+    parcel(g, 362 + u, -166, 28, hash(i * 3 + Math.floor((t * 26 + i * 48) / 192) * 17) > 0.6);
     g.globalAlpha = 1;
-    if (Math.abs(x - 440) < 24) flash = back ? '255,90,80' : '90,255,160';
   }
-  rect(g, 414, -146, 52, 12, '#e8ecf6', 4);
-  stroke(g, '#e8ecf6', 6, [416, -140], [416, -62]);
-  stroke(g, '#e8ecf6', 6, [464, -140], [464, -62]);
-  if (flash) pool(g, 440, -96, 80, flash, 0.75);
-  rect(g, 426, -143, 28, 5, flash ? `rgb(${flash})` : '#55608a', 2);
-
-  // courier bike, loaded
-  circle(g, 648, -22, 21, '#14182a');
-  circle(g, 648, -22, 10, '#6c7596');
-  circle(g, 746, -22, 21, '#14182a');
-  circle(g, 746, -22, 10, '#6c7596');
-  stroke(g, '#d8463b', 11, [652, -42], [690, -38], [716, -44], [728, -72]);
-  stroke(g, '#1b2038', 9, [664, -56], [702, -56]);
-  stroke(g, '#8a93b4', 5, [746, -22], [728, -76], [716, -84]);
-  circle(g, 734, -66, 7, '#fff3c9');
-  pool(g, 742, -66, 60, '255,235,170', 0.35);
-  rect(g, 622, -104, 48, 46, '#2f55ff', 4);
-  text(g, 'COD', 646, -76, 15, '#fff', { align: 'center' });
-  focus(g, 328, -258, 450, 264, on[1]);
+  pool(g, 458, -186, 34, '90,255,160', 0.35 + 0.2 * Math.sin(t * 4));
+  focus(g, 332, -324, 252, 184, on[1]);
 
   // the website, and a merchant connecting through an assistant
-  rect(g, 526, -250, 330, 110, '#f3f5fb', 6);
-  rect(g, 526, -250, 330, 18, '#d8deee', 6);
-  [536, 547, 558].forEach((x, i) => circle(g, x, -241, 3.2, ['#ff6a5a', '#ffc14d', '#56c97a'][i]));
-  text(g, 'graymat.ai', 575, -237, 10, '#59617f', { weight: 600 });
-  rect(g, 542, -218, 84, 9, '#1c2340', 2);
-  rect(g, 542, -203, 112, 5, '#c0c8dc', 2);
-  rect(g, 542, -193, 96, 5, '#c0c8dc', 2);
-  rect(g, 542, -176, 52, 18, '#2f55ff', 9);
+  rect(g, 608, -300, 250, 152, '#f3f5fb', 6);
+  rect(g, 608, -300, 250, 18, '#d8deee', 6);
+  [618, 629, 640].forEach((x, i) => circle(g, x, -291, 3.2, ['#ff6a5a', '#ffc14d', '#56c97a'][i]));
+  text(g, 'graymat.ai', 656, -287, 10, '#59617f', { weight: 600 });
+  rect(g, 622, -266, 84, 9, '#1c2340', 2);
+  rect(g, 622, -250, 70, 5, '#c0c8dc', 2);
+  rect(g, 622, -240, 78, 5, '#c0c8dc', 2);
+  rect(g, 622, -222, 52, 18, '#2f55ff', 9);
   const step = (t * 0.6) % 4;
   if (step > 0.4) {
-    rect(g, 722, -222, 120, 22, '#2f55ff', 11);
-    text(g, 'Connect my store', 782, -207, 11, '#fff', { weight: 600, align: 'center' });
+    rect(g, 728, -236, 120, 22, '#2f55ff', 11);
+    text(g, 'Connect my store', 788, -221, 11, '#fff', { weight: 600, align: 'center' });
   }
   if (step > 1.4) {
-    rect(g, 686, -190, 104, 22, '#e2e7f3', 11);
-    text(g, step > 2.2 ? 'Connected ✓' : '• • •', 738, -175, 11, '#1c2340', { weight: 600, align: 'center' });
+    rect(g, 716, -202, 104, 22, '#e2e7f3', 11);
+    text(g, step > 2.2 ? 'Connected ✓' : '• • •', 768, -187, 11, '#1c2340', { weight: 600, align: 'center' });
   }
-  focus(g, 520, -256, 342, 122, on[2]);
+  focus(g, 600, -308, 266, 168, on[2]);
+
+  // pendant lights
+  [[200, 120], [470, 120], [740, 120]].forEach(([x, w]) => {
+    [x + 20, x + w - 20].forEach((c) => stroke(g, '#17181b', 2, [c, -356], [c, -344]));
+    rect(g, x, -346, w, 9, '#17181b', 2);
+    rect(g, x + 4, -338, w - 8, 3, '#fff3cf');
+    pool(g, x + w / 2, -320, 170, '255,230,170', 0.22);
+  });
+  // the desks
+  [[150, '#c8a24a', '#17181b'], [262, '#3d6f96'], [470, '#5b4a7a'], [582, '#2e6d58', '#d8c23a'], [766, '#8a3f3a']].forEach(([x, shirt, scarf], i) => worker(g, x, shirt, t + i, scarf));
+  [[144, 206], [464, 206], [760, 92]].forEach(([x, w]) => {
+    rect(g, x, -62, w, 7, '#d9a95c', 2);
+    rect(g, x + w - 8, -92, 8, 30, '#a08f82', 2);
+  });
+  person(g, 400, '#23262e', t + 3, { laptop: true });
+  rect(g, 694, -44, 36, 36, '#d9dce2', 2);
+  palm(g, 712, -44, 0.9);
 };
 
-// 3: not built yet
+// Not built yet
 const next = (g, t) => {
   wall(g, '#141722', '#232735', '#0d0f16');
   for (let x = 130; x < ROOM.right; x += 74) stroke(g, '#313747', 7, [x, 0], [x, -ROOM.height]);
@@ -664,4 +791,5 @@ const next = (g, t) => {
 };
 
 export const ZAITOON = [entrance, classes, cowork];
-export const IDM = [lobby, graymat, next];
+export const IDM = [seminar, reception, graymat];
+export const SITE = [next];
