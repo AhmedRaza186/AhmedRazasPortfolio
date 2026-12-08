@@ -1,4 +1,5 @@
 import { CAMP_X, END_X, PEAK, START_X, clamp, ground, hash, lerp, noise, smooth } from './terrain';
+import { LANDMARKS } from './landmarks';
 import { SIZE, drawHiker, restX } from './drawHiker';
 
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
@@ -52,7 +53,8 @@ const makeCanvas = (w, h) => {
   return c;
 };
 
-export const createScene = (canvas, calm) => {
+/* titles: one array of lines per stop, drawn huge in the sky behind the mountains */
+export const createScene = (canvas, titles, calm) => {
   const g = canvas.getContext('2d');
   let W = 0;
   let H = 0;
@@ -65,6 +67,8 @@ export const createScene = (canvas, calm) => {
   let lastMove = 0;
   let raf = 0;
   let prev = 0;
+  const shown = titles.map((_, i) => (i === 0 ? 1 : 0));
+  const font = (px) => `800 ${px}px Inter, sans-serif`;
 
   // Soft blob for mist, speckle for film grain, and two layers to light the hiker on
   const puff = makeCanvas(256, 256);
@@ -110,8 +114,8 @@ export const createScene = (canvas, calm) => {
     const inn = smooth(0, 0.09, p);
     const out = smooth(WALK_END - 0.02, 1, p);
     const endX = W * (mobile ? 0.3 : 0.36);
-    const ay = lerp(lerp(H * 0.8, H * 0.7, inn), H * 0.83, out);
-    const ax = lerp(lerp(W * 0.45, W * (mobile ? 0.42 : 0.56), inn), endX, out);
+    const ay = lerp(lerp(H * 0.8, H * (mobile ? 0.75 : 0.72), inn), H * 0.83, out);
+    const ax = lerp(lerp(W * 0.45, W * (mobile ? 0.5 : 0.62), inn), endX, out);
     const close = mobile ? 0.95 : clamp(H / 700, 1, 1.5);
     const wide = Math.min((H * 0.83 - (mobile ? H * 0.46 : 235)) / 1530, (W - endX - (mobile ? 60 : 130)) / 1140);
     const z = lerp(lerp(close * 0.6, close, inn), wide, out);
@@ -176,11 +180,39 @@ export const createScene = (canvas, calm) => {
       g.globalAlpha = 1;
     };
 
+    // The chapter title, standing in the sky: the ranges, the slope and the hiker all pass in front of it
+    titles.forEach((lines, i) => {
+      const a = shown[i];
+      if (a < 0.01) return;
+      const last = i === titles.length - 1;
+      const left = mobile ? 20 : Math.max(32, (W - 1280) / 2 + 32);
+      const room = mobile ? W - 40 : (last ? W * 0.5 : W * 0.8) - left;
+      g.letterSpacing = '0px';
+      g.font = font(100);
+      const widest = Math.max(...lines.map((t) => g.measureText(t).width)) * 0.96;
+      const size = Math.min((room / widest) * 100, H * (mobile ? 0.115 : lines.length > 1 ? 0.215 : 0.3));
+      const bottom = mobile ? H * 0.325 + size * 0.12 : H * 0.445 + size * 0.16; // bigger letters can sink further
+      const lh = size * 0.88;
+      const rise = (1 - a) * (i === stopAt(target) ? 70 : -40);
+      const ink = g.createLinearGradient(0, bottom - lh * lines.length, 0, bottom);
+      ink.addColorStop(0, 'rgba(255,255,255,0.98)');
+      ink.addColorStop(0.6, rgb(mix(C('low'), [255, 255, 255], 0.75), 0.92));
+      ink.addColorStop(1, rgb(mix(C('low'), [255, 255, 255], 0.35), 0.6));
+      g.globalAlpha = a;
+      g.fillStyle = ink;
+      g.font = font(size);
+      g.letterSpacing = `${-size * 0.04}px`;
+      g.textAlign = 'left';
+      lines.forEach((t, k) => g.fillText(t, left - size * 0.05, bottom - (lines.length - 1 - k) * lh + rise));
+      g.letterSpacing = '0px';
+      g.globalAlpha = 1;
+    });
+
     // Four ranges, each nearer and darker, with mist lying between them
     for (let l = 0; l < 4; l++) {
       const d = l / 3;
       const k = 0.025 + d * 0.13;
-      const top = H * (0.5 + d * 0.16) + cy * k * 0.55;
+      const top = H * ((mobile ? 0.4 : 0.52) + d * 0.16) + cy * k * 0.55;
       const amp = H * (0.34 - d * 0.06);
       const scale = (260 - d * 60) * (mobile ? 0.75 : 1);
       const col = mix(C('far'), C('near'), d * 0.8);
@@ -292,36 +324,26 @@ export const createScene = (canvas, calm) => {
       }
     }
 
-    // camps: a tent lit from inside
+    // each chapter's object, lighting the ground around it
     CAMP_X.forEach((c, i) => {
       const tx = sx(c + 46);
       const ty = sy(ground(c + 46)) + 2;
       const s = z * 1.15;
       if (tx < -300 || tx > W + 300) return;
-      const lit = x > c - 260 ? 1 : 0.35;
-      const flick = calm ? 1 : 0.92 + 0.08 * Math.sin(time * 7 + i) * Math.sin(time * 3.1);
-      const lamp = g.createRadialGradient(tx, ty - 26 * s, 0, tx, ty - 26 * s, 170 * s);
-      lamp.addColorStop(0, `rgba(255,170,80,${0.5 * lit * flick})`);
-      lamp.addColorStop(1, 'rgba(255,150,60,0)');
+      const { draw, glow: tint } = LANDMARKS[i];
+      const lit = x > c - 260 ? 1 : 0.5;
+      const lamp = g.createRadialGradient(tx, ty - 50 * s, 0, tx, ty - 50 * s, 190 * s);
+      lamp.addColorStop(0, `rgba(${tint},${0.5 * lit})`);
+      lamp.addColorStop(1, `rgba(${tint},0)`);
       g.globalCompositeOperation = 'screen';
       g.fillStyle = lamp;
-      g.fillRect(tx - 170 * s, ty - 200 * s, 340 * s, 350 * s);
+      g.fillRect(tx - 190 * s, ty - 240 * s, 380 * s, 380 * s);
       g.globalCompositeOperation = 'source-over';
-      const tent = g.createLinearGradient(0, ty - 62 * s, 0, ty);
-      tent.addColorStop(0, '#b8562a');
-      tent.addColorStop(1, lit === 1 ? '#ffc16b' : '#c97a40');
-      g.fillStyle = tent;
-      g.beginPath();
-      g.moveTo(tx - 52 * s, ty);
-      g.quadraticCurveTo(tx - 34 * s, ty - 60 * s, tx, ty - 62 * s);
-      g.quadraticCurveTo(tx + 34 * s, ty - 60 * s, tx + 52 * s, ty);
-      g.fill();
-      g.fillStyle = 'rgba(60,20,10,0.75)';
-      g.beginPath();
-      g.moveTo(tx - 15 * s, ty);
-      g.lineTo(tx, ty - 46 * s);
-      g.lineTo(tx + 15 * s, ty);
-      g.fill();
+      g.save();
+      g.translate(tx, ty);
+      g.scale(s, s);
+      draw(g, calm ? 0 : time);
+      g.restore();
     });
 
     // The peak: Success, still ahead
@@ -353,10 +375,6 @@ export const createScene = (canvas, calm) => {
       g.lineTo(fx - ph * 0.62, fy - ph * 0.56 + wave);
       g.quadraticCurveTo(fx - ph * 0.3, fy - ph * 0.66 + wave, fx, fy - ph * 0.58);
       g.fill();
-      g.fillStyle = '#fff';
-      g.font = `600 ${mobile ? 11 : 14}px Inter, sans-serif`;
-      g.letterSpacing = '3px';
-      g.fillText('SUCCESS', Math.min(fx, W - 55), fy - ph - 16);
       g.globalAlpha = 1;
     }
 
@@ -422,14 +440,20 @@ export const createScene = (canvas, calm) => {
     g.globalAlpha = 1;
 
     // Grade: darker where the text sits, vignette, grain
-    const scrim = mobile ? g.createLinearGradient(0, 0, 0, H * 0.55) : g.createLinearGradient(0, 0, W * 0.5, 0);
-    scrim.addColorStop(0, 'rgba(5,8,20,0.62)');
+    const scrim = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+    scrim.addColorStop(0, 'rgba(5,8,20,0.72)');
+    scrim.addColorStop(0.6, 'rgba(5,8,20,0.5)');
     scrim.addColorStop(1, 'rgba(5,8,20,0)');
+    g.save();
+    g.globalAlpha = 1 - out * 0.65; // the last view has little text
+    g.translate(mobile ? W * 0.3 : W * 0.1, H * (mobile ? 0.46 : 0.7));
+    g.scale(mobile ? W : W * 0.4, H * (mobile ? 0.15 : 0.27));
     g.fillStyle = scrim;
-    g.fillRect(0, 0, W, H);
+    g.fillRect(-1, -1, 2, 2);
+    g.restore();
     const vig = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.45, W / 2, H / 2, Math.hypot(W, H) * 0.6);
     vig.addColorStop(0, 'rgba(0,0,0,0)');
-    vig.addColorStop(1, 'rgba(0,0,0,0.42)');
+    vig.addColorStop(1, 'rgba(0,0,0,0.32)');
     g.fillStyle = vig;
     g.fillRect(0, 0, W, H);
     g.save();
@@ -444,6 +468,12 @@ export const createScene = (canvas, calm) => {
     const dt = clamp((ms - prev) / 1000, 0.001, 0.05);
     prev = ms;
     p = calm ? target : lerp(p, target, 1 - Math.exp(-dt * 9));
+    const stop = stopAt(target);
+    shown.forEach((a, i) => {
+      // the old title leaves before the new one rises
+      const clear = i === stop && shown.some((o, k) => k !== i && o > 0.35);
+      shown[i] = lerp(a, i === stop && !clear ? 1 : 0, 1 - Math.exp(-dt * (i === stop ? 4.5 : 8)));
+    });
     const idle = ms - lastMove > 180;
     const goal = idle ? restX(walkX(target), face < 0 ? -1 : 1) : walkX(p);
     const v = (goal - x) * (1 - Math.exp(-dt * 10));

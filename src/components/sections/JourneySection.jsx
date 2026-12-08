@@ -19,6 +19,8 @@ const milestones = [
 // The peak he hasn't reached
 const SUMMIT = { title: 'Success', cat: 'Not there yet', desc: 'Still climbing.' };
 const STOPS = [...milestones, SUMMIT];
+// The same titles, broken into lines for the sky
+const TITLES = [['DESIGN'], ['EXPERIMENT'], ['WEB', 'DEVELOPMENT'], ['FULL', 'STACK'], ['AI /', 'AUTOMATION'], ['SUCCESS']];
 
 export const JourneySection = () => {
   const { playLightRay } = useSound();
@@ -32,7 +34,7 @@ export const JourneySection = () => {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    const scene = createScene(canvas, window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const scene = createScene(canvas, TITLES, window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     let last = 0;
     const st = ScrollTrigger.create({
       trigger: trackRef.current,
@@ -74,7 +76,7 @@ export const JourneySection = () => {
   return (
     <section className="relative pt-6 md:pt-8 overflow-x-clip">
       <Container>
-        <div className="mb-14 md:mb-20 jarvis-section" data-jarvis-explain="This is Ahmed's Journey, told as a climb: from visual design at base camp, through AI and automation, toward a summit called success that Ahmed hasn't reached yet.">
+        <div className="mb-14 md:mb-20 jarvis-section" data-jarvis-explain="This is Ahmed's Journey, told as a climb: from visual design at the foot of the mountain, through AI and automation, toward a summit called success that Ahmed hasn't reached yet.">
           <span className="text-meta flex items-center gap-3 text-[var(--color-text-secondary)] mb-6">
             <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] inline-block" />
             05 / JOURNEY
@@ -90,25 +92,25 @@ export const JourneySection = () => {
       {/* The climb */}
       <div ref={trackRef} className="relative" style={{ height: `${STOPS.length * 90 + 60}svh` }}>
         <div className="sticky top-0 h-[100svh] overflow-hidden bg-[#070d1f]">
-          <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" role="img" aria-label="Side view of Ahmed hiking up a mountain past five camps as the sun rises. The peak, Success, is still ahead." />
+          <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" role="img" aria-label="Side view of Ahmed hiking up a mountain past five milestones as the sun rises. The peak, Success, is still ahead." />
           <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[6svh] bg-black" />
 
           <div
             ref={cardRef}
-            className="absolute z-10 left-5 right-5 top-[112px] lg:right-auto lg:left-[max(2rem,calc((100vw-80rem)/2+2rem))] lg:top-[21svh] lg:w-[430px] text-white jarvis-section"
-            data-jarvis-explain={atTop ? `The summit: ${m.title}. Not there yet, still climbing.` : `Camp ${m.num}: ${m.title}. ${m.desc}`}
+            className="absolute z-10 left-5 right-5 top-[37svh] lg:right-auto lg:left-[max(2rem,calc((100vw-80rem)/2+2rem))] lg:top-[58svh] lg:w-[400px] text-white jarvis-section"
+            data-jarvis-explain={atTop ? `The summit: ${m.title}. Not there yet, still climbing.` : `Chapter ${m.num}: ${m.title}. ${m.desc}`}
           >
             <div className="jc-in flex items-center gap-4 font-meta text-[11px] tracking-[0.28em] text-white/75">
-              <span>{atTop ? 'THE SUMMIT' : `CAMP ${m.num} / 05`}</span>
+              <span>{atTop ? 'THE SUMMIT' : `CHAPTER ${m.num} / 05`}</span>
               <span className="flex gap-1" aria-hidden="true">
                 {STOPS.map((_, i) => (
                   <span key={i} className={`h-[3px] rounded-full transition-all duration-500 ${i <= camp && i < milestones.length ? 'w-5 bg-white' : 'w-2 bg-white/35'}`} />
                 ))}
               </span>
             </div>
-            <h2 className="jc-in mt-4 font-display text-[clamp(2.4rem,4.6vw,4.2rem)] leading-[0.95] tracking-tight">{m.title}</h2>
-            <p className="jc-in mt-4 text-sm font-semibold tracking-wide text-[#ffcf8f]">{m.cat}</p>
-            <p className="jc-in mt-2 font-body text-[15px] md:text-lg leading-relaxed text-white/90">{m.desc}</p>
+            <h2 className="sr-only">{m.title}</h2>
+            <p className="jc-in mt-3 lg:mt-4 text-base lg:text-xl font-semibold text-[#ffcf8f]">{m.cat}</p>
+            <p className="jc-in mt-2 font-body text-[15px] md:text-lg leading-relaxed text-white [text-shadow:0_1px_12px_rgba(0,0,0,0.5)]">{m.desc}</p>
           </div>
         </div>
       </div>
