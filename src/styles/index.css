@@ -195,6 +195,14 @@
   .scrub-word { opacity: 1 !important; }
 }
 
+/* Navbar over a dark cover image (case study pages) */
+.nav-on-dark {
+  --color-text-primary: #ffffff;
+  --color-text-secondary: rgba(255, 255, 255, 0.72);
+  --color-border-subtle: rgba(255, 255, 255, 0.28);
+  --color-border-strong: rgba(255, 255, 255, 0.5);
+  color: #fff;
+}
 
 /* Reels "now playing" equalizer */
 @keyframes eq-bar { 0%, 100% { transform: scaleY(0.3); } 50% { transform: scaleY(1); } }
