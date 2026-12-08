@@ -1,0 +1,25 @@
+WEBVTT
+
+00:00:00.700 --> 00:00:03.900
+This is a shopping assistant for a perfume store.
+
+00:00:03.900 --> 00:00:05.760
+Instead of scrolling a catalogue,
+
+00:00:05.760 --> 00:00:06.953
+you just ask.
+
+00:00:07.056 --> 00:00:08.856
+It suggests perfumes,
+
+00:00:08.856 --> 00:00:12.396
+finds gifts, and answers questions about delivery,
+
+00:00:12.396 --> 00:00:14.423
+in English or Roman Urdu.
+
+00:00:14.539 --> 00:00:16.779
+Behind it is a Next.js app on Postgres,
+
+00:00:16.779 --> 00:00:21.053
+with an admin panel where the store's staff manage it.

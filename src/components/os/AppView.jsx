@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { TransitionLink } from '../ui/TransitionLink';
+import { DemoVideo } from '../projects/DemoVideo';
 
 const Live = ({ app }) => {
   const [loaded, setLoaded] = useState(false);
@@ -23,15 +24,15 @@ const Live = ({ app }) => {
 
 const Video = ({ app }) => {
   const [n, setN] = useState(0);
-  const v = app.videos[n];
+  const v = app.clips[n];
   return (
     <div className="flex-1 min-h-0 flex flex-col items-center gap-3 p-4 bg-black">
-      <video key={v.slug} src={`/assets/reels/${v.slug}.ur.mp4`} poster={`/assets/reels/${v.slug}.jpg`} controls playsInline preload="none" className="flex-1 min-h-0 max-w-full rounded-lg" aria-label={v.title} />
-      {app.videos.length > 1 && (
+      <DemoVideo key={v.src} demo={v} title={v.title} className="flex-1 min-h-0 max-w-full rounded-lg" />
+      {app.clips.length > 1 && (
         <div className="flex flex-wrap justify-center gap-2">
-          {app.videos.map((x, i) => (
-            <button key={x.slug} type="button" onClick={() => setN(i)} aria-pressed={i === n} className={`min-h-9 px-3 rounded-full text-xs ${i === n ? 'bg-white text-black' : 'bg-white/10 text-white hover:bg-white/20'}`}>
-              Part {i + 1}
+          {app.clips.map((x, i) => (
+            <button key={x.src} type="button" onClick={() => setN(i)} aria-pressed={i === n} className={`min-h-9 px-3 rounded-full text-xs ${i === n ? 'bg-white text-black' : 'bg-white/10 text-white hover:bg-white/20'}`}>
+              {x.label}
             </button>
           ))}
         </div>

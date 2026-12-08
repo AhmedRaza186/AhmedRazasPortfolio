@@ -1,0 +1,43 @@
+WEBVTT
+
+00:00:00.700 --> 00:00:03.900
+Writing browser tests by hand is slow.
+
+00:00:03.900 --> 00:00:06.770
+Auto-QA reads your GitHub repository,
+
+00:00:06.770 --> 00:00:08.422
+and writes them for you.
+
+00:00:08.509 --> 00:00:09.989
+You connect a repo.
+
+00:00:09.989 --> 00:00:11.089
+It maps out the code,
+
+00:00:11.089 --> 00:00:13.963
+and Gemini writes Playwright tests for it.
+
+00:00:14.050 --> 00:00:15.490
+Everything lands in a workspace,
+
+00:00:15.490 --> 00:00:17.750
+with each test marked passed,
+
+00:00:17.750 --> 00:00:19.482
+failed or pending.
+
+00:00:19.552 --> 00:00:21.032
+Pick one and run it.
+
+00:00:21.032 --> 00:00:23.032
+A real browser opens the site,
+
+00:00:23.032 --> 00:00:25.629
+and the console shows every step.
+
+00:00:25.699 --> 00:00:28.639
+If it fails, one click turns the raw log into a
+
+00:00:28.639 --> 00:00:30.879
+report anyone can read.

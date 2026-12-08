@@ -9,6 +9,8 @@ import { apps as projects } from '../components/os/apps';
 import { Opening } from '../components/casestudy/Opening';
 import { Footer } from '../components/layout/Footer';
 import { DemoMedia } from '../components/projects/DemoMedia';
+import { DemoVideo } from '../components/projects/DemoVideo';
+import { demoFor } from '../data/demos';
 import { SEO } from '../components/common/SEO';
 import { SplitText, ScrubText } from '../components/motion/SplitText';
 import { ReelPlayer, ReelCard } from '../components/client/ReelsSection';
@@ -110,6 +112,7 @@ export const ProjectDetail = () => {
   const next = index !== -1 ? projects[(index + 1) % projects.length] : null;
 
   const shots = project?.uiScreenshots?.filter(Boolean) || [];
+  const walkthrough = demoFor(slug);
   const cover = shots[0] || project?.thumbnail;
   const coverIsLogo = !shots[0] && isLogo(project?.thumbnail);
   const nextCover = next?.uiScreenshots?.[0] || next?.thumbnail;
@@ -250,6 +253,13 @@ export const ProjectDetail = () => {
             text={cs.intro}
             className="font-display text-[clamp(1.75rem,3.6vw,3.25rem)] leading-[1.2] text-[var(--color-text-primary)] max-w-5xl"
           />
+        </section>
+      )}
+
+      {walkthrough && (
+        <section className={`${wrap} pt-16 pb-24 md:pb-36`}>
+          <Label className="mb-8">{walkthrough.vtt ? 'WATCH THE WALKTHROUGH' : 'DEMO'}</Label>
+          <DemoVideo key={slug} demo={walkthrough} title={project.title} className="block w-full aspect-video rounded-xl border border-[var(--color-border-subtle)] bg-[#F5F4EF]" />
         </section>
       )}
 
