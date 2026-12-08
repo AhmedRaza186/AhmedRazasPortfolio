@@ -118,69 +118,210 @@ const lobby = (g) => {
   text(g, '1  SAYLANI', 160, -145, 11, '#ffdca8', { spacing: 1 });
 };
 
-// 1: the classroom. focus: 0 the class, 1 LinkUp, 2 Coding Night
+const poly = (g, color, pts) => {
+  g.fillStyle = color;
+  g.beginPath();
+  pts.forEach(([x, y]) => g.lineTo(x, y));
+  g.closePath();
+  g.fill();
+};
+
+// The Zaitoon Ashraf IT Park sign. x, y: top left; s: height of the mark.
+const parkSign = (g, x, y, s, ink = '#fff') => {
+  const k = s / 98;
+  const at = (pts) => pts.map(([a, b]) => [x + (a - 115) * k, y + (b - 224) * k]);
+  poly(g, '#ee5340', at([[160, 252], [192, 224], [299, 224], [283, 288], [310, 288], [270, 322], [216, 322], [240, 256]]));
+  poly(g, '#ee5340', at([[142, 258], [192, 258], [182, 288], [222, 288], [213, 322], [115, 322]]));
+  const tx = x + 222 * k;
+  ['ZAITOON', 'ASHRAF', 'IT PARK'].forEach((w, i) => text(g, w, tx, y + (27 + i * 34) * k, 34 * k, ink, { weight: 800, spacing: 2 * k }));
+  text(g, 'by Saylani', tx + 168 * k, y + 95 * k, 24 * k, ink, { weight: 700 });
+};
+const palm = (g, x, y, s) => {
+  for (let i = -4; i <= 4; i++) {
+    g.strokeStyle = i % 2 ? '#3d7a4d' : '#2f6340';
+    g.lineWidth = 4 * s;
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(x, y);
+    g.quadraticCurveTo(x + i * 5 * s, y - 60 * s, x + i * 14 * s, y - (62 - Math.abs(i) * 8) * s);
+    g.stroke();
+  }
+};
+const sofa = (g, x, dir) => {
+  rect(g, dir > 0 ? x : x - 66, -46, 66, 38, '#ddd6ca', 5);
+  rect(g, dir > 0 ? x : x - 18, -96, 18, 60, '#efe9de', 6);
+  rect(g, dir > 0 ? x : x - 66, -50, 66, 14, '#f4efe6', 6);
+};
+const hexLight = (g, x, y, w, lit) => {
+  const pts = [[x - w / 2, y], [x - w / 3.2, y - 9], [x + w / 3.2, y - 9], [x + w / 2, y], [x + w / 3.2, y + 9], [x - w / 3.2, y + 9]];
+  stroke(g, '#55524e', 1.5, [x - w / 4, y - 9], [x - w / 4, -ROOM.height]);
+  stroke(g, '#55524e', 1.5, [x + w / 4, y - 9], [x + w / 4, -ROOM.height]);
+  if (!lit) {
+    poly(g, '#b27a48', pts);
+    poly(g, '#8e5c32', [pts[0], pts[3], pts[4], pts[5]]);
+    return;
+  }
+  pool(g, x, y, w * 1.1, '255,244,215', 0.45);
+  stroke(g, '#fff8e6', 5, ...pts, pts[0]);
+};
+
+// 1: Saylani, at Zaitoon Ashraf IT Park. focus: 0 the booths, 1 the project room, 2 the certificate
 const saylani = (g, t, on) => {
-  wall(g, '#17463f', '#2f7a66', '#123029');
-  lamps(g, [200, 450, 700], '255,240,205');
-  sign(g, 'SAYLANI', '#eafff5', '#6dffc4');
+  wall(g, '#8d8a86', '#d6d0c5', '#5d5b5c');
+  rect(g, ROOM.left, -ROOM.height, ROOM.right - ROOM.left, 34, '#4b4a4c');
+  [-372, -358].forEach((y) => stroke(g, '#77757a', 4, [ROOM.left, y], [ROOM.right, y]));
 
-  student(g, 170, '#c8553d', '#1e1715', t);
-  student(g, 290, '#3d6fc8', '#2b1d14', t + 2);
-  focus(g, 124, -140, 246, 144, on[0]);
+  parkSign(g, 122, -298, 44, '#23262e');
 
-  // projector screen with LinkUp on it
-  rect(g, 410, -248, 190, 138, '#0f1a24', 6);
-  rect(g, 416, -242, 178, 126, '#f2f5fa', 3);
-  rect(g, 416, -242, 178, 22, '#2f55ff', 3);
-  text(g, 'LinkUp', 426, -226, 13, '#fff');
-  const roll = (t * 9) % 52;
-  g.save();
+  // window booth under the timber slats
+  const dusk = g.createLinearGradient(0, -226, 0, 0);
+  dusk.addColorStop(0, '#27406e');
+  dusk.addColorStop(0.6, '#7d7fa8');
+  dusk.addColorStop(1, '#f0b183');
+  g.fillStyle = dusk;
+  g.fillRect(112, -222, 250, 214);
+  for (let i = 0; i < 11; i++) rect(g, 112 + i * 23, -70 - 60 * hash(i + 3), 22, 62 + 60 * hash(i + 3), '#3a3f63');
+  for (let i = 0; i < 16; i++) rect(g, 118 + hash(i) * 236, -20 - hash(i + 40) * 70, 3, 4, '#ffd79a');
+  [112, 195, 279, 360].forEach((x) => rect(g, x - 2, -222, 5, 214, '#23242a'));
+  rect(g, 104, -238, 266, 12, '#8a5a30', 2);
+  for (let i = 0; i < 17; i++) rect(g, 106 + i * 16, -230, 7, 18, i % 2 ? '#a9713e' : '#c08a54');
+  [104, 362].forEach((x) => rect(g, x, -238, 9, 230, '#a9713e'));
+  palm(g, 140, -92, 1);
+  palm(g, 336, -92, 1);
+  rect(g, 116, -96, 46, 88, '#a9713e', 2);
+  rect(g, 312, -96, 46, 88, '#a9713e', 2);
+  sofa(g, 130, 1);
+  sofa(g, 346, -1);
+  // someone working in the booth
+  stroke(g, '#2a3040', 13, [160, -56], [192, -54], [194, -10]);
+  rect(g, 148, -108, 26, 56, '#c8553d', 10);
+  stroke(g, '#c8553d', 9, [164, -96], [180, -78], [206, -78]);
+  circle(g, 164, -124 + Math.sin(t * 1.3), 14, '#d9a27c');
+  g.fillStyle = '#1e1715';
   g.beginPath();
-  g.rect(416, -218, 178, 100);
-  g.clip();
-  for (let i = 0; i < 4; i++) {
-    const y = -214 + i * 52 - roll;
-    rect(g, 424, y, 162, 45, '#fff', 5);
-    circle(g, 437, y + 13, 7, ['#e8703c', '#3d9a6f', '#7a5cff'][(i + Math.floor(t * 9 / 52)) % 3]);
-    rect(g, 449, y + 8, 50, 4, '#c3cad6', 2);
-    rect(g, 449, y + 15, 32, 3, '#dde2ea', 2);
-    rect(g, 432, y + 27, 112, 4, '#d3d9e3', 2);
-    text(g, '♥', 560, y + 34, 13, '#ff4f7a');
-  }
-  g.restore();
-  focus(g, 404, -254, 202, 150, on[1]);
+  g.arc(162, -127 + Math.sin(t * 1.3), 14.5, Math.PI * 0.85, Math.PI * 1.95);
+  g.fill();
+  rect(g, 198, -74, 82, 6, '#e8d6b8', 2);
+  rect(g, 236, -70, 6, 66, '#222');
+  rect(g, 218, -8, 42, 5, '#222', 2);
+  stroke(g, '#c8d0dc', 3, [206, -76], [232, -76], [243, -104]);
+  pool(g, 220, -96, 50, '120,180,255', 0.4);
+  stroke(g, '#222', 2, [238, -226], [238, -190]);
+  poly(g, '#2b2420', [[232, -190], [244, -190], [252, -168], [224, -168]]);
+  pool(g, 238, -172, 60, '255,205,120', 0.6);
+  focus(g, 104, -206, 264, 204, on[0]);
 
-  // Coding Night corner: banner, bulbs, a table of laptops
-  g.strokeStyle = '#122';
-  g.lineWidth = 2;
-  g.beginPath();
-  g.moveTo(620, -262);
-  g.quadraticCurveTo(740, -216, 860, -262);
-  g.stroke();
-  for (let i = 0; i <= 8; i++) {
-    const k = i / 8;
-    const bx = 620 + 240 * k;
-    const by = -262 + 92 * k * (1 - k);
-    const a = 0.55 + 0.45 * Math.sin(t * 3 + i * 2);
-    circle(g, bx, by + 5, 4, '#ffe3a3');
-    pool(g, bx, by + 5, 22, '255,205,120', 0.5 * a);
+  // white column
+  rect(g, 374, -ROOM.height + 34, 34, ROOM.height - 34, '#e9e5dd');
+  rect(g, 399, -ROOM.height + 34, 9, ROOM.height - 34, '#c9c4ba');
+
+  // glass project room: a team, and what they're building on the wall
+  rect(g, 418, -250, 206, 242, '#35322f');
+  rect(g, 440, -232, 162, 96, '#0c1426', 5);
+  rect(g, 450, -222, 62, 46, '#f2f5fa', 3);
+  rect(g, 450, -222, 62, 9, '#2f55ff', 3);
+  [0, 1, 2].forEach((r) => rect(g, 456, -207 + r * 9, 20 + 24 * hash(r + Math.floor(t * 0.8)), 4, '#b9c4dc', 2));
+  rect(g, 522, -222, 26, 48, '#f2f5fa', 5);
+  rect(g, 526, -214, 18, 32, '#5db947', 2);
+  const nodes = [[562, -218], [562, -198], [562, -178], [590, -208], [590, -188]];
+  nodes.slice(0, 3).forEach((a) => nodes.slice(3).forEach((b) => stroke(g, '#5a6ea8', 1.2, a, b)));
+  nodes.forEach(([x, y], n) => circle(g, x, y, 4.5, Math.sin(t * 3 + n * 1.4) > 0 ? '#b79bff' : '#5a4a90'));
+  ['WEB', 'MOBILE', 'AI / ML'].forEach((w, n) => text(g, w, [481, 535, 577][n], -152, 8.5, '#ffd79a', { spacing: 0.4, align: 'center' }));
+  pool(g, 520, -180, 110, '120,150,255', 0.25);
+  student(g, 462, '#1f6fb5', '#2b1d14', t + 2);
+  student(g, 546, '#4f9a45', '#1e1715', t + 4);
+  g.fillStyle = 'rgba(190,215,235,0.1)';
+  g.fillRect(418, -250, 206, 242);
+  [418, 486, 555, 621].forEach((x) => rect(g, x - 2, -250, 4, 242, '#15161a'));
+  [-250, -90, -12].forEach((y) => rect(g, 416, y, 208, 4, '#15161a'));
+  focus(g, 412, -256, 216, 252, on[1]);
+
+  rect(g, 634, -ROOM.height + 34, 34, ROOM.height - 34, '#e9e5dd');
+  rect(g, 659, -ROOM.height + 34, 9, ROOM.height - 34, '#c9c4ba');
+
+  // yellow and navy wall with the certificate, hex seating below
+  rect(g, 684, -270, 76, 262, '#e0a21e');
+  rect(g, 760, -270, 110, 262, '#18234f');
+  text(g, 'WORK', 862, -226, 34, 'rgba(255,255,255,0.2)', { weight: 800, align: 'right' });
+  text(g, 'COLLABORATION', 862, -210, 11, 'rgba(255,255,255,0.28)', { spacing: 1, align: 'right' });
+  rect(g, 712, -190, 112, 80, '#3a2a1c', 3);
+  rect(g, 717, -185, 102, 70, '#f8f8f6');
+  poly(g, '#0a56a4', [[717, -185], [741, -185], [717, -152]]);
+  poly(g, '#5db947', [[746, -185], [755, -185], [729, -150], [722, -150]]);
+  poly(g, '#0a56a4', [[819, -115], [795, -115], [819, -148]]);
+  poly(g, '#5db947', [[790, -115], [781, -115], [807, -150], [814, -150]]);
+  text(g, 'CERTIFICATE', 769, -158, 10, '#111', { weight: 800, align: 'center' });
+  rect(g, 742, -153, 54, 8, '#0a56a4');
+  [0, 1, 2].forEach((r) => rect(g, 745 + r * 4, -138 + r * 6, 48 - r * 8, 2, '#9aa'));
+  pool(g, 768, -150, 110, '255,225,160', 0.3);
+  poly(g, '#efe9de', [[690, -8], [690, -46], [704, -56], [766, -56], [780, -46], [780, -8]]);
+  poly(g, '#d2cabb', [[716, -8], [716, -42], [754, -42], [754, -8]]);
+  rect(g, 792, -36, 34, 28, '#5d6b3a', 8);
+  rect(g, 834, -36, 34, 28, '#2f6d7a', 8);
+  focus(g, 704, -198, 128, 96, on[2]);
+
+  [[180, -340, 90, 1], [440, -330, 110, 0], [530, -318, 100, 1], [300, -336, 80, 0], [720, -326, 100, 0], [810, -316, 96, 1]].forEach(([x, y, w, l]) => hexLight(g, x, y, w, l));
+};
+
+// The front of the building, seen before he goes in: cream wall, blue glass, the sign. Origin at street level.
+export const facade = (g) => {
+  const L = -110;
+  const R = ROOM.right + 24;
+  const glass = g.createLinearGradient(L, -1300, R, -430);
+  glass.addColorStop(0, '#16345a');
+  glass.addColorStop(0.5, '#3f73a3');
+  glass.addColorStop(1, '#1d4168');
+  g.fillStyle = glass;
+  g.fillRect(L, -1300, R - L, 880);
+  for (let i = 0; i < 24; i++) {
+    g.fillStyle = `rgba(190,220,250,${0.03 + 0.09 * hash(i + 60)})`;
+    g.fillRect(L + (i % 8) * 127, -1300 + Math.floor(i / 8) * 293, 127, 293);
   }
-  rect(g, 652, -214, 180, 44, '#101820', 4);
-  g.save();
-  g.shadowColor = '#ffb84d';
-  g.shadowBlur = 12;
-  text(g, 'CODING NIGHT', 742, -186, 20, '#ffcf7d', { spacing: 1.5, align: 'center' });
-  g.restore();
-  rect(g, 640, -64, 204, 7, '#b98a5a', 2);
-  stroke(g, '#7d5a38', 5, [656, -58], [656, 0]);
-  stroke(g, '#7d5a38', 5, [828, -58], [828, 0]);
-  [668, 730, 792].forEach((x, i) => {
-    rect(g, x - 20, -94, 42, 28, '#151a24', 3);
-    rect(g, x - 17, -91, 36, 22, '#12306e', 1);
-    for (let l = 0; l < 3; l++) rect(g, x - 14, -88 + l * 6, 8 + 18 * hash(i * 7 + l + Math.floor(t * 1.5)), 2.5, ['#7fd0ff', '#ffd08c', '#8ff0b8'][l]);
-    pool(g, x, -80, 40, '110,170,255', 0.3);
+  for (let x = L; x <= R; x += 63.5) rect(g, x, -1300, 2, 880, 'rgba(10,20,35,0.5)');
+  for (let x = L; x <= R; x += 127) rect(g, x - 5, -1340, 10, 920, '#12161f');
+  [-1300, -1007, -714].forEach((y) => rect(g, L, y, R - L, 4, 'rgba(10,20,35,0.6)'));
+
+  const plaster = g.createLinearGradient(0, -420, 0, 0);
+  plaster.addColorStop(0, '#8d867d');
+  plaster.addColorStop(1, '#c4bcb0');
+  g.fillStyle = plaster;
+  g.fillRect(L, -420, R - L, 420);
+  rect(g, L - 14, -432, R - L + 28, 48, '#d6cfc4', 2);
+  rect(g, L - 14, -388, R - L + 28, 5, 'rgba(0,0,0,0.3)');
+  rect(g, 300, -384, 34, 384, '#cfc7bb');
+  // spotlights on the wall
+  [-60, 110, 230, 440, 600, 760].forEach((x) => {
+    rect(g, x - 5, -384, 10, 16, '#16181d', 2);
+    const c = g.createLinearGradient(0, -368, 0, -60);
+    c.addColorStop(0, 'rgba(255,225,165,0.5)');
+    c.addColorStop(1, 'rgba(255,225,165,0)');
+    g.globalCompositeOperation = 'screen';
+    poly(g, c, [[x - 6, -368], [x + 6, -368], [x + 72, -60], [x - 72, -60]]);
+    g.globalCompositeOperation = 'source-over';
   });
-  focus(g, 630, -224, 226, 228, on[2]);
+  // the door, windows and planting
+  rect(g, -62, -236, 124, 236, '#3a1c14');
+  rect(g, -54, -228, 108, 228, '#5c2d1f');
+  for (let i = 0; i < 13; i++) rect(g, -52 + i * 8.2, -226, 3, 226, '#472016');
+  rect(g, -66, -284, 132, 34, '#2b2e36', 2);
+  text(g, 'IT PARK', 0, -261, 18, '#f0ece4', { spacing: 3, align: 'center' });
+  [[390, 170], [600, 100], [740, 120]].forEach(([x, w]) => {
+    rect(g, x - 6, -206, w + 12, 150, '#1b1d23');
+    rect(g, x, -200, w, 138, '#e7b878');
+    rect(g, x + w / 2 - 2, -200, 4, 138, '#1b1d23');
+  });
+  [150, 235, 350].forEach((x) => {
+    [[-18, -22, 22], [16, -24, 22], [0, -44, 24]].forEach(([dx, dy, r]) => circle(g, x + dx, dy, r, '#2f5a38'));
+    rect(g, x - 16, -12, 32, 12, '#7a7168');
+  });
+  palm(g, 566, 0, 1.5);
+
+  g.save();
+  g.shadowColor = 'rgba(0,0,0,0.55)';
+  g.shadowBlur = 10;
+  g.shadowOffsetY = 6;
+  parkSign(g, -70, -640, 76);
+  g.restore();
 };
 
 const parcel = (g, x, y, s, back) => {

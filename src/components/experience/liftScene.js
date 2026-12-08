@@ -1,6 +1,6 @@
 import { clamp, hash, lerp, smooth } from '../journey/terrain';
 import { SIZE, drawHiker } from '../journey/drawHiker';
-import { ROOM, ROOMS } from './rooms';
+import { ROOM, ROOMS, facade } from './rooms';
 
 const STOREY = 420; // floor to floor
 const SLAB = STOREY - ROOM.height;
@@ -44,7 +44,7 @@ export const stopAt = (p) => (p < 0.16 ? 0 : p < 0.55 ? 1 : p < 0.9 ? 2 : 3);
 export const pointAt = (p) => {
   const s = stopAt(p);
   const { x } = at(p);
-  if (s === 1) return p > 0.4 ? 2 : x < 330 ? 0 : x < 560 ? 1 : 2;
+  if (s === 1) return p > 0.4 ? 2 : x < 330 ? 0 : x < 570 ? 1 : 2;
   // The website screen is upstairs of the bike, so it's his last look before he turns back
   if (s === 2) return p > 0.755 ? 2 : x < 260 ? 0 : 1;
   return 0;
@@ -87,8 +87,9 @@ export const createLift = (canvas, calm) => {
     const close = mobile ? clamp(H / 900, 0.75, 1.1) : clamp(H / 640, 1.1, 1.7);
     // the last view fits the whole building, street to crane
     const far = Math.min((H * 0.95 - (mobile ? 190 : 110)) / 2240, (W * (mobile ? 0.85 : 0.45)) / 1010);
-    const z = lerp(close, far, out);
-    const pan = (x < 0 && !mobile ? 0 : x * (mobile ? 0.8 : 0.55)) * (1 - out);
+    const intro = 1 - smooth(0.035, 0.1, p); // the first view stands back to take in the front of the building
+    const z = lerp(close, far, out) * lerp(1, 0.62, intro);
+    const pan = (x < 0 && !mobile ? 0 : x * (mobile ? (x < 0 ? 0.55 : 0.8) : 0.55)) * (1 - out);
     const ax = lerp(W * (mobile ? 0.26 : 0.5), W * (mobile ? 0.2 : 0.5), out);
     const ay = lerp(H * (mobile ? 0.9 : 0.82), H * 0.95 - 3 * STOREY * far, out);
     const camY = f * STOREY;
@@ -242,6 +243,15 @@ export const createLift = (canvas, calm) => {
     g.fillRect(-CAR.w / 2 - 6, -CAR.h - 12, CAR.w + 12, 14);
     g.fillRect(-CAR.w / 2 - 6, -2, CAR.w + 12, 10);
 
+    // The front wall, dissolving once he's at the door
+    const front = 1 - smooth(0.05, 0.1, p);
+    if (front > 0) {
+      world(0);
+      g.globalAlpha = front;
+      facade(g);
+      g.globalAlpha = 1;
+    }
+
     // Ahmed
     const hs = z * 1.12;
     const res = Math.max(hs, 0.35) * dpr;
@@ -291,7 +301,7 @@ export const createLift = (canvas, calm) => {
     // Shade behind the text, then a soft vignette
     view();
     const scrim = mobile ? g.createLinearGradient(0, 0, 0, sy(camY + ROOM.height) + 40) : g.createLinearGradient(0, 0, W * 0.42, 0);
-    const dark = lerp(mobile ? 0.94 : lerp(0.45, 0.94, smooth(0.3, 0.9, f)), 0.35, out);
+    const dark = lerp(lerp(0.45, 0.94, smooth(0.3, 0.9, f)), 0.35, out);
     scrim.addColorStop(0, `rgba(5,8,20,${dark})`);
     scrim.addColorStop(0.78, `rgba(5,8,20,${dark * 0.97})`);
     scrim.addColorStop(1, 'rgba(5,8,20,0)');

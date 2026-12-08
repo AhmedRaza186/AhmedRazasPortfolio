@@ -15,11 +15,11 @@ const FLOORS = [
     label: 'FLOOR 1',
     title: 'Saylani',
     role: 'Web & App Development Intern',
-    meta: 'May 11, 2026 – August 10, 2026 · Internship · Karachi, Pakistan',
+    meta: 'May 11, 2026 – August 10, 2026 · Internship (bootcamp), Karachi',
     points: [
-      'Completed the comprehensive Web & App Development Internship, developing functional web applications and projects.',
-      'Built LinkUp, a social media web app with authentication and state management.',
-      'Actively participated in Saylani Coding Night hackathons.',
+      'A three-month bootcamp at Zaitoon Ashraf IT Park: Skill Accelerator Bootcamp, Batch 5.0.',
+      'Worked on real-world projects across AI, ML, mobile and web, building full-stack apps with React, Node.js, Express, MongoDB and TypeScript alongside designers and AI developers.',
+      'Completed and certified by Saylani Welfare International Trust.',
     ],
   },
   {
@@ -37,7 +37,7 @@ const FLOORS = [
   { label: 'FLOOR 3', title: 'Next floor.', intro: 'Under construction.' },
 ];
 
-const explain = (f) => (f.role ? `Ahmed worked at ${f.title} as a ${f.role}. ${f.intro || ''} ${f.points.join(' ')}` : `${f.title} ${f.intro}`);
+const explain = (f) => (f.role ? `Ahmed was at ${f.title} as a ${f.role}. ${f.intro || ''} ${f.points.join(' ')}` : `${f.title} ${f.intro}`);
 
 export const Experience = () => {
   const { playLightRay } = useSound();
@@ -106,7 +106,7 @@ export const Experience = () => {
 
       <div ref={trackRef} className="relative h-[700svh]">
         <div className="sticky top-0 h-[100svh] overflow-hidden bg-[#060a1a]">
-          <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" role="img" aria-label="A building cut open at night. Ahmed rides the lift from the Saylani classroom on floor 1 to the Graymat operations floor on floor 2. Floor 3 is under construction." />
+          <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" role="img" aria-label="A building cut open at night. Ahmed rides the lift from Saylani at Zaitoon Ashraf IT Park on floor 1 to the Graymat operations floor on floor 2. Floor 3 is under construction." />
           <div
             ref={textRef}
             className="absolute z-10 left-5 right-5 top-[100px] lg:right-auto lg:left-[max(2rem,calc((100vw-80rem)/2+2rem))] lg:top-[calc(50%+40px)] lg:-translate-y-1/2 lg:w-[clamp(300px,26vw,380px)] text-white jarvis-section"
