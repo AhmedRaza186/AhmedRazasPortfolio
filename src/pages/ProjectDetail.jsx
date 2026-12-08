@@ -118,7 +118,7 @@ export const ProjectDetail = () => {
     if (!project || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const ctx = gsap.context(() => {
       // Cover: the image eases in; the words lift away with the scroll.
-      gsap.fromTo('.cs-cover-zoom', { scale: 1.15 }, { scale: 1, duration: 2, ease: 'expo.out', delay: 0.4 });
+      gsap.fromTo('.cs-cover-zoom', { scale: 1.2 }, { scale: 1.04, duration: 2, ease: 'expo.out', delay: 0.4 });
       gsap.to('.cs-cover-copy', {
         yPercent: -30, opacity: 0, ease: 'none',
         scrollTrigger: { trigger: '.cs-cover', start: 'top top', end: '70% top', scrub: true },
@@ -173,26 +173,27 @@ export const ProjectDetail = () => {
     <div ref={pageRef} className="bg-[var(--color-canvas)] -mt-24 md:-mt-32">
       <SEO title={project.title} description={project.description || `Case study for ${project.title}`} image={project.thumbnail} />
 
-      {/* 1. Cover: the words on the left, the project fading in on the right */}
+      {/* 1. Cover, over a soft full-bleed view of the project */}
       <section
-        className="cs-cover relative md:h-[100svh] md:min-h-[600px] overflow-hidden bg-[var(--color-canvas)] jarvis-section"
+        className="cs-cover relative h-[100svh] min-h-[640px] overflow-hidden bg-[var(--color-canvas)] jarvis-section"
         data-jarvis-explain={`This is ${project.title}, a ${project.category} project from ${project.year}. ${project.description || ''}`}
       >
-        <div className="cs-cover-img absolute inset-x-0 top-20 h-[24svh] md:inset-y-0 md:left-[46%] md:h-auto overflow-hidden [mask-image:linear-gradient(#000_60%,transparent)] md:[mask-image:linear-gradient(to_right,transparent,#000_40%),linear-gradient(transparent_8%,#000_20%,#000_72%,transparent)] [mask-composite:intersect]">
+        <div className="absolute inset-0 overflow-hidden [mask-image:linear-gradient(#000_75%,transparent)]">
           <img
             src={cover}
             alt=""
-            className={`cs-cover-zoom w-full h-full ${coverIsLogo ? 'object-contain p-[18%]' : 'object-cover object-left-top'}`}
+            className={`cs-cover-zoom w-full h-full blur-[5px] ${coverIsLogo ? 'object-contain p-[18%]' : 'object-cover object-top'}`}
           />
         </div>
-        <div className={`cs-cover-copy relative h-full ${wrap} flex flex-col justify-end pt-[calc(24svh+5rem)] pb-10 md:pt-32 md:pb-40 text-[var(--color-text-primary)]`}>
+        <div className="absolute inset-0 bg-[color-mix(in_srgb,var(--color-canvas)_82%,transparent)]" />
+        <div className={`cs-cover-copy relative h-full ${wrap} flex flex-col justify-end pb-60 md:pb-40 text-[var(--color-text-primary)]`}>
           <button
             onClick={() => navigate('/work')}
-            className="cs-cover-fade self-start mb-4 font-meta text-xs tracking-widest text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
+            className="cs-cover-fade self-start mb-4 font-meta text-xs tracking-widest text-[var(--color-text-primary)] hover:text-[var(--color-text-primary)]"
           >
             ← ALL WORK
           </button>
-          <div className="cs-cover-fade font-meta text-xs tracking-widest text-[var(--color-text-secondary)] mb-5">
+          <div className="cs-cover-fade font-meta text-xs tracking-widest text-[var(--color-text-primary)] mb-5">
             {project.category} · {project.year}
           </div>
           <SplitText
@@ -200,9 +201,9 @@ export const ProjectDetail = () => {
             trigger="mount"
             delay={0.55}
             text={project.title}
-            className="font-display text-[clamp(3rem,min(7.4vw,13svh),7.5rem)] leading-[0.95] mb-5 md:mb-7 md:max-w-[48%]"
+            className="font-display text-[clamp(3rem,min(9vw,15svh),9rem)] leading-[0.95] mb-5 md:mb-7 md:max-w-[80%]"
           />
-          <p className="cs-cover-fade font-body text-lg md:text-xl text-[var(--color-text-secondary)] max-w-[34rem] leading-relaxed mb-8">{project.description}</p>
+          <p className="cs-cover-fade font-body text-lg md:text-xl text-[var(--color-text-primary)] max-w-3xl leading-relaxed mb-8">{project.description}</p>
           <div className="cs-cover-fade flex flex-wrap gap-3">
             {runs && <Run app={project} />}
             {links.map((l, i) => (
@@ -227,7 +228,7 @@ export const ProjectDetail = () => {
             )}
           </div>
         </div>
-        <div aria-hidden="true" className="absolute bottom-6 right-5 md:right-10 font-meta text-[10px] tracking-[0.3em] text-[var(--color-text-secondary)]">SCROLL ↓</div>
+        <div aria-hidden="true" className="absolute bottom-6 right-5 md:right-10 font-meta text-[10px] tracking-[0.3em] text-[var(--color-text-primary)]">SCROLL ↓</div>
       </section>
 
       {/* 2. Metrics */}
