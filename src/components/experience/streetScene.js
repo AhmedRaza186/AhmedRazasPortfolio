@@ -1,5 +1,5 @@
 import { clamp, hash, lerp, smooth } from '../journey/terrain';
-import { SIZE, drawHiker } from '../journey/drawHiker';
+import { createSprite } from '../journey/sprite';
 import { IDM, ROOM, SITE, ZAITOON, facade, garden, stairs, villa } from './rooms';
 
 const STOREY = 420; // floor to floor
@@ -104,10 +104,7 @@ const crane = (g, t) => {
 
 export const createStreet = (canvas, calm) => {
   const g = canvas.getContext('2d');
-  const body = makeCanvas();
-  const bg = body.getContext('2d');
-  const edge = makeCanvas();
-  const eg = edge.getContext('2d');
+  const sprite = createSprite();
   let W = 0;
   let H = 0;
   let dpr = 1;
@@ -267,39 +264,8 @@ export const createStreet = (canvas, calm) => {
       }
     });
 
-    // Ahmed
-    const hs = z * 1.12;
-    const res = Math.max(hs, 0.35) * dpr;
-    const px = Math.ceil(SIZE * res);
-    if (body.width !== px) {
-      body.width = body.height = px;
-      edge.width = edge.height = px;
-    }
-    const dir = face < 0 ? -1 : 1;
-    bg.setTransform(1, 0, 0, 1, 0, 0);
-    bg.globalCompositeOperation = 'source-over';
-    bg.clearRect(0, 0, px, px);
-    bg.setTransform(res * dir * Math.max(0.15, Math.abs(face)), 0, 0, res, px / 2, px * 0.72);
-    drawHiker(bg, x, dir, t, 0, { ground: flat, indoors: true, stand });
-    bg.setTransform(1, 0, 0, 1, 0, 0);
-    bg.globalCompositeOperation = 'source-atop';
-    bg.fillStyle = `rgba(16,14,40,${BUILDINGS.some((b) => x > b.x - 90 && x < b.x + ROOM.right) ? 0.12 : 0.35})`;
-    bg.fillRect(0, 0, px, px);
-    eg.globalCompositeOperation = 'copy';
-    eg.drawImage(body, 0, 0);
-    eg.globalCompositeOperation = 'destination-out';
-    eg.drawImage(body, -1.5 * res, 1.2 * res);
-    eg.globalCompositeOperation = 'source-in';
-    eg.fillStyle = '#ffe2b0';
-    eg.fillRect(0, 0, px, px);
-    view();
-    const size = SIZE * hs;
-    const hx = sx(x) - size / 2;
-    const hy = sy(0) - size * 0.72;
-    g.drawImage(body, hx, hy, size, size);
-    g.globalAlpha = 0.7;
-    g.drawImage(edge, hx, hy, size, size);
-    g.globalAlpha = 1;
+    const indoors = BUILDINGS.some((b) => x > b.x - 90 && x < b.x + ROOM.right);
+    sprite(g, { dpr, z, sx: sx(x), sy: sy(0), x, face, t, stand, ground: flat, shade: indoors ? 0.12 : 0.35 });
 
     // Shade behind the text, then a soft vignette
     view();

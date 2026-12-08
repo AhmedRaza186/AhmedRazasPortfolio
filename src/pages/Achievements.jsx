@@ -1,232 +1,161 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Container } from '../components/layout/Container';
-import { Grid } from '../components/layout/Grid';
-import { Footer } from '../components/layout/Footer';
-import { NetworkBackground } from '../components/ui/NetworkBackground';
-import { SEO } from '../components/common/SEO';
-import { achievements } from '../data/achievements';
-import Confetti from 'react-confetti';
+import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useLenis } from 'lenis/react';
+import { Container } from '../components/layout/Container';
+import { Footer } from '../components/layout/Footer';
+import { SEO } from '../components/common/SEO';
 import { SplitText } from '../components/motion/SplitText';
+import { useSound } from '../context/SoundContext';
+import { achievements } from '../data/achievements';
+import { createMuseum, stopAt } from '../components/museum/museumScene';
+
+gsap.registerPlugin(ScrollTrigger);
+
+// Walking order, to match where the frames hang in museumScene
+const PIECES = achievements.filter((a) => a.room);
+const STOPS = [
+  { label: 'ENTRANCE', title: 'After hours.', text: 'Scroll to walk through.' },
+  ...PIECES.map((a, i) => ({ ...a, label: `${a.room} · ${i + 1} / ${PIECES.length}`, text: a.description, piece: i })),
+  { label: 'THE LAST FRAME', title: 'Reserved.', text: 'For the next one.' },
+];
 
 export const Achievements = () => {
-  const pageRef = useRef(null);
-  const [selectedImage, setSelectedImage] = useState(null);
-  const [windowDimension, setWindowDimension] = useState({ 
-    width: typeof window !== 'undefined' ? window.innerWidth : 0, 
-    height: typeof window !== 'undefined' ? window.innerHeight : 0 
-  });
-  const [showConfetti, setShowConfetti] = useState(true);
+  const { playLightRay } = useSound();
+  const lenis = useLenis();
+  const trackRef = useRef(null);
+  const canvasRef = useRef(null);
+  const textRef = useRef(null);
+  const dialogRef = useRef(null);
+  const museumRef = useRef(null);
+  const [stop, setStop] = useState(0);
+  const [open, setOpen] = useState(0);
+  const soundRef = useRef(playLightRay);
+  useEffect(() => {
+    soundRef.current = playLightRay;
+  }, [playLightRay]);
 
   useEffect(() => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion || !pageRef.current) return;
-
-    let ctx = gsap.context(() => {
-      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-
-      tl.from('.achievements-hero-text', {
-        y: 40,
-        opacity: 0,
-        duration: 1.2,
-        stagger: 0.1,
-      })
-      .from('.achievement-row', {
-        y: 40,
-        opacity: 0,
-        duration: 1,
-        stagger: 0.15,
-      }, '-=0.6');
-    }, pageRef);
-
-    return () => ctx.revert();
-  }, []);
-
-  // Lightbox keyboard navigation
-  useEffect(() => {
-    if (!selectedImage) return;
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') setSelectedImage(null);
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedImage]);
-
-  // Window resize for Confetti
-  useEffect(() => {
-    const handleResize = () => {
-      setWindowDimension({ width: window.innerWidth, height: window.innerHeight });
-    };
-    window.addEventListener('resize', handleResize);
-    
-    // Unmount confetti after 10s to clean up DOM
-    const timer = setTimeout(() => setShowConfetti(false), 10000);
-    
+    const canvas = canvasRef.current;
+    const museum = createMuseum(canvas, PIECES.map((a) => a.picture), window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    museumRef.current = museum;
+    let last = 0;
+    const st = ScrollTrigger.create({
+      trigger: trackRef.current,
+      start: 'top top',
+      end: 'bottom bottom',
+      onUpdate: ({ progress }) => {
+        museum.seek(progress);
+        const s = stopAt(progress);
+        if (s === last) return;
+        last = s;
+        setStop(s);
+        soundRef.current();
+      },
+    });
+    museum.jump(st.progress);
+    // Only draw while the museum is on screen
+    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? museum.play() : museum.pause()));
+    io.observe(canvas);
+    const ro = new ResizeObserver(museum.resize);
+    ro.observe(canvas);
     return () => {
-      window.removeEventListener('resize', handleResize);
-      clearTimeout(timer);
+      st.kill();
+      io.disconnect();
+      ro.disconnect();
+      museum.pause();
     };
   }, []);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    gsap.fromTo(textRef.current.querySelectorAll('.mu-in'), { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, stagger: 0.06, ease: 'power2.out' });
+  }, [stop]);
+
+  const view = (i) => {
+    setOpen(i);
+    lenis?.stop();
+    dialogRef.current.showModal();
+  };
+  const pieceUnder = (e) => {
+    const box = canvasRef.current.getBoundingClientRect();
+    return museumRef.current.pieceAt(e.clientX - box.left, e.clientY - box.top);
+  };
+
+  const s = STOPS[stop];
+  const shown = PIECES[open];
 
   return (
-    <div ref={pageRef} className="pt-24 md:pt-32 min-h-screen bg-[var(--color-canvas)] relative flex flex-col">
-      <SEO title="Achievements" description="My professional achievements and certifications." />
-      <NetworkBackground />
-      
-      {/* Celebration Confetti */}
-      {showConfetti && (
-        <Confetti
-          width={windowDimension.width}
-          height={windowDimension.height}
-          colors={['#FFD700', '#FFA500', '#FF8C00', '#F8E8A2']}
-          recycle={false}
-          numberOfPieces={400}
-          gravity={0.12}
-          initialVelocityY={15}
-          style={{ position: 'fixed', zIndex: 100, top: 0, left: 0, pointerEvents: 'none' }}
-        />
-      )}
+    <div className="relative bg-[var(--color-canvas)]">
+      <SEO title="Achievements" description="Certificates and hackathons, hung in a museum." />
+      <Container>
+        <div className="mb-14 md:mb-20 pt-6 md:pt-8">
+          <span className="text-meta flex items-center gap-3 text-[var(--color-text-secondary)] mb-6">
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-text-primary)] inline-block" />
+            ACHIEVEMENTS
+          </span>
+          <SplitText as="h1" trigger="mount" delay={0.55} text={"Things\nI've earned."} className="font-display text-[clamp(3.5rem,7vw,6.5rem)] leading-[0.9] tracking-tight text-[var(--color-text-primary)]" />
+          <p className="mt-8 font-meta text-[11px] tracking-[0.22em] uppercase text-[var(--color-text-secondary)]">Scroll to enter the museum ↓</p>
+        </div>
+      </Container>
 
-      {/* Hero Section */}
-      <Container className="mb-24 md:mb-40">
-        <Grid>
-          <div className="col-span-12 md:col-span-10 lg:col-span-8">
-            <p className="achievements-hero-text font-meta text-xs tracking-widest text-[var(--color-text-secondary)] mb-6 md:mb-8">
-              09 / ACHIEVEMENTS
-            </p>
-            <SplitText as="h1" trigger="mount" delay={0.55} text={"THINGS I'VE EARNED."} className="font-display text-5xl md:text-7xl lg:text-[7.5rem] leading-[0.9] text-[var(--color-text-primary)] mb-8 md:mb-12 tracking-tight" />
-            <p className="achievements-hero-text font-body text-lg md:text-xl text-[var(--color-text-secondary)] max-w-2xl leading-relaxed">
-              A curated archive of verified certifications, hackathon victories, internships, and technical milestones that mark my continuous journey in software engineering.
-            </p>
+      <ul className="sr-only">
+        {PIECES.map((a) => (
+          <li key={a.id}>{`${a.title}, ${a.issuer}, ${a.year}`}</li>
+        ))}
+      </ul>
+
+      <div ref={trackRef} className="relative h-[950svh]">
+        <div className="sticky top-0 h-[100svh] overflow-hidden bg-[#05060b]">
+          <canvas
+            ref={canvasRef}
+            className="absolute inset-0 w-full h-full"
+            role="img"
+            aria-label="A museum at night. Ahmed walks past his certificates, hung in gold frames, and each spotlight comes on as he reaches it."
+            onPointerMove={(e) => {
+              e.currentTarget.style.cursor = pieceUnder(e) < 0 ? '' : 'zoom-in';
+            }}
+            onClick={(e) => {
+              const i = pieceUnder(e);
+              if (i >= 0) view(i);
+            }}
+          />
+          <div
+            ref={textRef}
+            className="absolute z-10 left-5 right-5 top-[100px] lg:right-auto lg:left-[max(2rem,calc((100vw-80rem)/2+2rem))] lg:top-[calc(50%+40px)] lg:-translate-y-1/2 lg:w-[clamp(300px,28vw,420px)] text-white pointer-events-none jarvis-section"
+            data-jarvis-explain={`${s.title} ${s.text}`}
+          >
+            <p className="mu-in font-meta text-[11px] tracking-[0.28em] text-[#e9c46a]">{s.label}</p>
+            <h2 className="mu-in mt-2 lg:mt-3 font-display text-[clamp(1.9rem,3.6vw,3.4rem)] leading-[1] tracking-tight">{s.title}</h2>
+            {s.note && <p className="mu-in mt-2 lg:mt-4 text-sm lg:text-base font-semibold">{s.note}</p>}
+            <p className={`mu-in mt-2 lg:mt-3 font-body text-[15px] leading-relaxed text-white/75 ${s.note ? 'max-lg:hidden' : ''}`}>{s.text}</p>
+            {s.piece !== undefined && (
+              <button
+                type="button"
+                onClick={() => view(s.piece)}
+                className="mu-in pointer-events-auto mt-4 lg:mt-6 min-h-11 px-5 rounded-full border border-[#e9c46a]/60 text-sm font-semibold text-[#f6e7c1] hover:bg-[#e9c46a] hover:text-[#1a1208] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e9c46a] transition-colors"
+              >
+                View certificate
+              </button>
+            )}
           </div>
-        </Grid>
-      </Container>
-
-      {/* Achievements Archive */}
-      <Container className="mb-32 md:mb-48">
-        <div className="flex flex-col space-y-16 md:space-y-32">
-          {achievements.map((achievement, index) => (
-            <div key={achievement.id} className="achievement-row group">
-              <Grid className="items-start gap-y-8">
-                
-                {/* Media Column (Left) */}
-                <div className="col-span-12 lg:col-span-5 relative">
-                  <div className="absolute -left-12 top-0 hidden xl:block font-meta text-xs tracking-widest text-[var(--color-text-tertiary)]">
-                    {(index + 1).toString().padStart(2, '0')}
-                  </div>
-                  
-                  <div 
-                    className={`w-full aspect-[4/3] md:aspect-video lg:aspect-[4/3] overflow-hidden rounded-sm bg-[var(--color-elevated)] border border-[var(--color-border-subtle)] transition-transform duration-700 ease-out group-hover:scale-[1.02] ${achievement.image ? 'cursor-zoom-in' : ''}`}
-                    onClick={() => achievement.image && setSelectedImage(achievement.image)}
-                  >
-                    {achievement.image ? (
-                      achievement.image.toLowerCase().endsWith('.pdf') ? (
-                        <iframe 
-                          src={`${achievement.image}#toolbar=0&navpanes=0&scrollbar=0`}
-                          title={`${achievement.title} certificate`}
-                          className="w-full h-full border-none pointer-events-none filter grayscale group-hover:grayscale-0 transition-all duration-700 bg-white"
-                        />
-                      ) : (
-                        <img 
-                          src={achievement.image} 
-                          alt={`${achievement.title} certificate`} 
-                          className="w-full h-full object-cover filter grayscale group-hover:grayscale-0 transition-all duration-700"
-                          loading="lazy"
-                        />
-                      )
-                    ) : (
-                      <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center bg-gradient-to-br from-[var(--color-canvas)] to-[var(--color-elevated)] relative overflow-hidden">
-                        <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_center,_var(--color-accent)_0%,_transparent_70%)]"></div>
-                        <span className="font-display text-4xl md:text-5xl text-[var(--color-text-primary)] opacity-20 select-none">
-                          {achievement.title.substring(0, 3).toUpperCase()}
-                        </span>
-                        <span className="font-meta text-xs tracking-widest text-[var(--color-text-tertiary)] mt-4 uppercase relative z-10">
-                          {achievement.type}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Info Column (Right) */}
-                <div className="col-span-12 lg:col-start-7 lg:col-span-6 flex flex-col justify-center h-full pt-2 md:pt-4">
-                  <div className="flex items-center gap-4 mb-4">
-                    <span className="font-meta text-xs tracking-widest text-[var(--color-accent)] uppercase">
-                      {achievement.type}
-                    </span>
-                    <span className="w-1 h-1 rounded-full bg-[var(--color-border-strong)]"></span>
-                    <span className="font-meta text-xs tracking-widest text-[var(--color-text-secondary)]">
-                      {achievement.year}
-                    </span>
-                  </div>
-                  
-                  <h2 className="font-display text-3xl md:text-4xl lg:text-5xl text-[var(--color-text-primary)] mb-4">
-                    {achievement.title}
-                  </h2>
-                  
-                  <p className="font-meta text-sm tracking-widest text-[var(--color-text-primary)] mb-6 md:mb-8 uppercase">
-                    ISSUED BY {achievement.issuer}
-                  </p>
-                  
-                  {achievement.description && (
-                    <p className="font-body text-base md:text-lg text-[var(--color-text-secondary)] leading-relaxed mb-8 md:mb-12 max-w-xl">
-                      {achievement.description}
-                    </p>
-                  )}
-                  
-                  {achievement.credentialUrl && (
-                    <a 
-                      href={achievement.credentialUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 font-meta text-xs tracking-widest text-[var(--color-text-primary)] hover:text-[var(--color-accent)] transition-colors group/btn"
-                    >
-                      VIEW CREDENTIAL
-                      <span className="transform transition-transform group-hover/btn:translate-x-1 group-hover/btn:-translate-y-1">↗</span>
-                    </a>
-                  )}
-                </div>
-
-              </Grid>
-            </div>
-          ))}
         </div>
-      </Container>
+      </div>
 
-      {/* Fullscreen Image Lightbox */}
-      {selectedImage && (
-        <div 
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 backdrop-blur-sm p-4 md:p-12 cursor-zoom-out"
-          onClick={() => setSelectedImage(null)}
-          style={{ opacity: 0, animation: 'fadeIn 0.3s ease forwards' }}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Certificate preview"
-        >
-          <style>{`
-            @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-            @keyframes scaleIn { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-          `}</style>
-          
-          {selectedImage.toLowerCase().endsWith('.pdf') ? (
-            <iframe 
-              src={selectedImage} 
-              title="Full size certificate preview" 
-              className="w-[95vw] md:w-[90vw] h-[85vh] md:h-[90vh] rounded-sm shadow-2xl relative z-[110] bg-white border-none cursor-auto"
-              style={{ animation: 'scaleIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards' }}
-              onClick={(e) => e.stopPropagation()} 
-            />
-          ) : (
-            <img 
-              src={selectedImage} 
-              alt="Full size certificate" 
-              className="max-w-full max-h-full object-contain rounded-sm shadow-2xl relative z-[110] cursor-auto"
-              style={{ animation: 'scaleIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards' }}
-              onClick={(e) => e.stopPropagation()} 
-            />
-          )}
+      <dialog
+        ref={dialogRef}
+        aria-label={`${shown.title} certificate`}
+        data-lenis-prevent
+        onClose={() => lenis?.start()}
+        onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
+        className="m-auto p-0 bg-transparent max-w-[min(94vw,1200px)] max-h-[94svh] overflow-visible backdrop:bg-black/90"
+      >
+        <img src={shown.picture} alt={`${shown.title} certificate, ${shown.issuer}`} className="block max-w-full max-h-[80svh] border-[10px] border-[#c79a45] bg-white" />
+        <div className="mt-4 flex items-center justify-between gap-4 text-sm text-white">
+          <a href={shown.image} target="_blank" rel="noopener noreferrer" className="py-3 underline underline-offset-4">Open PDF</a>
+          <button type="button" onClick={() => dialogRef.current.close()} className="min-h-11 px-5 rounded-full border border-white/50 font-semibold hover:bg-white hover:text-black transition-colors">Close</button>
         </div>
-      )}
+      </dialog>
 
       <Footer />
     </div>
