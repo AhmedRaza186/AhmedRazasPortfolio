@@ -1,7 +1,4 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Mic, MicOff } from 'lucide-react';
-import { Magnetic } from './Magnetic';
-import { AruFace } from '../aru/AruFace';
 import gsap from 'gsap';
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -90,6 +87,11 @@ export const JarvisCore = () => {
   const tourIndexRef = useRef(0);
   const isTouringRef = useRef(false);
   const pendingTourRef = useRef(null);
+
+  // Roaming Aru shows the voice state and what is being said
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent('aru:voice-state', { detail: { active: isActive, speaking: isSpeaking, listening: isListening } }));
+  }, [isActive, isSpeaking, isListening]);
 
   // Effect to automatically start tour when navigating to a new page
   useEffect(() => {
@@ -203,6 +205,7 @@ export const JarvisCore = () => {
   const speak = (text, callback) => {
     isSpeakingRef.current = true;
     setIsSpeaking(true);
+    window.dispatchEvent(new CustomEvent('aru:say', { detail: { text } }));
 
     if (recognitionRef.current) {
       try { recognitionRef.current.abort(); } catch (e) {} // Abort immediately stops and prevents onresult
@@ -219,6 +222,7 @@ export const JarvisCore = () => {
     utterance.onend = () => {
       isSpeakingRef.current = false;
       setIsSpeaking(false);
+      window.dispatchEvent(new CustomEvent('aru:say-end'));
       
       if (callback) callback();
       
@@ -237,6 +241,7 @@ export const JarvisCore = () => {
     utterance.onerror = () => {
       isSpeakingRef.current = false;
       setIsSpeaking(false);
+      window.dispatchEvent(new CustomEvent('aru:say-end'));
     };
     
     synthRef.current.speak(utterance);
@@ -286,6 +291,7 @@ export const JarvisCore = () => {
 
   const startTour = (targetId = null) => {
     isTouringRef.current = true;
+    window.dispatchEvent(new CustomEvent('aru:tour-state', { detail: { on: true } }));
     
     const sections = Array.from(document.querySelectorAll('.jarvis-section')).filter(el => {
       return el.offsetParent !== null || window.getComputedStyle(el).display !== 'none';
@@ -316,6 +322,10 @@ export const JarvisCore = () => {
   const stopTour = () => {
     isTouringRef.current = false;
     synthRef.current.cancel();
+    isSpeakingRef.current = false;
+    setIsSpeaking(false);
+    window.dispatchEvent(new CustomEvent('aru:tour-state', { detail: { on: false } }));
+    window.dispatchEvent(new CustomEvent('aru:say-end'));
     
     // Remove all highlights
     document.querySelectorAll('.jarvis-section').forEach(el => {
@@ -382,6 +392,48 @@ export const JarvisCore = () => {
     }
   };
 
+  // Explain the guided section closest to the middle of the screen
+  const explainHere = () => {
+    if (isTouringRef.current) stopTour();
+    synthRef.current.cancel();
+    const sections = Array.from(document.querySelectorAll('.jarvis-section[data-jarvis-explain]')).filter(el => el.offsetParent !== null);
+    const mid = window.innerHeight / 2;
+    let best = null;
+    let bestDist = Infinity;
+    sections.forEach(el => {
+      const r = el.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > window.innerHeight) return;
+      const d = r.top <= mid && r.bottom >= mid ? 0 : Math.min(Math.abs(r.top - mid), Math.abs(r.bottom - mid));
+      if (d < bestDist) { bestDist = d; best = el; }
+    });
+    if (!best) {
+      speak("There's no guided note for this part of the page yet. Open the chat and ask me anything about it.");
+      return;
+    }
+    sections.forEach(el => gsap.to(el, { boxShadow: 'none', borderColor: 'transparent', duration: 0.3 }));
+    gsap.to(best, { boxShadow: '0 0 20px var(--color-accent)', borderColor: 'var(--color-accent)', duration: 0.5 });
+    speak(best.getAttribute('data-jarvis-explain'), () => {
+      gsap.to(best, { boxShadow: 'none', borderColor: 'transparent', duration: 0.5 });
+    });
+  };
+
+  // Controls from the roaming Aru menu (latest closures, so state is current)
+  const controlsRef = useRef(null);
+  useEffect(() => {
+    controlsRef.current = { toggleActive, explainHere, startTour, stopTour };
+  });
+  useEffect(() => {
+    const call = (name) => () => controlsRef.current?.[name]();
+    const handlers = {
+      'aru:voice': call('toggleActive'),
+      'aru:explain': call('explainHere'),
+      'aru:tour': () => { synthRef.current.cancel(); controlsRef.current?.startTour(); },
+      'aru:stop': call('stopTour'),
+    };
+    Object.entries(handlers).forEach(([n, h]) => window.addEventListener(n, h));
+    return () => Object.entries(handlers).forEach(([n, h]) => window.removeEventListener(n, h));
+  }, []);
+
   // Keyboard shortcut to stop tour
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -393,47 +445,6 @@ export const JarvisCore = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  return (
-    <div className="fixed bottom-44 left-4 md:bottom-24 md:left-8 z-[9000] flex flex-col gap-2 items-center">
-      {isActive && (
-        <div className="bg-[var(--color-elevated)] border border-[var(--color-border-subtle)] px-3 py-1.5 rounded-full text-xs font-meta tracking-wider shadow-lg flex items-center gap-2 mb-2 animate-in fade-in slide-in-from-bottom-2">
-          {isSpeaking ? (
-            <>
-              <div className="flex gap-0.5">
-                <span className="w-1 h-3 bg-[var(--color-accent)] rounded-full animate-[pulse_0.5s_ease-in-out_infinite]"></span>
-                <span className="w-1 h-4 bg-[var(--color-accent)] rounded-full animate-[pulse_0.5s_ease-in-out_0.2s_infinite]"></span>
-                <span className="w-1 h-2 bg-[var(--color-accent)] rounded-full animate-[pulse_0.5s_ease-in-out_0.4s_infinite]"></span>
-              </div>
-              <span className="text-[var(--color-text-primary)]">ARU SPEAKING</span>
-            </>
-          ) : isListening ? (
-            <>
-              <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse"></div>
-              <span className="text-[var(--color-text-primary)]">LISTENING...</span>
-            </>
-          ) : (
-            <>
-              <div className="w-2 h-2 rounded-full bg-yellow-500"></div>
-              <span className="text-[var(--color-text-secondary)]">STANDBY</span>
-            </>
-          )}
-        </div>
-      )}
-
-      <Magnetic>
-        <button
-          onClick={toggleActive}
-          className={`w-12 h-12 rounded-full border shadow-lg flex items-center justify-center transition-all duration-300 focus:outline-none group ${
-            isActive
-              ? 'bg-[var(--color-accent)]/15 border-[var(--color-accent)]'
-              : 'bg-[var(--color-elevated)] border-[var(--color-border-strong)] hover:border-[var(--color-accent)]'
-          }`}
-          aria-label={isActive ? 'Stop Aru voice guide' : 'Start Aru voice guide'}
-          data-cursor={isActive ? 'STOP VOICE GUIDE' : 'ARU VOICE GUIDE'}
-        >
-          <AruFace mood={!isActive ? 'idle' : isSpeaking ? 'speaking' : isListening ? 'listening' : 'happy'} size={34} />
-        </button>
-      </Magnetic>
-    </div>
-  );
+  // No button of its own: the roaming Aru is the control
+  return null;
 };
