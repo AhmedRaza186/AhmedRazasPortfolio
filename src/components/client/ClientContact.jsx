@@ -1,7 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from '../motion/SplitText';
 import { usePersona } from '../../context/PersonaContext';
 import { useTheme } from '../../context/ThemeContext';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const NUMBER = '923320397145';
 const EMAIL = 'ahmedrazamun@gmail.com';
@@ -37,6 +41,24 @@ export const ClientContact = () => {
   const [when, setWhen] = useState('');
   const [name, setName] = useState('');
 
+  const ref = useRef(null);
+
+  // The card rises in, then each question follows; the chips pop in a wave
+  useLayoutEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const ctx = gsap.context(() => {
+      gsap.timeline({ scrollTrigger: { trigger: '.cc-card', start: 'top 85%', once: true } })
+        .from('.cc-card', { y: 80, rotateX: 8, transformPerspective: 1400, opacity: 0, duration: 1.1, ease: 'power3.out' })
+        .from('.cc-card .space-y-8 > *', { y: 26, opacity: 0, duration: 0.7, stagger: 0.12, ease: 'power3.out' }, '-=0.7')
+        .from('.cc-card button[aria-pressed]', { scale: 0.7, opacity: 0, duration: 0.45, stagger: 0.03, ease: 'back.out(2)' }, '-=0.9');
+      gsap.from('.cc-side > :not(h2)', {
+        y: 24, opacity: 0, duration: 0.8, stagger: 0.1, ease: 'power3.out',
+        scrollTrigger: { trigger: '.cc-side', start: 'top 80%', once: true },
+      });
+    }, ref);
+    return () => ctx.revert();
+  }, []);
+
   const toggle = (n) => setNeeds((cur) => (cur.includes(n) ? cur.filter((x) => x !== n) : [...cur, n]));
 
   const message = useMemo(() => {
@@ -56,9 +78,9 @@ export const ClientContact = () => {
   const input = 'w-full rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-canvas)] px-4 py-3 font-body text-[15px] text-[var(--color-text-primary)] placeholder:text-[var(--color-text-secondary)]/60 focus:outline-none focus:border-[var(--color-accent)] transition-colors';
 
   return (
-    <section data-jarvis-explain="Answer three quick questions and WhatsApp opens with your message already written, so you only press send." id="contact" className="jarvis-section py-20 md:py-32 bg-[var(--color-canvas)] border-t border-[var(--color-border-subtle)]">
+    <section data-jarvis-explain="Answer three quick questions and WhatsApp opens with your message already written, so you only press send." ref={ref} id="contact" className="jarvis-section py-20 md:py-32 bg-[var(--color-canvas)] border-t border-[var(--color-border-subtle)]">
       <div className="max-w-[1400px] mx-auto px-5 md:px-10 grid lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-        <div className="lg:col-span-5 lg:sticky lg:top-32">
+        <div className="cc-side lg:col-span-5 lg:sticky lg:top-32">
           <div className="text-meta text-[var(--color-text-secondary)] flex items-center gap-3 mb-5">
             <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] inline-block" />
             06 / START A PROJECT
@@ -87,7 +109,7 @@ export const ClientContact = () => {
           </dl>
         </div>
 
-        <div className="lg:col-span-7 rounded-3xl border border-[var(--color-border-subtle)] bg-[var(--color-elevated)] p-6 md:p-10">
+        <div className="cc-card lg:col-span-7 rounded-3xl border border-[var(--color-border-subtle)] bg-[var(--color-elevated)] p-6 md:p-10">
           <div className="space-y-8">
             <fieldset>
               <legend className={label}>1 · WHAT DO YOU NEED?</legend>

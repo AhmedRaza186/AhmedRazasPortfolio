@@ -268,3 +268,38 @@
 @media (prefers-reduced-motion: reduce) {
   .jv-orb, .jv-orb::before, .jv-orb::after, .jv-bar, .jv-pop { animation: none !important; }
 }
+
+/* ---- Client home motion ---- */
+@property --pr-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+/* Featured price card: a light runs around its edge */
+.pr-glow {
+  position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  background: conic-gradient(from var(--pr-a), transparent 0deg 240deg, var(--color-accent) 300deg, #a9b8ff 330deg, transparent 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: pr-spin 5s linear infinite;
+}
+@keyframes pr-spin { to { --pr-a: 360deg; } }
+.pr-shine {
+  background: linear-gradient(110deg, var(--color-accent) 35%, #9fb0ff 50%, var(--color-accent) 65%);
+  background-size: 260% 100%;
+  animation: pr-shine 3.2s ease-in-out infinite;
+}
+@keyframes pr-shine { from { background-position: 100% 0; } to { background-position: -160% 0; } }
+.pr-blob { animation: pr-blob 14s ease-in-out infinite alternate; }
+@keyframes pr-blob {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-140px, -50px) scale(1.15); }
+  100% { transform: translate(-40px, 40px) scale(0.95); }
+}
+/* Intro LCD: the "no signal" card wanders like a monitor screensaver */
+.in-nosignal { animation: in-drift 28s ease-in-out infinite; }
+@keyframes in-drift {
+  0%, 100% { transform: translate(-22%, -30%); }
+  25% { transform: translate(24%, -22%); }
+  50% { transform: translate(20%, 30%); }
+  75% { transform: translate(-24%, 22%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pr-glow, .pr-shine, .pr-blob, .in-nosignal { animation: none; }
+}
