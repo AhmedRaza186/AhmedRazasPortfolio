@@ -9,6 +9,7 @@ const demos = {
   'user-management-system': true,
   'quizify': true,
   'healthmate': true,
+  'linkup': true,
   'noir-cafe': false,
   'vip-setup': false,
   'oral-max': false,

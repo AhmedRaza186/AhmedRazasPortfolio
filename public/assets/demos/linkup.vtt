@@ -1,0 +1,40 @@
+WEBVTT
+
+00:00:00.700 --> 00:00:03.860
+LinkUp is a small social network I built at a Saylani
+
+00:00:03.860 --> 00:00:07.760
+hackathon. It runs entirely in the browser,
+
+00:00:07.760 --> 00:00:10.927
+with local storage as its database.
+
+00:00:11.030 --> 00:00:12.430
+You sign up, log in,
+
+00:00:12.430 --> 00:00:13.698
+and you're on the feed.
+
+00:00:13.810 --> 00:00:15.970
+Write a post, add an emoji,
+
+00:00:15.970 --> 00:00:18.402
+and it goes straight to the top of the feed.
+
+00:00:19.785 --> 00:00:21.245
+Posts can be liked,
+
+00:00:21.245 --> 00:00:22.765
+edited or deleted,
+
+00:00:22.765 --> 00:00:25.804
+and you can sort the feed by what's most liked.
+
+00:00:25.899 --> 00:00:28.239
+It's all plain HTML,
+
+00:00:28.239 --> 00:00:30.499
+CSS and JavaScript,
+
+00:00:30.499 --> 00:00:32.718
+and it's live on GitHub Pages.
