@@ -48,9 +48,13 @@ export const SplitText = ({
         stagger: stagger ?? (by === 'char' ? 0.025 : 0.06),
       };
       if (trigger === 'scroll') {
-        vars.scrollTrigger = { trigger: ref.current, start, once: true };
+        // A paused tween played by its own trigger: a tween that owns its
+        // scrollTrigger stayed stuck below the mask in dev (StrictMode).
+        const tween = gsap.to(units, { ...vars, paused: true });
+        ScrollTrigger.create({ trigger: ref.current, start, once: true, onEnter: () => tween.play() });
+      } else {
+        gsap.to(units, vars);
       }
-      gsap.to(units, vars);
     }, ref);
     return () => ctx.revert();
   }, [text, trigger, by, delay, stagger, duration, start]);
