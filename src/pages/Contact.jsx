@@ -5,12 +5,20 @@ import { Footer } from '../components/layout/Footer';
 import { SEO } from '../components/common/SEO';
 import { SplitText } from '../components/motion/SplitText';
 import { CallPhone } from '../components/contact/CallPhone';
+import { usePersona } from '../context/PersonaContext';
+
+const INTRO = {
+  client: 'Tell me what you need built. One tap opens WhatsApp with the message already written.',
+  recruiter: 'My résumé and LinkedIn are one tap away, or send me a note about the role.',
+  developer: 'The code is on GitHub. Want to build something together? Say hi.',
+};
 
 const fmtTime = (d) => d.toLocaleTimeString('en-US', { timeZone: 'Asia/Karachi', hour: 'numeric', minute: '2-digit' });
 
 export const Contact = () => {
   const pageRef = useRef(null);
   const [now, setNow] = useState(() => new Date());
+  const { persona } = usePersona() || {};
 
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 20000);
@@ -48,7 +56,7 @@ export const Contact = () => {
               className="font-display text-[clamp(3.5rem,9vw,8rem)] leading-[0.88] tracking-tight text-[var(--color-text-primary)]"
             />
             <p className="ct-fade mt-8 font-body text-lg md:text-xl text-[var(--color-text-secondary)] max-w-md leading-relaxed">
-              Have a project, idea, or problem worth solving? Tell me what you&apos;re working on. I&apos;ll get back to you.
+              {INTRO[persona] || "Have a project, idea, or problem worth solving? Tell me what you're working on. I'll get back to you."}
             </p>
             <p className="ct-fade mt-10 flex items-center gap-3 font-meta text-[11px] tracking-[0.2em] uppercase text-[var(--color-text-secondary)]">
               <span className="relative flex h-2 w-2">

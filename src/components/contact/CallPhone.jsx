@@ -2,12 +2,67 @@ import { useEffect, useRef, useState } from 'react';
 import emailjs from '@emailjs/browser';
 import { useSound } from '../../context/SoundContext';
 import { siteConfig } from '../../data/site';
+import { usePersona } from '../../context/PersonaContext';
 
 const PHOTO = '/assets/personal/ahmedRazaPhoto.jpg';
 const EMAIL = 'ahmedrazamun@gmail.com';
 const PHONE = '+92 332 0397145';
-const WHATSAPP = 'https://wa.me/923320397145?text=Hi%20Ahmed%2C%20I%27d%20like%20to%20discuss%20a%20project.';
-const TOPICS = ['Website', 'Web app', 'AI assistant', 'Something else'];
+const LINKEDIN = 'https://www.linkedin.com/in/ahmed-raza-mun/';
+const GITHUB = 'https://github.com/AhmedRaza186';
+const wa = (text) => `https://wa.me/923320397145?text=${encodeURIComponent(text)}`;
+const NAMES = { msg: 'Message', wa: 'WhatsApp', call: 'Call', mail: 'Email', in: 'LinkedIn', gh: 'GitHub', cv: 'Résumé' };
+const WHATSAPP = wa("Hi Ahmed, I'd like to discuss a project.");
+
+/*
+ * What each kind of visitor sees. Picking a topic writes a first draft of the message,
+ * so most people only add their name and email.
+ *   top    the two buttons above Accept / Decline
+ *   keys   the in-call buttons, most useful first
+ */
+const FOR = {
+  client: {
+    hello: "Hi Ahmed, I'd like to discuss a project.",
+    top: ['wa', 'msg'],
+    keys: ['wa', 'msg', 'call', 'mail', 'in', 'cv'],
+    topics: {
+      Website: "Hi Ahmed, I need a website for my business. Can we talk about what it would take?",
+      'Online store': "Hi Ahmed, I want to sell online and need a store. Can we talk about it?",
+      'AI assistant': "Hi Ahmed, I'm interested in an AI assistant for my business. Can we talk about it?",
+      Redesign: "Hi Ahmed, I have a website that needs a redesign. Can we talk about it?",
+      'Not sure yet': "Hi Ahmed, I have an idea but I'm not sure yet what I need. Can we talk it through?",
+    },
+  },
+  recruiter: {
+    hello: "Hi Ahmed, I'm hiring and I'd like to talk to you about a role.",
+    top: ['cv', 'in'],
+    keys: ['cv', 'in', 'msg', 'mail', 'wa', 'gh'],
+    topics: {
+      'Full-time role': "Hi Ahmed, I'm hiring for a full-time role and your profile looks like a fit. Are you open to a quick call?",
+      Contract: "Hi Ahmed, we have a contract project and I'd like to know if you're available.",
+      Interview: "Hi Ahmed, I'd like to set up an interview with you. When suits you?",
+    },
+  },
+  developer: {
+    hello: "Hi Ahmed, I saw your work and wanted to say hi.",
+    top: ['gh', 'msg'],
+    keys: ['gh', 'msg', 'in', 'mail', 'wa', 'cv'],
+    topics: {
+      Collaborate: "Hi Ahmed, I'm building something and I'd like to collaborate with you on it.",
+      'Code question': "Hi Ahmed, I have a question about how you built one of your projects.",
+      'Just saying hi': "Hi Ahmed, I came across your portfolio and wanted to say hi.",
+    },
+  },
+  explorer: {
+    hello: "Hi Ahmed, I came across your portfolio.",
+    top: ['msg', 'cv'],
+    keys: ['msg', 'wa', 'mail', 'in', 'gh', 'cv'],
+    topics: {
+      'A project': "Hi Ahmed, I'd like to discuss a project.",
+      'A job': "Hi Ahmed, I'd like to talk to you about a role.",
+      'Just saying hi': "Hi Ahmed, I came across your portfolio and wanted to say hi.",
+    },
+  },
+};
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const TZ = 'Asia/Karachi';
 
@@ -70,7 +125,7 @@ const Key = ({ icon, label, href, onClick, download }) => {
 };
 
 /* ---------- The message sheet ---------- */
-const Sheet = ({ open, onClose }) => {
+const Sheet = ({ open, onClose, kind }) => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [topic, setTopic] = useState('');
@@ -156,11 +211,17 @@ const Sheet = ({ open, onClose }) => {
           <div>
             <p className="px-1 pb-1.5 text-[12px] uppercase tracking-wide text-black/40">About</p>
             <div className="flex flex-wrap gap-1.5">
-              {TOPICS.map((t) => (
+              {Object.keys(kind.topics).map((t) => (
                 <button
                   key={t}
                   type="button"
-                  onClick={() => setTopic(topic === t ? '' : t)}
+                  onClick={() => {
+                    const on = topic !== t;
+                    setTopic(on ? t : '');
+                    // fill in the draft unless they've written their own
+                    const drafts = Object.values(kind.topics);
+                    if (!message.trim() || drafts.includes(message)) setMessage(on ? kind.topics[t] : '');
+                  }}
                   aria-pressed={topic === t}
                   className={`rounded-full px-3 py-1.5 text-[13px] transition-colors ${topic === t ? 'bg-[#007aff] text-white' : 'bg-white text-black/70 hover:bg-black/5'}`}
                 >
@@ -173,7 +234,7 @@ const Sheet = ({ open, onClose }) => {
             <textarea
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              placeholder="Tell me about your project, idea, or problem…"
+              placeholder="Pick a topic above, or write your own…"
               aria-label="Message"
               className="w-full h-full resize-none bg-transparent outline-none text-[15px] leading-snug px-3.5 py-2.5 pr-12 placeholder:text-black/35"
             />
@@ -205,6 +266,18 @@ const Sheet = ({ open, onClose }) => {
 /* ---------- The phone ---------- */
 export const CallPhone = () => {
   const { soundEnabled, toggleSound, playRing } = useSound();
+  const { persona } = usePersona() || {};
+  const kind = FOR[persona] || FOR.explorer;
+  const KEYS = {
+    msg: { icon: 'msg', label: 'message', onClick: () => setSheet(true) },
+    wa: { icon: 'wa', label: 'whatsapp', href: wa(kind.hello) },
+    call: { icon: 'phone', label: 'call', href: `tel:${PHONE.replace(/\s/g, '')}` },
+    mail: { icon: 'mail', label: 'email', href: `mailto:${EMAIL}?subject=${encodeURIComponent('Hello from your portfolio')}&body=${encodeURIComponent(kind.hello)}` },
+    in: { icon: 'in', label: 'linkedin', href: LINKEDIN },
+    gh: { icon: 'gh', label: 'github', href: GITHUB },
+    cv: { icon: 'cv', label: 'résumé', href: siteConfig.cvUrl, download: 'Ahmed_Raza_CV.pdf' },
+  };
+  const key = (k, big) => <Key key={k} {...KEYS[k]} label={big ? NAMES[k] : KEYS[k].label} />;
   const [call, setCall] = useState('ringing'); // ringing | connected | declined | ended
   const [sheet, setSheet] = useState(false);
   const [secs, setSecs] = useState(0);
@@ -333,8 +406,7 @@ export const CallPhone = () => {
           {call === 'ringing' && (
             <>
               <div className="flex justify-around mb-9">
-                <Key icon="msg" label="Message" onClick={() => setSheet(true)} />
-                <Key icon="cv" label="Résumé" href={siteConfig.cvUrl} download="Ahmed_Raza_CV.pdf" />
+                {kind.top.map((k) => key(k, true))}
               </div>
               <div className="flex justify-between px-2">
                 <button type="button" onClick={() => setCall('declined')} className="flex flex-col items-center gap-2">
@@ -356,12 +428,7 @@ export const CallPhone = () => {
           {call === 'connected' && (
             <>
               <div className="grid grid-cols-3 gap-y-6 mb-9">
-                <Key icon="msg" label="message" onClick={() => setSheet(true)} />
-                <Key icon="wa" label="whatsapp" href={WHATSAPP} />
-                <Key icon="mail" label="email" href={`mailto:${EMAIL}`} />
-                <Key icon="in" label="linkedin" href="https://www.linkedin.com/in/ahmed-raza-mun/" />
-                <Key icon="gh" label="github" href="https://github.com/AhmedRaza186" />
-                <Key icon="cv" label="résumé" href={siteConfig.cvUrl} download="Ahmed_Raza_CV.pdf" />
+                {kind.keys.map((k) => key(k))}
               </div>
               <div className="flex justify-center">
                 <button type="button" onClick={end} aria-label="End call" className="w-[68px] h-[68px] rounded-full bg-[#ff3b30] grid place-items-center hover:brightness-110 active:scale-95 transition">
@@ -395,7 +462,7 @@ export const CallPhone = () => {
           {soundEnabled ? 'Ringer on' : 'Silent'}
         </button>
 
-        <Sheet open={sheet} onClose={() => setSheet(false)} />
+        <Sheet key={persona || 'explorer'} open={sheet} onClose={() => setSheet(false)} kind={kind} />
         {sheet && <button type="button" aria-label="Close message" onClick={() => setSheet(false)} className="absolute inset-0 z-20 bg-black/30" />}
         <span aria-hidden="true" className="absolute z-40 bottom-2 left-1/2 -translate-x-1/2 w-28 h-1 rounded-full bg-white/70 mix-blend-difference" />
       </div>
