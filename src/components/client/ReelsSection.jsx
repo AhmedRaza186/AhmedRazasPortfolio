@@ -465,7 +465,7 @@ export const ReelsSection = () => {
   const step = (dir) => setOpen(list[(openIndex + dir + list.length) % list.length].slug);
 
   return (
-    <section ref={sectionRef} id="reels" className="relative overflow-x-clip py-20 md:py-32 bg-[#0b0b0d] text-white">
+    <section data-jarvis-explain="These reels show Ahmed's builds, filmed as they happened." ref={sectionRef} id="reels" className="jarvis-section relative overflow-x-clip py-20 md:py-32 bg-[#0b0b0d] text-white">
       {/* ambient glow behind the phone */}
       <div
         aria-hidden="true"

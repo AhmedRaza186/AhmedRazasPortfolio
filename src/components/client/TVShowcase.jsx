@@ -112,7 +112,7 @@ export const TVShowcase = () => {
 
 
   return (
-    <section ref={sectionRef} id="work" className="py-20 md:py-28 bg-[var(--color-canvas)]" aria-label="Projects on TV">
+    <section data-jarvis-explain="Every channel on this TV is a real site Ahmed built. Click around inside the screen, or change the channel with the arrows." ref={sectionRef} id="work" className="jarvis-section py-20 md:py-28 bg-[var(--color-canvas)]" aria-label="Projects on TV">
       <div className="max-w-[1400px] mx-auto px-5 md:px-10">
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-12 md:mb-16">
           <div>

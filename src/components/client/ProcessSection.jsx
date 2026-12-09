@@ -101,7 +101,7 @@ export const ProcessSection = () => {
   }, []);
 
   return (
-    <section ref={ref} id="process" className="py-20 md:py-32 bg-[var(--color-canvas)] border-t border-[var(--color-border-subtle)]">
+    <section data-jarvis-explain="Ahmed works in four steps, and at every one of them you know what is happening and what it costs." ref={ref} id="process" className="jarvis-section py-20 md:py-32 bg-[var(--color-canvas)] border-t border-[var(--color-border-subtle)]">
       <div className="max-w-[1400px] mx-auto px-5 md:px-10 grid lg:grid-cols-12 gap-14 lg:gap-16 items-start">
         <div className="lg:col-span-5 lg:sticky lg:top-32">
           <div className="text-meta text-[var(--color-text-secondary)] flex items-center gap-3 mb-5">

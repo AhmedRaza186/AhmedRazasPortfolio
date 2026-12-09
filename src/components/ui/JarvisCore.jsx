@@ -1,442 +1,685 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Bot, Mic, MicOff } from 'lucide-react';
-import { Magnetic } from './Magnetic';
-import gsap from 'gsap';
-import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { useLenis } from 'lenis/react';
+import gsap from 'gsap';
+import { Map as MapIcon, Sparkles, Mic, MicOff, MessageCircle, X, Pause, Play, SkipBack, SkipForward, Square, Captions } from 'lucide-react';
+import { usePersona } from '../../context/PersonaContext';
+import { analyzeIntent } from '../jarvis/intents';
+import { LINES, PAGE_NAMES, opening, nextPage, tourFor } from '../jarvis/lines';
+import { speak, hasUrduVoice } from '../jarvis/voice';
+import { JarvisOrb } from '../jarvis/JarvisOrb';
 
-gsap.registerPlugin(ScrollToPlugin);
+/*
+  Jarvis: the voice guide. Works three ways:
+  - buttons (tour, explain this section, pause/next/stop) in every browser
+  - voice commands where the browser can listen (Chrome, Edge), in English or Urdu
+  - anything that isn't a command goes to the AI and the answer is spoken
+  What he says is captioned at the bottom of the screen, word by word.
+*/
 
-const intents = {
-  navigation: {
-    home: ['home', 'homepage', 'main page', 'main', 'start over', 'portfolio', 'wapas chalo', 'ghar chalo', 'shuru karo'],
-    journey: ['journey', 'your journey', 'story', 'your story', 'history', 'background', 'career journey', 'developer journey', 'how did you start', 'how you started', 'where did you start', 'tell me your story', 'safar', 'tumhara safar', 'aap ka safar', 'kahani', 'tumhari kahani', 'shuruat', 'apni journey dikhao'],
-    work: ['work', 'projects', 'project', 'all projects', 'your projects', 'my projects', 'show me your work', 'show me your projects', 'what have you built', 'what did you build', 'what have you made', 'things you built', 'everything you built', 'portfolio projects', 'archive', 'project archive', 'development work', 'builds', "builds you've made", 'kya banaya hai', 'kya banaya', 'kya kya banaya', 'tumne kya banaya', 'tumhare projects', 'sare projects', 'saare projects', 'apna kaam dikhao', 'kaam dikhao', 'bana hua kaam dikhao'],
-    experience: ['experience', 'your experience', 'work experience', 'professional experience', 'career', 'career experience', 'jobs', 'job history', 'employment', 'previous work', 'previous jobs', 'where have you worked', 'where did you work', "companies you've worked with", 'resume', 'résumé', 'cv', 'professional background', 'kaam ka experience', 'kaha kaam kiya', 'kahan kaam kiya', 'tumhara experience'],
-    achievements: ['achievements', 'achievement', 'accomplishments', 'awards', 'award', 'trophies', 'trophy', 'recognition', 'certifications', 'certificates', 'milestones', 'wins', 'highlights', 'what have you achieved', 'what did you achieve', 'your achievements', 'your awards', 'show me your awards', 'show me your achievements', 'kya achieve kiya', 'kya achievements hain', 'awards dikhao', 'certificates dikhao', 'trophies dikhao'],
-    writing: ['writing', 'writings', 'articles', 'article', 'blog', 'blogs', 'posts', 'thoughts', 'essays', 'publications', 'reads', 'reading', "things you've written", 'what have you written', 'show me your writing', 'show me your articles', 'read something', 'let me read', 'your thoughts', 'tumne kya likha', 'kya likha hai', 'apni writing dikhao', 'articles dikhao', 'blog dikhao', 'kuch parhne do']
-  },
-  sections: {
-    hero: ['hero', 'intro section', 'introduction', 'introduction section', 'top', 'beginning', 'first section', 'first thing', 'opening', 'who are you', 'tell me about yourself', 'introduce yourself', 'what do you do', 'what do you build', 'what are you', 'developer intro', 'your introduction', 'start the tour', 'start from beginning', 'shuru se', 'pehle dikhao', 'intro dikhao', 'apne bare mein batao', 'apne baare mein batao'],
-    about: ['about', 'about you', 'about yourself', 'philosophy', 'your philosophy', 'mindset', 'approach', 'your approach', 'how do you work', 'how you work', 'your process', 'development process', 'working style', 'how you build', 'how do you build', 'product thinking', 'product mindset', 'your principles', 'principles', 'beliefs', 'what do you believe', 'why do you build', 'tumhara approach', 'tum kaise kaam karte ho', 'kaise kaam karte ho', 'tumhara process', 'kaam kaise karte ho', 'soch kya hai', 'tumhari soch', 'approach dikhao'],
-    work: ['selected work', 'featured work', 'featured projects', 'highlighted projects', 'best projects', 'main projects', 'projects on homepage', 'homepage projects', 'show selected work', 'show featured projects', 'what are your main projects', "projects you're proud of", 'projects you worked on', 'your best work', 'important projects', 'top projects', 'kuch projects dikhao', 'important projects dikhao', 'featured projects dikhao', 'apna best kaam dikhao'],
-    skills: ['skills', 'your skills', 'technical skills', 'expertise', 'tech stack', 'technology', 'technologies', 'technologies you use', 'what technologies do you use', 'what tech do you use', 'tools you use', 'tools', 'technologies you know', 'programming skills', 'development skills', 'coding skills', 'technical expertise', 'frontend skills', 'backend skills', 'full stack skills', 'stack', 'tech', 'frameworks', 'languages', 'what can you build', 'what are you good at', 'what do you specialize in', 'what do you work with', 'tumhari skills', 'kya kya aata hai', 'kya technologies aati hain', 'kaunsi technologies use karte ho', 'konsi technology use karte ho', 'tech stack dikhao', 'skills dikhao', 'technology dikhao', 'apna stack dikhao', 'kis cheez mein expert ho'],
-    contact: ['contact', 'contact me', 'contact you', 'get in touch', 'reach out', 'reach you', 'talk to you', "let's talk", 'connect', 'connect with you', 'hire you', 'hire me', 'work with you', 'work together', 'collaborate', 'collaboration', 'email', 'your email', 'contact details', 'how can I contact you', 'how do I reach you', 'where can I contact you', "let's work together", 'tumse contact kaise karun', 'contact kaise karun', 'baat karni hai', 'baat karte hain', 'kaam karna hai', 'saath kaam karna hai', 'hire karna hai', 'contact info dikhao', 'rabta kaise karun']
-  },
-  actions: {
-    tour: ['give me a tour', 'take me on a tour', 'show me around', 'walk me through', 'walk me through your portfolio', 'guide me', 'guide me through', 'explain your portfolio', 'show me everything', 'show me around your portfolio', 'portfolio tour', 'full tour', 'complete tour', 'begin the tour', 'mujhe tour karao', 'tour karao', 'poora portfolio dikhao', 'sab dikhao', 'sab kuch dikhao', 'mujhe sab dikhao', 'guide karo', 'pura tour karao'],
-    explain: ['explain this', 'explain this page', 'what is this', "what's this", 'tell me about this', 'tell me about this page', 'what am I looking at', 'what is this section', 'explain this section', 'explain this project', 'tell me about this project', 'tell me more', 'what does this mean', "what's going on here", 'ye kya hai', 'ye kya hai batao', 'iske bare mein batao', 'iske baare mein batao', 'ye section kya hai', 'ye page kya hai', 'isko explain karo', 'samjhao', 'samjha do', 'detail mein batao']
+const API = import.meta.env.VITE_API_URL || '';
+const SESSION_KEY = 'jarvis-session';
+const PREFS_KEY = 'jarvis-prefs';
+const WHATSAPP = 'https://wa.me/923320397145';
+const Recognition = typeof window !== 'undefined' ? window.SpeechRecognition || window.webkitSpeechRecognition : null;
+
+const readPrefs = () => {
+  try {
+    return { captions: true, lang: 'en', ...JSON.parse(localStorage.getItem(PREFS_KEY) || '{}') };
+  } catch {
+    return { captions: true, lang: 'en' };
   }
 };
 
-// Whole-word / whole-phrase match, so "top" doesn't fire on "laptop" or "tour" on "touring".
-const escapeRegExp = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const keywordRegexCache = new Map();
-const hasPhrase = (transcript, keyword) => {
-  let re = keywordRegexCache.get(keyword);
-  if (!re) {
-    re = new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRegExp(keyword)}(?=$|[^\\p{L}\\p{N}])`, 'iu');
-    keywordRegexCache.set(keyword, re);
-  }
-  return re.test(transcript);
+// AI answers are written for the chat window; make them sound right out loud
+const toSpeech = (md) =>
+  md
+    .split(/\n\s*\**Related:?\**/i)[0]
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/https?:\/\/\S+/g, '')
+    .replace(/[*_`#>→]/g, '')
+    .replace(/^\s*[-•]\s+/gm, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+const linksIn = (md) =>
+  [...md.matchAll(/\[([^\]]+)\]\(([^)\s]+)\)/g)]
+    .map(([, label, url]) => ({ label: label.replace(/^→\s*/, ''), url }))
+    .filter((l) => l.url.startsWith('/') || /^https:\/\/(wa\.me|github\.com|www\.linkedin\.com)\//.test(l.url))
+    .slice(0, 4);
+
+const guidedSections = () =>
+  Array.from(document.querySelectorAll('.jarvis-section[data-jarvis-explain]')).filter((el) => el.offsetParent !== null || getComputedStyle(el).position === 'fixed');
+
+const HIGHLIGHT = '0 0 0 2px var(--color-accent), 0 0 40px -6px var(--color-accent)';
+const clearHighlights = () => document.querySelectorAll('.jarvis-section').forEach((el) => gsap.to(el, { boxShadow: 'none', duration: 0.4 }));
+const highlight = (el) => {
+  clearHighlights();
+  gsap.to(el, { boxShadow: HIGHLIGHT, duration: 0.5 });
 };
 
-const matchesAny = (transcript, keywords) => {
-  return keywords.some(keyword => hasPhrase(transcript, keyword));
+// After navigating, wait for the new page's guided sections to mount
+const whenPageReady = (path, run) => {
+  let tries = 0;
+  const check = () => {
+    if (window.location.pathname.replace(/\/$/, '') === path.replace(/\/$/, '') && guidedSections().length) return run();
+    if (++tries > 30) return run();
+    setTimeout(check, 150);
+  };
+  setTimeout(check, 700);
 };
 
-const analyzeIntent = (transcript) => {
-  // 1. Contextual Actions
-  if (matchesAny(transcript, intents.actions.explain)) return { type: 'CURRENT_CONTEXT' };
-
-  // 2. Disambiguate Experience vs Work vs About vs Journey
-  if (matchesAny(transcript, intents.navigation.experience)) return { type: 'PAGE', path: '/experience', name: 'Experience' };
-  if (matchesAny(transcript, intents.sections.about)) return { type: 'SECTION', path: '/', id: 'about', name: 'About' };
-  if (matchesAny(transcript, intents.navigation.journey)) return { type: 'PAGE', path: '/journey', name: 'Journey' };
-
-  // 3. Sections
-  if (matchesAny(transcript, intents.sections.skills)) return { type: 'SECTION', path: '/', id: 'expertise', name: 'Expertise' };
-  if (matchesAny(transcript, intents.sections.contact)) return { type: 'SECTION', path: '/', id: 'contact', name: 'Contact' };
-  if (matchesAny(transcript, intents.sections.work)) return { type: 'SECTION', path: '/', id: 'work', name: 'Selected Work' };
-  if (matchesAny(transcript, intents.sections.hero)) return { type: 'SECTION', path: '/', id: 'top', name: 'Introduction' };
-  
-  // 4. Pages
-  if (matchesAny(transcript, intents.navigation.achievements)) return { type: 'PAGE', path: '/achievements', name: 'Achievements' };
-  if (matchesAny(transcript, intents.navigation.writing)) return { type: 'PAGE', path: '/writing', name: 'Writing' };
-  if (matchesAny(transcript, intents.navigation.work)) return { type: 'PAGE', path: '/work', name: 'Work Archive' };
-  if (matchesAny(transcript, intents.navigation.home)) return { type: 'PAGE', path: '/', name: 'Home' };
-
-  // 5. Global Tour
-  if (matchesAny(transcript, intents.actions.tour) || hasPhrase(transcript, 'tour')) {
-    return { type: 'START_TOUR' };
-  }
-
-  return null;
-};
 
 export const JarvisCore = () => {
-  const [isActive, setIsActive] = useState(false);
-  const [isListening, setIsListening] = useState(false);
-  const [isSpeaking, setIsSpeaking] = useState(false);
-  
-  const recognitionRef = useRef(null);
-  const synthRef = useRef(window.speechSynthesis);
-  const voiceRef = useRef(null);
-  
   const navigate = useNavigate();
-  const location = useLocation();
-  
-  const tourIndexRef = useRef(0);
-  const isTouringRef = useRef(false);
-  const pendingTourRef = useRef(null);
+  const { pathname } = useLocation();
+  const lenis = useLenis();
+  const { persona, region } = usePersona();
 
-  // Effect to automatically start tour when navigating to a new page
-  useEffect(() => {
-    if (pendingTourRef.current) {
-      const targetId = pendingTourRef.current.targetId;
-      pendingTourRef.current = null;
-      
-      // Wait a moment for the new page components to mount and DOM to be ready
-      setTimeout(() => {
-        startTour(targetId);
-      }, 800);
+  const [open, setOpen] = useState(false);
+  const [status, setStatus] = useState('idle'); // idle | listening | thinking | speaking | paused
+  const [micOn, setMicOn] = useState(false);
+  const [micNote, setMicNote] = useState('');
+  const [prefs, setPrefs] = useState(readPrefs);
+  const [caption, setCaption] = useState(null); // { text, progress }
+  const [heard, setHeard] = useState(null); // { text, final }
+  const [tour, setTour] = useState(null); // { label, stop, stops, sec, secs, page }
+  const [tourDone, setTourDone] = useState(false);
+  const [links, setLinks] = useState([]);
+
+  const speechRef = useRef(null);
+  const recRef = useRef(null);
+  const micRef = useRef(false);
+  const speakingRef = useRef(false);
+  const tourRef = useRef(null); // { id, stops, stopIdx, sections, secIdx, path }
+  const captionTimer = useRef(0);
+  const api = useRef({});
+
+  const savePrefs = (next) => {
+    setPrefs(next);
+    try {
+      localStorage.setItem(PREFS_KEY, JSON.stringify(next));
+    } catch {
+      // private mode: preferences last for this visit only
     }
-  }, [location.pathname]);
+  };
 
-  // Initialize SpeechSynthesis Voices
-  useEffect(() => {
-    const loadVoices = () => {
-      const voices = synthRef.current.getVoices();
-      if (voices.length > 0) {
-        // Try to find a male UK voice first for that "Jarvis" feel
-        let selected = voices.find(v => v.lang === 'en-GB' && (v.name.includes('Male') || v.name.includes('Google UK English Male')));
-        // Fallback to any GB voice
-        if (!selected) selected = voices.find(v => v.lang.includes('en-GB'));
-        // Fallback to any US male voice
-        if (!selected) selected = voices.find(v => v.lang === 'en-US' && v.name.includes('Male'));
-        
-        // If they specifically want Urdu later, we can toggle it, but English fits the "Jarvis" persona best for the portfolio content
-        if (!selected) selected = voices[0];
-        
-        voiceRef.current = selected;
-      }
-    };
+  /* ---------- listening ---------- */
 
-    loadVoices();
-    if (speechSynthesis.onvoiceschanged !== undefined) {
-      speechSynthesis.onvoiceschanged = loadVoices;
+  const startListening = useCallback(() => {
+    if (!micRef.current || speakingRef.current || !recRef.current) return;
+    try {
+      recRef.current.start();
+    } catch {
+      // already listening
     }
   }, []);
 
-  const isListeningRef = useRef(false);
-  const isSpeakingRef = useRef(false);
-  const isActiveRef = useRef(false);
+  const stopListening = useCallback(() => {
+    try {
+      recRef.current?.abort();
+    } catch {
+      // not listening
+    }
+  }, []);
 
-  const toggleActive = () => {
-    const newState = !isActive;
-    isActiveRef.current = newState;
-    setIsActive(newState);
+  /* ---------- speaking ---------- */
 
-    if (newState && recognitionRef.current && !isListeningRef.current && !isSpeakingRef.current) {
+  const say = useCallback(
+    (text, then) => {
+      // Silence the previous line without letting its end handler run
+      const previous = speechRef.current;
+      speechRef.current = null;
+      previous?.stop();
+      clearTimeout(captionTimer.current);
+      speakingRef.current = true;
+      stopListening();
+      setStatus('speaking');
+      setCaption({ text, progress: 0 });
+      const handle = speak(text, {
+        onProgress: (p) => setCaption((c) => (c && c.text === text ? { ...c, progress: p } : c)),
+        onEnd: (finished) => {
+          if (speechRef.current !== handle) return;
+          speechRef.current = null;
+          speakingRef.current = false;
+          setStatus(micRef.current ? 'listening' : 'idle');
+          captionTimer.current = setTimeout(() => setCaption(null), 1800);
+          if (finished) then?.();
+          setTimeout(startListening, 250);
+        },
+      });
+      speechRef.current = handle;
+    },
+    [startListening, stopListening]
+  );
+
+  /* ---------- scrolling & sections ---------- */
+
+  const scrollToSection = useCallback(
+    (el, done) => {
+      const rect = el.getBoundingClientRect();
+      const fits = rect.height < window.innerHeight - 200;
+      const visible = rect.top >= 90 && rect.bottom <= window.innerHeight - 90;
+      if (visible) return done();
+      const offset = fits ? -(window.innerHeight / 2 - rect.height / 2) : -110;
+      if (lenis) lenis.scrollTo(el, { offset, duration: 1.1, onComplete: done, force: true });
+      else {
+        window.scrollTo({ top: rect.top + window.scrollY + offset, behavior: 'smooth' });
+        setTimeout(done, 900);
+      }
+    },
+    [lenis]
+  );
+
+  const explainHere = useCallback(() => {
+    const sections = guidedSections();
+    const mid = window.innerHeight / 2;
+    let best = null;
+    let bestDist = Infinity;
+    sections.forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.bottom < 60 || r.top > window.innerHeight - 60) return;
+      const d = r.top <= mid && r.bottom >= mid ? 0 : Math.min(Math.abs(r.top - mid), Math.abs(r.bottom - mid));
+      if (d < bestDist) {
+        bestDist = d;
+        best = el;
+      }
+    });
+    if (!best) return say(LINES.noNote);
+    highlight(best);
+    say(best.getAttribute('data-jarvis-explain'), () => setTimeout(clearHighlights, 600));
+  }, [say]);
+
+  const explainSection = useCallback(
+    (id) => {
+      const el = document.getElementById(id);
+      const target = el?.matches('.jarvis-section[data-jarvis-explain]') ? el : el?.querySelector('.jarvis-section[data-jarvis-explain]');
+      if (!target) return el && scrollToSection(el, () => {});
+      scrollToSection(target, () => {
+        highlight(target);
+        say(target.getAttribute('data-jarvis-explain'), () => setTimeout(clearHighlights, 600));
+      });
+    },
+    [say, scrollToSection]
+  );
+
+  /* ---------- tour ---------- */
+
+  const stopTour = useCallback(
+    (announce) => {
+      const was = tourRef.current;
+      tourRef.current = null;
+      setTour(null);
+      clearHighlights();
+      if (announce && was) say(LINES.stopped);
+      else if (was) speechRef.current?.stop();
+    },
+    [say]
+  );
+
+  const playSection = useCallback(
+    (id, idx) => {
+      const t = tourRef.current;
+      if (!t || t.id !== id) return;
+      if (idx >= t.sections.length) return api.current.runStop(id, t.stopIdx + 1);
+      t.secIdx = idx;
+      setTour((s) => s && { ...s, sec: idx + 1, secs: t.sections.length });
+      const el = t.sections[idx];
+      scrollToSection(el, () => {
+        if (tourRef.current?.id !== id) return;
+        highlight(el);
+        say(el.getAttribute('data-jarvis-explain'), () => setTimeout(() => api.current.playSection(id, idx + 1), 500));
+      });
+    },
+    [say, scrollToSection]
+  );
+
+  const runStop = useCallback(
+    (id, stopIdx) => {
+      const t = tourRef.current;
+      if (!t || t.id !== id) return;
+      if (stopIdx >= t.stops.length) {
+        tourRef.current = null;
+        setTour(null);
+        clearHighlights();
+        setTourDone(true);
+        setOpen(true);
+        return say(LINES.tourEnd);
+      }
+      const stop = t.stops[stopIdx];
+      t.stopIdx = stopIdx;
+      t.path = stop.path;
+      const name = PAGE_NAMES[stop.path] || 'next';
+      setTour((s) => s && { ...s, stop: stopIdx + 1, page: name, sec: 0, secs: 0 });
+      const begin = () =>
+        whenPageReady(stop.path, () => {
+          if (tourRef.current?.id !== id) return;
+          let sections = guidedSections();
+          if (stop.from) {
+            const anchor = document.getElementById(stop.from);
+            const first = anchor && sections.findIndex((el) => el === anchor || anchor.contains(el));
+            if (first > 0) sections = sections.slice(first);
+          }
+          t.sections = sections.slice(0, stop.max);
+          playSection(id, 0);
+        });
+      const go = () => {
+        if (window.location.pathname !== stop.path) navigate(stop.path);
+        begin();
+      };
+      if (stopIdx === 0) go();
+      else say(nextPage(name), go);
+    },
+    [navigate, playSection, say]
+  );
+
+  const startTour = useCallback(() => {
+    const plan = tourFor(persona);
+    const id = Date.now();
+    tourRef.current = { id, stops: plan.stops, stopIdx: 0, sections: [], secIdx: 0, path: plan.stops[0].path };
+    setTourDone(false);
+    setLinks([]);
+    setTour({ label: plan.label, stop: 1, stops: plan.stops.length, sec: 0, secs: 0, page: PAGE_NAMES[plan.stops[0].path] });
+    say(plan.intro, () => runStop(id, 0));
+  }, [persona, runStop, say]);
+
+  const step = useCallback(
+    (delta) => {
+      const t = tourRef.current;
+      if (!t) return;
+      speechRef.current?.stop();
+      const next = t.secIdx + delta;
+      if (next < 0) {
+        if (t.stopIdx > 0) runStop(t.id, t.stopIdx - 1);
+        else playSection(t.id, 0);
+      } else playSection(t.id, next);
+    },
+    [playSection, runStop]
+  );
+
+  const pause = useCallback(() => {
+    if (!speechRef.current) return;
+    speechRef.current.pause();
+    setStatus('paused');
+  }, []);
+  const resume = useCallback(() => {
+    if (!speechRef.current) return;
+    speechRef.current.resume();
+    setStatus('speaking');
+  }, []);
+
+  /* ---------- AI answers ---------- */
+
+  const askAI = useCallback(
+    async (question) => {
+      setStatus('thinking');
+      setLinks([]);
       try {
-        recognitionRef.current.start();
-      } catch (e) {}
-    } else if (!newState && recognitionRef.current) {
-      recognitionRef.current.stop();
-      if (isTouringRef.current) stopTour();
-    }
-  };
-
-  // Initialize SpeechRecognition ONCE
-  useEffect(() => {
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (SpeechRecognition) {
-      const recognition = new SpeechRecognition();
-      recognition.continuous = true;
-      recognition.interimResults = false;
-      recognition.lang = 'en-US';
-
-      recognition.onstart = () => {
-        isListeningRef.current = true;
-        setIsListening(true);
-      };
-      
-      recognition.onend = () => {
-        isListeningRef.current = false;
-        setIsListening(false);
-        // Restart if active and not speaking (keep continuous listening alive)
-        if (isActiveRef.current && !isSpeakingRef.current) {
-          try {
-            recognition.start();
-          } catch (e) {}
+        let sessionId = null;
+        try {
+          sessionId = sessionStorage.getItem(SESSION_KEY);
+        } catch {
+          // no storage: each question starts fresh
         }
-      };
-
-      recognition.onresult = (event) => {
-        const current = event.resultIndex;
-        const transcript = event.results[current][0].transcript.toLowerCase();
-        
-        console.log("Jarvis heard:", transcript);
-        handleCommand(transcript);
-      };
-
-      recognition.onerror = (event) => {
-        if (event.error === 'not-allowed') {
-          isActiveRef.current = false;
-          setIsActive(false);
+        const post = (body) =>
+          fetch(`${API}/api/chat`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        const body = { message: question, persona, region, channel: 'voice', ...(sessionId ? { sessionId } : {}) };
+        let res = await post(body);
+        if (sessionId && (res.status === 404 || res.status === 400)) {
+          delete body.sessionId;
+          res = await post(body);
         }
-      };
-
-      recognitionRef.current = recognition;
-    }
-
-    return () => {
-      if (recognitionRef.current) {
-        recognitionRef.current.stop();
+        if (res.status === 429) return say(LINES.busy);
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data?.success) throw new Error(`chat ${res.status}`);
+        try {
+          if (data.sessionId) sessionStorage.setItem(SESSION_KEY, data.sessionId);
+        } catch {
+          // ignore
+        }
+        setLinks(linksIn(data.message));
+        say(toSpeech(data.message) || LINES.aiError);
+      } catch {
+        say(LINES.aiError);
       }
-    };
-  }, []); // Empty dependency array so it's only created once!
+    },
+    [persona, region, say]
+  );
 
-  const utteranceRef = useRef(null);
+  /* ---------- commands ---------- */
 
-  const speak = (text, callback) => {
-    isSpeakingRef.current = true;
-    setIsSpeaking(true);
-
-    if (recognitionRef.current) {
-      try { recognitionRef.current.abort(); } catch (e) {} // Abort immediately stops and prevents onresult
-    }
-    
-    // Store in ref to prevent garbage collection bug in Chrome
-    const utterance = new SpeechSynthesisUtterance(text);
-    utteranceRef.current = utterance;
-    
-    if (voiceRef.current) utterance.voice = voiceRef.current;
-    utterance.rate = 0.95;
-    utterance.pitch = 0.9;
-    
-    utterance.onend = () => {
-      isSpeakingRef.current = false;
-      setIsSpeaking(false);
-      
-      if (callback) callback();
-      
-      // Resume listening if still active
-      if (isActiveRef.current && recognitionRef.current) {
-        setTimeout(() => {
-          if (!isSpeakingRef.current && !isListeningRef.current) {
-            try { recognitionRef.current.start(); } catch (e) {}
-          }
-        }, 300);
+  const handleCommand = useCallback(
+    (raw) => {
+      const transcript = raw.trim();
+      if (!transcript) return;
+      const intent = analyzeIntent(transcript.toLowerCase(), { persona });
+      if (!intent) return askAI(transcript);
+      if (intent.type === 'CONTROL') {
+        const a = intent.action;
+        if (a === 'stop') return tourRef.current ? stopTour(true) : speechRef.current?.stop();
+        if (a === 'pause') return pause();
+        if (a === 'resume') return resume();
+        if (a === 'next') return step(1);
+        if (a === 'prev') return step(-1);
       }
-    };
-    
-    // Fallback for Chrome bug where onend sometimes doesn't fire at all for very long text
-    // Not usually needed if referenced, but good practice
-    utterance.onerror = () => {
-      isSpeakingRef.current = false;
-      setIsSpeaking(false);
-    };
-    
-    synthRef.current.speak(utterance);
-  };
-
-  const handleCommand = (transcript) => {
-    if (isTouringRef.current) {
-      if (hasPhrase(transcript, 'stop') || hasPhrase(transcript, 'ruk jao')) {
-        stopTour();
-        speak("Tour stopped, sir.");
-      }
-      return;
-    }
-
-    const intent = analyzeIntent(transcript);
-
-    if (intent) {
-      if (intent.type === 'PAGE') {
-        speak(`Navigating to ${intent.name}.`, () => {
-          navigate(intent.path);
-          pendingTourRef.current = { targetId: null };
-        });
-      } 
-      else if (intent.type === 'SECTION') {
-        speak(`Focusing on ${intent.name}.`, () => {
-          if (location.pathname !== intent.path) {
+      if (tourRef.current) stopTour(false);
+      if (intent.type === 'START_TOUR') return startTour();
+      if (intent.type === 'CURRENT_CONTEXT') return explainHere();
+      if (intent.type === 'PAGE') return say(opening(intent.name), () => navigate(intent.path));
+      if (intent.type === 'SECTION') {
+        return say(opening(intent.name), () => {
+          if (window.location.pathname !== intent.path) {
             navigate(intent.path);
-            pendingTourRef.current = { targetId: intent.id };
-          } else {
-            startTour(intent.id);
-          }
+            whenPageReady(intent.path, () => explainSection(intent.id));
+          } else explainSection(intent.id);
         });
       }
-      else if (intent.type === 'CURRENT_CONTEXT' || intent.type === 'START_TOUR') {
-        speak("Initiating tour.", () => {
-          startTour();
-        });
-      }
-    } else {
-      // Fallback greeting if they just said jarvis
-      if (transcript.includes('jarvis')) {
-        const greetings = ["Yes sir?", "At your service.", "How can I help you?", "Ji sir, batayen."];
-        speak(greetings[Math.floor(Math.random() * greetings.length)]);
-      }
-    }
-  };
+    },
+    [askAI, explainHere, explainSection, navigate, pause, persona, resume, say, startTour, step, stopTour]
+  );
 
-  const startTour = (targetId = null) => {
-    isTouringRef.current = true;
-    
-    const sections = Array.from(document.querySelectorAll('.jarvis-section')).filter(el => {
-      return el.offsetParent !== null || window.getComputedStyle(el).display !== 'none';
-    });
-
-    let startIndex = 0;
-    if (targetId && targetId !== 'top') {
-      const container = document.getElementById(targetId);
-      if (container) {
-        const firstJarvisSection = container.querySelector('.jarvis-section');
-        if (firstJarvisSection) {
-          const idx = sections.indexOf(firstJarvisSection);
-          if (idx !== -1) startIndex = idx;
-        } else {
-          // If the container itself IS a jarvis section
-          if (container.classList.contains('jarvis-section')) {
-            const idx = sections.indexOf(container);
-            if (idx !== -1) startIndex = idx;
-          }
-        }
-      }
-    }
-    
-    tourIndexRef.current = startIndex;
-    nextSection();
-  };
-
-  const stopTour = () => {
-    isTouringRef.current = false;
-    synthRef.current.cancel();
-    
-    // Remove all highlights
-    document.querySelectorAll('.jarvis-section').forEach(el => {
-      gsap.to(el, { boxShadow: 'none', borderColor: 'transparent', duration: 0.5 });
-    });
-  };
-
-  const nextSection = () => {
-    if (!isTouringRef.current) return;
-
-    // Only select visible jarvis-sections
-    const sections = Array.from(document.querySelectorAll('.jarvis-section')).filter(el => {
-      return el.offsetParent !== null || window.getComputedStyle(el).display !== 'none';
-    });
-    
-    if (tourIndexRef.current >= sections.length) {
-      speak("That concludes the tour, sir. Let me know if you need anything else.");
-      stopTour();
-      return;
-    }
-
-    const currentSection = sections[tourIndexRef.current];
-    const explanation = currentSection.getAttribute('data-jarvis-explain');
-
-    // Remove highlight from previous
-    sections.forEach(el => gsap.to(el, { boxShadow: 'none', borderColor: 'transparent', duration: 0.3 }));
-
-    // Calculate robust absolute target Y to perfectly center the element
-    const rect = currentSection.getBoundingClientRect();
-    const absoluteY = rect.top + window.scrollY;
-    const targetY = absoluteY - (window.innerHeight / 2) + (rect.height / 2);
-
-    const highlightAndSpeak = () => {
-      if (!isTouringRef.current) return;
-      
-      gsap.to(currentSection, { 
-        boxShadow: '0 0 20px var(--color-accent)', 
-        borderColor: 'var(--color-accent)',
-        duration: 0.5 
-      });
-
-      speak(explanation, () => {
-        tourIndexRef.current++;
-        setTimeout(nextSection, 1000); // Pause before next section
-      });
-    };
-
-    // Check if the element is already comfortably visible in the viewport
-    const isVisible = rect.top >= 100 && rect.bottom <= (window.innerHeight - 100);
-    const isMassive = rect.height > (window.innerHeight - 200);
-    const isMassiveAndVisible = isMassive && rect.top <= 100 && rect.bottom >= (window.innerHeight - 100);
-
-    if (isVisible || isMassiveAndVisible) {
-      // Element is already visible, no need to scroll! Just highlight it.
-      highlightAndSpeak();
-    } else {
-      // Scroll securely using GSAP to prevent user interference from breaking it
-      gsap.to(window, {
-        duration: 1,
-        scrollTo: { y: targetY, autoKill: false },
-        ease: 'power3.inOut',
-        onComplete: highlightAndSpeak
-      });
-    }
-  };
-
-  // Keyboard shortcut to stop tour
+  // Latest functions for the recogniser's callbacks, which are created once
   useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape' && isTouringRef.current) {
-        stopTour();
+    api.current = { handleCommand, runStop, playSection };
+  });
+
+  /* ---------- recogniser ---------- */
+
+  useEffect(() => {
+    if (!Recognition) return;
+    const rec = new Recognition();
+    rec.continuous = true;
+    rec.interimResults = true;
+    rec.lang = prefs.lang === 'ur' ? 'ur-PK' : 'en-US';
+    rec.onstart = () => !speakingRef.current && setStatus('listening');
+    rec.onresult = (e) => {
+      const r = e.results[e.resultIndex];
+      const text = r[0].transcript;
+      setHeard({ text, final: r.isFinal });
+      if (r.isFinal) api.current.handleCommand(text);
+    };
+    rec.onerror = (e) => {
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+        micRef.current = false;
+        setMicOn(false);
+        setStatus('idle');
+        setMicNote('Microphone is blocked. Allow it from the icon in the address bar, or use the buttons.');
+      } else if (e.error === 'language-not-supported') {
+        setMicNote('This browser cannot listen in that language. Switch to English.');
       }
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+    rec.onend = () => {
+      if (micRef.current && !speakingRef.current) {
+        try {
+          rec.start();
+        } catch {
+          // restarting too fast; the next end event retries
+        }
+      } else if (!speakingRef.current) setStatus('idle');
+    };
+    recRef.current = rec;
+    if (micRef.current && !speakingRef.current) {
+      try {
+        rec.start();
+      } catch {
+        // ignore
+      }
+    }
+    return () => {
+      rec.onend = null;
+      try {
+        rec.abort();
+      } catch {
+        // ignore
+      }
+    };
+  }, [prefs.lang]);
+
+  const toggleMic = () => {
+    if (!Recognition) return;
+    const on = !micRef.current;
+    micRef.current = on;
+    setMicOn(on);
+    setMicNote('');
+    if (on) {
+      setHeard(null);
+      setStatus('listening');
+      say(LINES.hello);
+    } else {
+      stopListening();
+      if (!speakingRef.current) setStatus('idle');
+    }
+  };
+
+  /* ---------- page changes, keys, cleanup ---------- */
+
+  // Leaving the tour's page by hand ends the tour
+  useEffect(() => {
+    const t = tourRef.current;
+    if (t && t.path && pathname !== t.path) {
+      const timer = setTimeout(() => {
+        if (tourRef.current === t && window.location.pathname !== t.path) stopTour(false);
+      }, 1500);
+      return () => clearTimeout(timer);
+    }
+  }, [pathname, stopTour]);
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return;
+      if (tourRef.current) stopTour(false);
+      else speechRef.current?.stop();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [stopTour]);
+
+  useEffect(
+    () => () => {
+      speechRef.current?.stop();
+      clearTimeout(captionTimer.current);
+    },
+    []
+  );
+
+  const closeAll = () => {
+    if (tourRef.current) stopTour(false);
+    speechRef.current?.stop();
+    if (micRef.current) toggleMic();
+    setOpen(false);
+  };
+
+  /* ---------- UI ---------- */
+
+  const orbState = status === 'idle' && micOn ? 'listening' : status;
+  const statusText = {
+    idle: micOn ? 'Listening' : 'Ready',
+    listening: prefs.lang === 'ur' ? 'Listening (Urdu)…' : 'Listening… try "give me a tour"',
+    thinking: 'Thinking…',
+    speaking: 'Speaking',
+    paused: 'Paused',
+  }[status];
+  const plan = tourFor(persona);
+  const words = caption ? caption.text.split(' ') : [];
+  const spoken = caption ? Math.round(words.length * caption.progress) : 0;
+  const btn = 'flex items-center gap-2.5 w-full px-3.5 py-3 rounded-2xl bg-white/[0.06] hover:bg-white/[0.12] text-left text-[0.9375rem] text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60';
+  const iconBtn = 'w-10 h-10 grid place-items-center rounded-full bg-white/[0.08] hover:bg-white/[0.16] text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 disabled:opacity-30';
+  const progress = tour ? ((tour.stop - 1 + (tour.secs ? tour.sec / tour.secs : 0)) / tour.stops) * 100 : 0;
 
   return (
-    <div className="fixed bottom-44 left-4 md:bottom-24 md:left-8 z-[9000] flex flex-col gap-2 items-center">
-      {isActive && (
-        <div className="bg-[var(--color-elevated)] border border-[var(--color-border-subtle)] px-3 py-1.5 rounded-full text-xs font-meta tracking-wider shadow-lg flex items-center gap-2 mb-2 animate-in fade-in slide-in-from-bottom-2">
-          {isSpeaking ? (
-            <>
-              <div className="flex gap-0.5">
-                <span className="w-1 h-3 bg-[var(--color-accent)] rounded-full animate-[pulse_0.5s_ease-in-out_infinite]"></span>
-                <span className="w-1 h-4 bg-[var(--color-accent)] rounded-full animate-[pulse_0.5s_ease-in-out_0.2s_infinite]"></span>
-                <span className="w-1 h-2 bg-[var(--color-accent)] rounded-full animate-[pulse_0.5s_ease-in-out_0.4s_infinite]"></span>
-              </div>
-              <span className="text-[var(--color-text-primary)]">JARVIS SPEAKING</span>
-            </>
-          ) : isListening ? (
-            <>
-              <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse"></div>
-              <span className="text-[var(--color-text-primary)]">LISTENING...</span>
-            </>
-          ) : (
-            <>
-              <div className="w-2 h-2 rounded-full bg-yellow-500"></div>
-              <span className="text-[var(--color-text-secondary)]">STANDBY</span>
-            </>
-          )}
+    <>
+      {/* Captions */}
+      {prefs.captions && (caption || (heard && micOn)) && (
+        <div className="fixed z-[8990] left-1/2 -translate-x-1/2 top-20 md:top-auto md:bottom-14 w-[min(620px,calc(100vw-2rem))] pointer-events-none" aria-hidden="true">
+          <div className="jv-pop rounded-2xl bg-[#0b0b0d]/85 backdrop-blur-md text-white px-5 py-3.5 shadow-2xl border border-white/10">
+            {heard && micOn && !caption && (
+              <p className="text-sm text-white/60">
+                <span className="font-meta text-[0.6875rem] tracking-[0.18em] text-white/40 mr-2">YOU</span>
+                {heard.text}
+              </p>
+            )}
+            {caption && (
+              <p className="text-[1.0625rem] md:text-lg leading-snug" dir="auto">
+                <span className="font-meta text-[0.6875rem] tracking-[0.18em] text-[var(--color-accent)] mr-2 align-middle">JARVIS</span>
+                {words.map((w, i) => (
+                  <span key={i} className={`transition-colors duration-200 ${i < spoken ? 'text-white' : 'text-white/35'}`}>
+                    {w}{' '}
+                  </span>
+                ))}
+              </p>
+            )}
+          </div>
         </div>
       )}
+      {/* Screen readers get each spoken line once */}
+      <p className="sr-only" aria-live="polite">{caption?.progress >= 1 ? caption.text : ''}</p>
 
-      <Magnetic>
+      <div className="fixed bottom-44 left-4 md:bottom-24 md:left-8 z-[9000] flex flex-col items-start gap-3">
+        {open && (
+          <div role="dialog" aria-label="Jarvis voice guide" className="jv-pop w-[min(340px,calc(100vw-2rem))] rounded-3xl bg-[#0b0b0d]/95 backdrop-blur-xl text-white border border-white/10 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.6)] overflow-hidden">
+            <div className="relative px-5 pt-5 pb-4">
+              <div className="pointer-events-none absolute -top-20 -left-10 w-56 h-56 rounded-full opacity-40 blur-3xl" style={{ background: 'var(--color-accent)' }} />
+              <div className="relative flex items-center gap-3">
+                <JarvisOrb state={orbState} size={44} />
+                <div className="flex-1 min-w-0">
+                  <p className="font-display text-lg leading-tight">Jarvis</p>
+                  <p className="text-xs text-white/55 truncate">{statusText}</p>
+                </div>
+                <button onClick={closeAll} className="p-2 rounded-full text-white/50 hover:text-white hover:bg-white/10" aria-label="Close Jarvis and stop">
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            <div className="px-4 pb-4 space-y-2.5">
+              {tour ? (
+                <div className="rounded-2xl bg-white/[0.06] p-4">
+                  <div className="flex items-baseline justify-between text-xs text-white/60 mb-2">
+                    <span className="text-white">{tour.label}</span>
+                    <span>
+                      {tour.page} · {tour.secs ? `${tour.sec} of ${tour.secs}` : '…'}
+                    </span>
+                  </div>
+                  <div className="h-1 rounded-full bg-white/10 overflow-hidden mb-4">
+                    <div className="h-full rounded-full bg-[var(--color-accent)] transition-[width] duration-500" style={{ width: `${progress}%` }} />
+                  </div>
+                  <div className="flex items-center justify-center gap-3">
+                    <button className={iconBtn} onClick={() => step(-1)} aria-label="Previous section">
+                      <SkipBack className="w-4 h-4" />
+                    </button>
+                    {status === 'paused' ? (
+                      <button className={`${iconBtn} !w-12 !h-12 !bg-white !text-black`} onClick={resume} aria-label="Resume">
+                        <Play className="w-5 h-5" />
+                      </button>
+                    ) : (
+                      <button className={`${iconBtn} !w-12 !h-12 !bg-white !text-black`} onClick={pause} disabled={status !== 'speaking'} aria-label="Pause">
+                        <Pause className="w-5 h-5" />
+                      </button>
+                    )}
+                    <button className={iconBtn} onClick={() => step(1)} aria-label="Next section">
+                      <SkipForward className="w-4 h-4" />
+                    </button>
+                    <button className={iconBtn} onClick={() => stopTour(true)} aria-label="Stop the tour">
+                      <Square className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <button className={btn} onClick={startTour}>
+                    <MapIcon className="w-4 h-4 text-[var(--color-accent)]" />
+                    <span className="flex-1">{tourDone ? 'Take the tour again' : `Give me a tour`}</span>
+                    <span className="text-xs text-white/40">{plan.label}</span>
+                  </button>
+                  <button className={btn} onClick={explainHere}>
+                    <Sparkles className="w-4 h-4 text-[var(--color-accent)]" />
+                    Explain this section
+                  </button>
+                  {Recognition ? (
+                    <button className={`${btn} ${micOn ? '!bg-[var(--color-accent)]/25 ring-1 ring-[var(--color-accent)]/60' : ''}`} onClick={toggleMic} aria-pressed={micOn}>
+                      {micOn ? <MicOff className="w-4 h-4 text-[var(--color-accent)]" /> : <Mic className="w-4 h-4 text-[var(--color-accent)]" />}
+                      <span className="flex-1">{micOn ? 'Stop listening' : 'Talk to me'}</span>
+                      <span className="text-xs text-white/40">ask anything</span>
+                    </button>
+                  ) : (
+                    <p className="px-1 text-xs text-white/50">Voice commands need Chrome or Edge. The buttons work everywhere.</p>
+                  )}
+                  <button className={btn} onClick={() => window.dispatchEvent(new CustomEvent('open-chat'))}>
+                    <MessageCircle className="w-4 h-4 text-[var(--color-accent)]" />
+                    Ask in the chat instead
+                  </button>
+                </>
+              )}
+
+              {tourDone && !tour && (
+                <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="block text-center px-4 py-3 rounded-2xl bg-[var(--color-accent)] text-white text-[0.9375rem] hover:opacity-90">
+                  Message Ahmed on WhatsApp
+                </a>
+              )}
+
+              {links.length > 0 && !tour && (
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {links.map((l) => (
+                    <button
+                      key={l.url}
+                      onClick={() => (l.url.startsWith('/') ? navigate(l.url) : window.open(l.url, '_blank', 'noopener'))}
+                      className="px-3 py-1.5 rounded-full border border-white/15 text-xs text-white/80 hover:text-white hover:border-white/40"
+                    >
+                      {l.label} →
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {micNote && <p className="px-1 text-xs text-amber-300/90">{micNote}</p>}
+
+              <div className="flex items-center justify-between pt-2 border-t border-white/10">
+                <button
+                  onClick={() => savePrefs({ ...prefs, captions: !prefs.captions })}
+                  className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs ${prefs.captions ? 'text-white bg-white/10' : 'text-white/45 hover:text-white'}`}
+                  aria-pressed={prefs.captions}
+                >
+                  <Captions className="w-3.5 h-3.5" /> Captions
+                </button>
+                {Recognition && (
+                  <div className="flex items-center gap-1 rounded-full bg-white/[0.06] p-0.5 text-xs" role="group" aria-label="Listening language">
+                    {[
+                      ['en', 'EN'],
+                      ['ur', 'اردو'],
+                    ].map(([id, label]) => (
+                      <button
+                        key={id}
+                        onClick={() => {
+                          savePrefs({ ...prefs, lang: id });
+                          setMicNote(id === 'ur' && !hasUrduVoice() ? 'Urdu answers show as captions; this device has no Urdu voice.' : '');
+                        }}
+                        className={`px-2.5 py-1 rounded-full ${prefs.lang === id ? 'bg-white text-black' : 'text-white/60 hover:text-white'}`}
+                        aria-pressed={prefs.lang === id}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
         <button
-          onClick={toggleActive}
-          className={`w-12 h-12 rounded-full border shadow-lg flex items-center justify-center transition-all duration-300 focus:outline-none group ${
-            isActive 
-              ? 'bg-[var(--color-accent)] border-[var(--color-accent)] text-white' 
-              : 'bg-[var(--color-elevated)] border-[var(--color-border-strong)] text-[var(--color-text-primary)] hover:border-[var(--color-accent)]'
-          }`}
-          aria-label={isActive ? 'Deactivate Jarvis' : 'Activate Jarvis'}
-          data-cursor={isActive ? 'DEACTIVATE JARVIS' : 'ACTIVATE JARVIS'}
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          aria-label={open ? 'Hide Jarvis panel' : 'Open Jarvis, the voice guide'}
+          data-cursor="JARVIS"
+          className="group flex items-center gap-2.5 pl-1.5 pr-1.5 md:pr-4 py-1.5 rounded-full bg-[#0b0b0d] text-white border border-white/10 shadow-[0_12px_30px_-10px_rgba(0,0,0,0.5)] hover:border-white/25 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
         >
-          {isActive ? (
-            <Bot className="w-5 h-5 animate-pulse" />
-          ) : (
-            <Bot className="w-5 h-5 text-[var(--color-text-secondary)] group-hover:text-[var(--color-text-primary)] transition-colors" />
-          )}
+          <JarvisOrb state={orbState} size={36} />
+          <span className="hidden md:flex flex-col items-start leading-tight">
+            <span className="text-sm font-medium">Jarvis</span>
+            <span className="text-[0.6875rem] text-white/50">{tour ? `${tour.label} · ${tour.page}` : status === 'idle' && !micOn ? 'Voice guide' : statusText}</span>
+          </span>
         </button>
-      </Magnetic>
-    </div>
+      </div>
+    </>
   );
 };

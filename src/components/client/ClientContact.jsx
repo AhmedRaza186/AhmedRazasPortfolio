@@ -56,7 +56,7 @@ export const ClientContact = () => {
   const input = 'w-full rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-canvas)] px-4 py-3 font-body text-[15px] text-[var(--color-text-primary)] placeholder:text-[var(--color-text-secondary)]/60 focus:outline-none focus:border-[var(--color-accent)] transition-colors';
 
   return (
-    <section id="contact" className="py-20 md:py-32 bg-[var(--color-canvas)] border-t border-[var(--color-border-subtle)]">
+    <section data-jarvis-explain="Answer three quick questions and WhatsApp opens with your message already written, so you only press send." id="contact" className="jarvis-section py-20 md:py-32 bg-[var(--color-canvas)] border-t border-[var(--color-border-subtle)]">
       <div className="max-w-[1400px] mx-auto px-5 md:px-10 grid lg:grid-cols-12 gap-12 lg:gap-16 items-start">
         <div className="lg:col-span-5 lg:sticky lg:top-32">
           <div className="text-meta text-[var(--color-text-secondary)] flex items-center gap-3 mb-5">

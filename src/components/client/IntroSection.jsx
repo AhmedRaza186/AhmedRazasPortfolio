@@ -106,7 +106,7 @@ export const IntroSection = () => {
   const live = state === 'playing' || state === 'paused';
 
   return (
-    <section ref={ref} id="about" className="py-20 md:py-32 bg-[var(--color-canvas)] border-t border-[var(--color-border-subtle)] overflow-x-clip">
+    <section data-jarvis-explain="Ahmed is a full-stack developer from Karachi. He builds the software businesses run on, and he likes to meet the people he builds it for." ref={ref} id="about" className="jarvis-section py-20 md:py-32 bg-[var(--color-canvas)] border-t border-[var(--color-border-subtle)] overflow-x-clip">
       <div className="max-w-[1400px] mx-auto px-5 md:px-10 grid lg:grid-cols-12 gap-14 lg:gap-12 items-center">
         {/* Copy */}
         <div className="lg:col-span-4">

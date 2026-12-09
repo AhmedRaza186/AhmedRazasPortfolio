@@ -109,7 +109,7 @@ export const PricingSection = () => {
   }, [r.id]);
 
   return (
-    <section ref={ref} id="pricing" className="py-20 md:py-32 bg-[var(--color-canvas)] border-t border-[var(--color-border-subtle)]">
+    <section data-jarvis-explain="These are Ahmed's starting prices for websites, AI assistants and custom software. The final number depends on what you need, and you get a fixed quote before anything starts." ref={ref} id="pricing" className="jarvis-section py-20 md:py-32 bg-[var(--color-canvas)] border-t border-[var(--color-border-subtle)]">
       <div className="max-w-[1400px] mx-auto px-5 md:px-10">
         {/* Header */}
         <div className="grid lg:grid-cols-12 gap-8 lg:gap-6 items-end mb-12 md:mb-16">

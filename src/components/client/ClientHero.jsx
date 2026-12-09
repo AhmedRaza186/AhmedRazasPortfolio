@@ -155,7 +155,7 @@ export const ClientHero = () => {
   const prev = turn > 0 ? (turn - 1) % WORDS.length : -1;
 
   return (
-    <section ref={ref} className="relative min-h-[calc(100svh-80px)] flex items-center pb-16 overflow-x-clip">
+    <section data-jarvis-explain="Ahmed builds the website your customers see, the dashboard your team runs on, and the AI assistant that answers at 3 a.m., for shops, brands and companies in Pakistan and abroad." ref={ref} className="jarvis-section relative min-h-[calc(100svh-80px)] flex items-center pb-16 overflow-x-clip">
       <div className="max-w-[1400px] w-full mx-auto px-5 md:px-10 grid lg:grid-cols-12 gap-14 lg:gap-8 items-center">
         {/* Copy */}
         <div className="lg:col-span-7 relative z-10">

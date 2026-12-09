@@ -1,0 +1,882 @@
+[
+  {
+    "key": "3ddbe00e",
+    "text": "Hi, I'm Jarvis, Ahmed's voice guide. Ask me anything about his work, or say: give me a tour."
+  },
+  {
+    "key": "405a8978",
+    "text": "Hi, I'm Jarvis, Ahmed's voice guide. Use the buttons to take a tour or have a section explained."
+  },
+  {
+    "key": "d17e1dbd",
+    "text": "That's the tour. Ask me anything, or message Ahmed on WhatsApp to start a project."
+  },
+  {
+    "key": "d94559dd",
+    "text": "Okay, stopping."
+  },
+  {
+    "key": "8395718b",
+    "text": "There's no guided note for this part of the page yet. Ask me a question about it instead."
+  },
+  {
+    "key": "6838c03c",
+    "text": "Sorry, I couldn't get an answer right now. Please try the chat instead."
+  },
+  {
+    "key": "5703b9e7",
+    "text": "I'm getting a lot of questions right now. Please try again in a minute."
+  },
+  {
+    "key": "e57f1650",
+    "text": "Opening Home."
+  },
+  {
+    "key": "e2a07d3a",
+    "text": "Opening Work."
+  },
+  {
+    "key": "eb40d5d0",
+    "text": "Opening Work Archive."
+  },
+  {
+    "key": "5ddbd955",
+    "text": "Opening Experience."
+  },
+  {
+    "key": "ac4231dd",
+    "text": "Opening Achievements."
+  },
+  {
+    "key": "be3addf7",
+    "text": "Opening Journey."
+  },
+  {
+    "key": "6c65d163",
+    "text": "Opening Writing."
+  },
+  {
+    "key": "8ca6bcc7",
+    "text": "Opening Contact."
+  },
+  {
+    "key": "2b7485c0",
+    "text": "Opening About."
+  },
+  {
+    "key": "2b064336",
+    "text": "Opening Expertise."
+  },
+  {
+    "key": "c6abe4b5",
+    "text": "Opening Selected Work."
+  },
+  {
+    "key": "a56cbc65",
+    "text": "Opening Introduction."
+  },
+  {
+    "key": "bb073aa9",
+    "text": "Opening Pricing."
+  },
+  {
+    "key": "a63805dd",
+    "text": "Next, the Home page."
+  },
+  {
+    "key": "daf751cf",
+    "text": "Next, the Work page."
+  },
+  {
+    "key": "a07096ba",
+    "text": "Next, the Experience page."
+  },
+  {
+    "key": "d919d052",
+    "text": "Next, the Achievements page."
+  },
+  {
+    "key": "605af8bc",
+    "text": "Next, the Journey page."
+  },
+  {
+    "key": "84baa430",
+    "text": "Next, the Writing page."
+  },
+  {
+    "key": "7b0b280c",
+    "text": "Next, the Contact page."
+  },
+  {
+    "key": "fbee400e",
+    "text": "Here's what Ahmed can build for your business. I'll keep it short."
+  },
+  {
+    "key": "05303346",
+    "text": "Here's a quick look at Ahmed's experience, his work, and his certificates."
+  },
+  {
+    "key": "ee5a5d00",
+    "text": "Let's look at how Ahmed builds: his stack first, then the projects."
+  },
+  {
+    "key": "9e4b0967",
+    "text": "Let's take a quick tour of Ahmed's portfolio."
+  },
+  {
+    "key": "477462ec",
+    "text": "Ahmed builds the website your customers see, the dashboard your team runs on, and the AI assistant that answers at 3 a.m., for shops, brands and companies in Pakistan and abroad."
+  },
+  {
+    "key": "4c6ad7ca",
+    "text": "Ahmed is a full-stack developer from Karachi. He builds the software businesses run on, and he likes to meet the people he builds it for."
+  },
+  {
+    "key": "192617df",
+    "text": "Every channel on this TV is a real site Ahmed built. Click around inside the screen, or change the channel with the arrows."
+  },
+  {
+    "key": "307306fa",
+    "text": "These reels show Ahmed's builds, filmed as they happened."
+  },
+  {
+    "key": "32753876",
+    "text": "These are Ahmed's starting prices for websites, AI assistants and custom software. The final number depends on what you need, and you get a fixed quote before anything starts."
+  },
+  {
+    "key": "23236988",
+    "text": "Ahmed works in four steps, and at every one of them you know what is happening and what it costs."
+  },
+  {
+    "key": "7abed452",
+    "text": "Answer three quick questions and WhatsApp opens with your message already written, so you only press send."
+  },
+  {
+    "key": "f90582d3",
+    "text": "Ahmed builds digital products from idea to deployment. He is a Full Stack Developer based in Karachi, Pakistan."
+  },
+  {
+    "key": "32fb3e2c",
+    "text": "You can view his work, get in touch via WhatsApp, or download his CV."
+  },
+  {
+    "key": "4f97fa9f",
+    "text": "This is a portrait of Ahmed Raza."
+  },
+  {
+    "key": "9367563e",
+    "text": "This is the About Section. Ahmed's philosophy is that he doesn't start with the code, he starts with the problem."
+  },
+  {
+    "key": "4e648a42",
+    "text": "First comes Product Thinking. Before building, he tries to understand the user, the business goal, and what actually needs to exist."
+  },
+  {
+    "key": "9c78ac78",
+    "text": "Then comes Engineering. He turns that understanding into clean logic using Node.js, robust REST APIs with Express, and scalable data systems with MongoDB."
+  },
+  {
+    "key": "b2ceae87",
+    "text": "Step 01. UNDERSTAND. Find the real problem."
+  },
+  {
+    "key": "3ba3c696",
+    "text": "Step 02. DECIDE. Define what matters."
+  },
+  {
+    "key": "406d5bcf",
+    "text": "Step 03. BUILD. Turn the idea into a product."
+  },
+  {
+    "key": "6935244a",
+    "text": "Step 04. TEST. Find what breaks."
+  },
+  {
+    "key": "52d0ecf4",
+    "text": "Step 05. SHIP. Put it in the real world."
+  },
+  {
+    "key": "3298e0db",
+    "text": "Step 06. REFINE. Improve what actually matters."
+  },
+  {
+    "key": "af40f305",
+    "text": "This is the Selected Works section, showcasing Ahmed's products and experiments across AI, automation, commerce, and full-stack development."
+  },
+  {
+    "key": "bab7754a",
+    "text": "Selected Project 1: Graymat. My full-time work at IDM Pakistan: Graymat, the operations platform for cash-on-delivery brands that runs Elyscents across six countries — orders, warehouse, couriers, ads and finance."
+  },
+  {
+    "key": "9ddc448b",
+    "text": "Selected Project 2: Chota Boss OS. A complete internal operating system for a trading company: sales, inventory, procurement, finance, team and reports with role-based access, an AI executive assistant, Shopify and WhatsApp integrations, and a luxury storefront."
+  },
+  {
+    "key": "4dcb49b9",
+    "text": "Selected Project 3: TandemBridge. A local orchestrator that turns one project description into a working app, built by a team of AI coding agents — plan, build, review and commit, with live progress and phone alerts."
+  },
+  {
+    "key": "97861aa4",
+    "text": "Selected Project 4: Auto-QA. AI-powered testing platform that analyzes GitHub repositories, generates intelligent test cases, creates Playwright automation scripts, executes them, and turns execution logs into human-readable reports."
+  },
+  {
+    "key": "b5d096ae",
+    "text": "Selected Project 5: TradeSift. AI-powered trade compliance platform focused on verifying and cross-checking information across trade documents before data entry."
+  },
+  {
+    "key": "190d8ba9",
+    "text": "Selected Project 6: GoldenKey Estates. Full-stack real estate platform focused on property discovery, communication, and real-time interaction."
+  },
+  {
+    "key": "4c917e55",
+    "text": "You can click here to view all projects in the archive."
+  },
+  {
+    "key": "417459ac",
+    "text": "This is the Expertise Section. Ahmed builds interfaces that feel simple, and systems that aren't."
+  },
+  {
+    "key": "e400b6b2",
+    "text": "Expertise 01: FRONTEND ENGINEERING. Building responsive, highly interactive interfaces with React and the MERN stack, focusing on accessibility and visual detail.. Technologies include React, JavaScript, TypeScript, HTML, CSS, Tailwind CSS, GSAP."
+  },
+  {
+    "key": "ed702967",
+    "text": "Expertise 02: BACKEND & APIs. Designing clean architecture and practical REST APIs with Node.js and Express that securely power real products.. Technologies include Node.js, Express.js, REST APIs, Authentication, API Integration."
+  },
+  {
+    "key": "ef9793fa",
+    "text": "Expertise 03: DATABASE & ARCHITECTURE. Working across relational and document databases while keeping data models and application architecture maintainable.. Technologies include MongoDB, PostgreSQL, Prisma, Drizzle ORM, Mongoose, Neon."
+  },
+  {
+    "key": "185652ea",
+    "text": "Expertise 04: AI & AUTOMATION. Exploring practical ways to use AI and automation to reduce repetitive work and improve product workflows.. Technologies include Gemini, AI Agents, Playwright, Test Automation, Workflow Automation."
+  },
+  {
+    "key": "f12528eb",
+    "text": "Expertise 05: DEVELOPMENT WORKFLOW. Taking projects from development through testing, version control and deployment.. Technologies include Git, GitHub, Postman, Vercel, Railway, VS Code."
+  },
+  {
+    "key": "802e13e5",
+    "text": "This is Ahmed's laptop. Every project he has built is an app on it, and most of them run live in their windows."
+  },
+  {
+    "key": "d0ce57a2",
+    "text": "Project: Graymat. My full-time work at IDM Pakistan: Graymat, the operations platform for cash-on-delivery brands that runs Elyscents across six countries — orders, warehouse, couriers, ads and finance."
+  },
+  {
+    "key": "37e6d73a",
+    "text": "Project: Chota Boss OS. A complete internal operating system for a trading company: sales, inventory, procurement, finance, team and reports with role-based access, an AI executive assistant, Shopify and WhatsApp integrations, and a luxury storefront."
+  },
+  {
+    "key": "cf645d87",
+    "text": "Project: TandemBridge. A local orchestrator that turns one project description into a working app, built by a team of AI coding agents — plan, build, review and commit, with live progress and phone alerts."
+  },
+  {
+    "key": "64836f01",
+    "text": "Project: Auto-QA. AI-powered testing platform that analyzes GitHub repositories, generates intelligent test cases, creates Playwright automation scripts, executes them, and turns execution logs into human-readable reports."
+  },
+  {
+    "key": "ac337c52",
+    "text": "Project: TradeSift. AI-powered trade compliance platform focused on verifying and cross-checking information across trade documents before data entry."
+  },
+  {
+    "key": "121dff4e",
+    "text": "Project: GoldenKey Estates. Full-stack real estate platform focused on property discovery, communication, and real-time interaction."
+  },
+  {
+    "key": "3fca6e43",
+    "text": "Project: Oral Max. A cinematic product site redesign for the Oral Max Sonic PRO toothbrush, with 3D scenes, scroll-driven storytelling and a mobile-optimised experience."
+  },
+  {
+    "key": "6f66a804",
+    "text": "Project: PicThroughCode. Turns your photo into a living ASCII portrait that blinks and follows your cursor, then exports it as one HTML file or a 9:16 reel — free, no AI, runs fully in the browser."
+  },
+  {
+    "key": "1021ba0b",
+    "text": "Project: Perfume AI Assistant. An AI shopping assistant for a perfume store: customers chat in English or Roman Urdu to find a fragrance, with an admin panel behind it."
+  },
+  {
+    "key": "a4121901",
+    "text": "Project: User Management System. Full-stack community management application with authentication, OTP verification, profile management, image uploads, search, filtering, and a dynamic member dashboard."
+  },
+  {
+    "key": "2571d0db",
+    "text": "Project: VIP Setup. A premium portfolio/demo project showcasing highly interactive frontend architecture and smooth animations."
+  },
+  {
+    "key": "306c72a1",
+    "text": "Project: Noir Cafe & Pizzeria. An immersive, highly animated web experience designed for a premium cafe and pizzeria using 3D elements and advanced scrolling."
+  },
+  {
+    "key": "9d0440eb",
+    "text": "Project: Quizify. Built a stateful quiz engine featuring robust Firebase authentication, secure real-time score synchronization, and a custom responsive UI architecture."
+  },
+  {
+    "key": "635c93cd",
+    "text": "Project: HealthMate. A health tracking web app to monitor daily habits, BMI, and wellness goals."
+  },
+  {
+    "key": "241ebd9a",
+    "text": "Project: Roll Clash. A 2-player dice game with score tracking, animations, and a leaderboard using HTML, CSS & JS."
+  },
+  {
+    "key": "447b286a",
+    "text": "Project: Guess My Number. \"Guess My Number\" is a fun, interactive number guessing game where you try to guess a randomly generated number and earn points for each round."
+  },
+  {
+    "key": "ff070f86",
+    "text": "Project: Tic Tac Toe. A lightweight Tic Tac Toe game made with HTML, CSS, and JS featuring player vs player, player vs computer, and popup-based results."
+  },
+  {
+    "key": "eb4bab4e",
+    "text": "Project: Eat U Crave. A modern ecommerce storefront for food lovers - discover what you prefer and order with ease."
+  },
+  {
+    "key": "b87eaa39",
+    "text": "Project: Buy You Want. Buy You Want is a responsive e-commerce website built using HTML, CSS, and JavaScript. It features a dynamic add-to-cart system with real-time updates and automatic price calculations."
+  },
+  {
+    "key": "602eb05a",
+    "text": "Project: LinkUp. Engineered a comprehensive local-storage state management system with full CRUD operations, mock authentication workflows, and dynamic theme switching."
+  },
+  {
+    "key": "bd241515",
+    "text": "Project: Luxurs.. Luxurs. represents luxury, power, and motion in one seamless experience. Built to showcase premium car brands with cinematic visuals and immersive effects."
+  },
+  {
+    "key": "249d0e34",
+    "text": "Project: FakeStore. A modern e-commerce web app built using Fake Store API, featuring dynamic product loading, a localStorage-based cart system, and quantity management."
+  },
+  {
+    "key": "685c140d",
+    "text": "Project: Forkify. Forkify is a responsive recipe finder web app that allows users to search and explore over 1M recipes using an API with detailed recipe views and smooth navigation."
+  },
+  {
+    "key": "1345b9d0",
+    "text": "Project: NewsWave. A dynamic news web app built with JavaScript and APIs, featuring real-time news fetching, category-based filtering, search functionality, and a fully responsive UI."
+  },
+  {
+    "key": "acfa959b",
+    "text": "Project: Atmos. A mini weather app built using the OpenWeather API that fetches real-time data, handles API errors, and displays live weather updates."
+  },
+  {
+    "key": "421417d1",
+    "text": "Next building. Under construction."
+  },
+  {
+    "key": "49cd1820",
+    "text": "Reserved. For the next one."
+  },
+  {
+    "key": "5dc01cff",
+    "text": "This is Ahmed's Journey, told as a climb: from visual design at the foot of the mountain, through AI and automation, toward a summit called success that Ahmed hasn't reached yet."
+  },
+  {
+    "key": "29dd9274",
+    "text": "The summit: Success. Not there yet, still climbing."
+  },
+  {
+    "key": "26a405ca",
+    "text": "Ahmed is still figuring things out, but the direction is becoming clearer: build useful products, understand the systems behind them, and use technology to solve real problems."
+  },
+  {
+    "key": "2af729be",
+    "text": "This is the Contact page. Ahmed is calling: accept to see every way to reach him, or leave a message."
+  },
+  {
+    "key": "ed633cfa",
+    "text": "This is the Writing section: a notebook of Ahmed's thoughts, learnings and technical articles. Turn the pages to read."
+  },
+  {
+    "key": "6164e5d2",
+    "text": "This is Graymat, a Professional Work / Full Stack / AI project from 2026. My full-time work at IDM Pakistan: Graymat, the operations platform for cash-on-delivery brands that runs Elyscents across six countries — orders, warehouse, couriers, ads and finance."
+  },
+  {
+    "key": "9154e28a",
+    "text": "The Problem: A cash-on-delivery brand runs on dozens of moving parts — orders from several stores, warehouses, local couriers in each country, ad platforms and cash reconciliation. Background work had grown into shared jobs where one client's failure could stall everyone, and ad spend could not be tied back to delivered orders."
+  },
+  {
+    "key": "da409838",
+    "text": "The Solution: Graymat is a multi-tenant platform built with Next.js, TypeScript, PostgreSQL and Drizzle. My work spans the job pipeline, ad attribution, warehouse tooling, courier and POS integrations, and the public graymat.ai website — including an AI-agent setup (MCP) so merchants can connect their store data to Claude or ChatGPT."
+  },
+  {
+    "key": "33b3331a",
+    "text": "The Approach: Work in small, verifiable changes on a live multi-tenant system: isolate each client's work, run new code in shadow next to the old path before switching, and make every failure visible to the team instead of silent."
+  },
+  {
+    "key": "fc849e68",
+    "text": "Feature 1: Per-client job pipeline. Moved 20+ background jobs to a per-client pipeline with shadow runs, locks and failure alerts, so one tenant's problem no longer blocks the others."
+  },
+  {
+    "key": "47a75ce6",
+    "text": "Feature 2: Ad attribution. Built Meta and TikTok ad attribution that ties ad spend to real, delivered cash-on-delivery orders."
+  },
+  {
+    "key": "bf911887",
+    "text": "Feature 3: Warehouse & POS. Warehouse return scanning and point-of-sale flows for day-to-day operations."
+  },
+  {
+    "key": "d7932009",
+    "text": "Feature 4: Courier integrations. Integrated a Saudi courier into the shipping flow alongside existing carriers."
+  },
+  {
+    "key": "2a1b1062",
+    "text": "Feature 5: graymat.ai + MCP. Own the graymat.ai website, including an MCP setup so merchants connect through Claude or ChatGPT."
+  },
+  {
+    "key": "2cb8bb09",
+    "text": "Built with Next.js, TypeScript, PostgreSQL, Drizzle ORM, Node.js, MCP, Meta Ads API, TikTok Ads API. Ahmed's role: Full Stack Engineer (IDM Pakistan)."
+  },
+  {
+    "key": "a7e31da3",
+    "text": "The Outcome: A more reliable platform running a brand across six countries, with per-client isolation for background work, ad spend tied to delivered orders, and a website merchants can query through AI assistants."
+  },
+  {
+    "key": "1f6adba5",
+    "text": "This is Chota Boss OS, a Full Stack / Business Software / AI project from 2026. A complete internal operating system for a trading company: sales, inventory, procurement, finance, team and reports with role-based access, an AI executive assistant, Shopify and WhatsApp integrations, and a luxury storefront."
+  },
+  {
+    "key": "e3c76dc6",
+    "text": "The Problem: Small and mid-sized Pakistani trading businesses run sales, stock, suppliers and cash across WhatsApp chats, spreadsheets and a Shopify admin. Nobody has one honest view of today's sales, low stock, unpaid orders or pending expenses."
+  },
+  {
+    "key": "6c42d2ff",
+    "text": "The Solution: A REST API (Express, Prisma, PostgreSQL) with a React + TypeScript dashboard covering orders (capture → confirm → pack → ship → deliver, returns and COD payments), products with variants and per-warehouse stock, suppliers and goods receipts, expenses with approvals, invoices and a simple journal, team tasks and reports. A separate luxury storefront sells through the same backend."
+  },
+  {
+    "key": "4b24cd3a",
+    "text": "The Approach: Designed it as a modular monolith with a written PRD, architecture, database design and API contract first, then built each department as its own module behind session-cookie auth and a permission matrix. I directed the build with an AI-agent workflow (backend and frontend agents working against the same contract) and reviewed, audited and tested every phase."
+  },
+  {
+    "key": "b9122803",
+    "text": "Feature 1: Role-based access. Owner, Manager, Sales, Inventory and Finance roles with a full permission matrix and an audit log."
+  },
+  {
+    "key": "2388ba6c",
+    "text": "Feature 2: Boss AI. A Gemini-powered executive assistant that answers questions from authorised backend data using read-only tools, and never writes without confirmation."
+  },
+  {
+    "key": "a22d7e1f",
+    "text": "Feature 3: Shopify integration. Live-verified Shopify connection: catalog and 60-day order import, location mapping and 8 webhooks, with write actions kept in dry-run until the owner approves."
+  },
+  {
+    "key": "2f9b6d19",
+    "text": "Feature 4: WhatsApp agent. WhatsApp Business Cloud API integration for order and customer conversations."
+  },
+  {
+    "key": "edb41874",
+    "text": "Feature 5: Luxury storefront. A React storefront with GSAP scroll motion, Lenis, an English ↔ Roman Urdu toggle and checkout connected to the OS's public store API."
+  },
+  {
+    "key": "36b32fdf",
+    "text": "Feature 6: Tested & audited. 393 automated tests, isolated integration tests on real PostgreSQL, a least-privilege database role, and documented security audits."
+  },
+  {
+    "key": "45c4788a",
+    "text": "Built with React, TypeScript, Node.js, Express.js, Prisma, PostgreSQL, Gemini AI, Shopify API, WhatsApp Cloud API, Vitest. Ahmed's role: Full Stack Developer & Product Owner."
+  },
+  {
+    "key": "ba6bb0cc",
+    "text": "The Outcome: A realistic, working business operating system — dashboard, storefront, AI assistant and integrations — built as the software for a short-form video series about building software for \"Chota Boss\"."
+  },
+  {
+    "key": "26de9c12",
+    "text": "This is TandemBridge, a AI / Developer Tools project from 2026. A local orchestrator that turns one project description into a working app, built by a team of AI coding agents — plan, build, review and commit, with live progress and phone alerts."
+  },
+  {
+    "key": "df6d0b6e",
+    "text": "The Problem: One AI agent working alone on a whole app drifts: it forgets the API it wrote an hour ago, rewrites files it should not touch, says \"done\" when the build is broken, and burns through a plan's limits."
+  },
+  {
+    "key": "94faf630",
+    "text": "The Solution: A manager agent turns the idea into a 4–7 step plan you approve. The orchestrator writes the project's rule files (API contract, backend rules, design and craft rules), hands each step to a builder agent, runs the verify commands itself, commits each finished step to its own git branch, and sends review defects back for up to two fix rounds."
+  },
+  {
+    "key": "d694d9fd",
+    "text": "The Approach: Split the work into small steps with a clear owner, a list of files each step may change, and commands that must pass before anything is committed. Agents talk through a shared API contract, not through memory."
+  },
+  {
+    "key": "3b5b7f04",
+    "text": "Feature 1: Multi-agent workflow. Backend, frontend and reviewer agents work against one API contract and can ask each other questions."
+  },
+  {
+    "key": "cf92b048",
+    "text": "Feature 2: Guard rails. Folder ownership per step, limited commands per agent, its own bridge/<id> branch, and verify commands run by the orchestrator — never pushes or deploys."
+  },
+  {
+    "key": "cdf69169",
+    "text": "Feature 3: Live watch terminal. Every step streams like a chat: what the agent says, files read and written, commands, time and tokens, plus a VS Code / Antigravity side panel."
+  },
+  {
+    "key": "69ea46d6",
+    "text": "Feature 4: Alerts. Phone alerts via ntfy, Telegram, email or WhatsApp when work is done, a question needs you, a limit is hit or the battery is low."
+  },
+  {
+    "key": "7a137653",
+    "text": "Feature 5: Shared memory over MCP. Agents coordinate through a local SQLite mailbox exposed over MCP."
+  },
+  {
+    "key": "1f5d882e",
+    "text": "Built with Node.js, SQLite, MCP, Claude Code, Codex, Gemini CLI, Antigravity, Git. Ahmed's role: Creator."
+  },
+  {
+    "key": "48ef9a40",
+    "text": "The Outcome: An open-source tool I use to build real projects (including Chota Boss OS) with several AI agents at once, with every change reviewable on its own branch."
+  },
+  {
+    "key": "f5ffaed2",
+    "text": "This is Auto-QA, a AI / Developer Tools project from 2026. AI-powered testing platform that analyzes GitHub repositories, generates intelligent test cases, creates Playwright automation scripts, executes them, and turns execution logs into human-readable reports."
+  },
+  {
+    "key": "c7f38c3d",
+    "text": "The Problem: Quality assurance processes often bottleneck development cycles, requiring significant manual effort to write, maintain, and execute regression tests across rapidly changing codebases."
+  },
+  {
+    "key": "78f969c7",
+    "text": "The Solution: Auto-QA is an autonomous testing tool that connects to GitHub, analyzes the codebase structure, and generates full Playwright test suites. The platform executes these tests in the cloud and compiles the results into readable, actionable reports."
+  },
+  {
+    "key": "a22daa0e",
+    "text": "The Approach: I integrated Gemini AI to parse and understand codebase logic, bridging it with Playwright to generate structured, repeatable end-to-end testing scripts automatically."
+  },
+  {
+    "key": "b7f362d4",
+    "text": "Feature 1: Repository Analysis. Automatically fetches and parses GitHub repositories to map out core architecture."
+  },
+  {
+    "key": "5697092a",
+    "text": "Feature 2: AI Test Generation. Leverages Gemini AI to generate intelligent, context-aware Playwright test scripts."
+  },
+  {
+    "key": "fc9a0399",
+    "text": "Feature 3: Cloud Execution. Executes generated tests securely and reliably in the cloud."
+  },
+  {
+    "key": "b835b73c",
+    "text": "Feature 4: Human-Readable Reports. Translates raw execution logs into clear, actionable QA reports."
+  },
+  {
+    "key": "5cde1200",
+    "text": "Built with Next.js, React, TypeScript, Drizzle, PostgreSQL/Neon, Gemini AI, GitHub OAuth, Stripe, Clerk, Playwright. Ahmed's role: Full Stack Developer."
+  },
+  {
+    "key": "58898807",
+    "text": "The Outcome: A fully functional MVP that successfully connects to GitHub and generates valid test cases, reducing initial test-writing time by an estimated 70%."
+  },
+  {
+    "key": "7f0b8c2d",
+    "text": "This is TradeSift, a AI / Automation / Commerce project from 2026. AI-powered trade compliance platform focused on verifying and cross-checking information across trade documents before data entry."
+  },
+  {
+    "key": "f7a36f72",
+    "text": "The Problem: Trade compliance involves verifying vast amounts of information across disjointed documents, a process that is traditionally highly manual, error-prone, and time-consuming."
+  },
+  {
+    "key": "597e1c74",
+    "text": "The Solution: TradeSift provides a unified dashboard where trade documents are ingested, scanned, and cross-referenced by AI to flag discrepancies and ensure compliance before the data is committed to the main system."
+  },
+  {
+    "key": "88c84a28",
+    "text": "The Approach: We focused on leveraging AI to handle data extraction and reconciliation before human operators needed to perform manual data entry."
+  },
+  {
+    "key": "24671708",
+    "text": "Feature 1: Document Ingestion. Accepts various formats of trade documents for processing."
+  },
+  {
+    "key": "8ad9a9c5",
+    "text": "Feature 2: AI Cross-Referencing. Automatically compares data points across different documents to ensure consistency."
+  },
+  {
+    "key": "960372ae",
+    "text": "Feature 3: Discrepancy Flagging. Highlights potential errors and compliance risks for human review."
+  },
+  {
+    "key": "4b095dfd",
+    "text": "Built with various tools. Ahmed's role: Full Stack Developer."
+  },
+  {
+    "key": "f5c44a2c",
+    "text": "The Outcome: A robust automation pipeline that significantly reduces the time required for document verification and data entry."
+  },
+  {
+    "key": "8b4bd23d",
+    "text": "This is GoldenKey Estates, a Real Estate / Full Stack project from 2026. Full-stack real estate platform focused on property discovery, communication, and real-time interaction."
+  },
+  {
+    "key": "93f968d2",
+    "text": "The Problem: Many real estate platforms lack integrated, real-time communication, forcing users to rely on external tools to negotiate or ask questions about properties."
+  },
+  {
+    "key": "5de74344",
+    "text": "The Solution: GoldenKey Estates is a responsive web application featuring advanced property search, filtering, detailed listings, and an integrated real-time chat system powered by Socket.io to facilitate immediate communication."
+  },
+  {
+    "key": "a4a24367",
+    "text": "The Approach: I built a unified platform where property discovery and client-agent communication happen seamlessly in the same environment, leveraging WebSockets for real-time chat."
+  },
+  {
+    "key": "4f005325",
+    "text": "Feature 1: Property Discovery. Advanced search and filtering capabilities to find specific real estate listings."
+  },
+  {
+    "key": "beb6f746",
+    "text": "Feature 2: Real-Time Chat. Integrated messaging system using Socket.io for instant communication."
+  },
+  {
+    "key": "17d70886",
+    "text": "Feature 3: Media Management. Cloudinary integration for handling high-quality property images."
+  },
+  {
+    "key": "afb4cc63",
+    "text": "Built with React, Node.js, Express.js, MongoDB, Socket.io, Cloudinary. Ahmed's role: Full Stack Developer."
+  },
+  {
+    "key": "85152ea8",
+    "text": "The Outcome: A fully functional real estate platform demonstrating complex full-stack capabilities including real-time features and third-party API integrations."
+  },
+  {
+    "key": "5c2f5238",
+    "text": "This is Oral Max, a Frontend / Creative Web project from 2026. A cinematic product site redesign for the Oral Max Sonic PRO toothbrush, with 3D scenes, scroll-driven storytelling and a mobile-optimised experience."
+  },
+  {
+    "key": "4d0673b7",
+    "text": "The Problem: The product needed a site that explains why a sonic toothbrush is worth it — and still loads and runs smoothly on the mid-range phones most customers use."
+  },
+  {
+    "key": "c31d6a81",
+    "text": "The Solution: A React site with React Three Fiber scenes, GSAP scroll motion, Lenis smooth scrolling, a canvas frame-sequence scrubber for video-like product moments, and safe WebGL context recovery."
+  },
+  {
+    "key": "a2e08eb3",
+    "text": "The Approach: Tell the product story through scroll: hero, 3D product, how-to-use steps and shop, with heavy 3D on desktop and lighter assets on mobile."
+  },
+  {
+    "key": "6654de4c",
+    "text": "Feature 1: 3D product scenes. React Three Fiber and drei for the Sonic PRO in 3D."
+  },
+  {
+    "key": "da842126",
+    "text": "Feature 2: Scroll storytelling. GSAP-driven sections that walk through the product and its routine."
+  },
+  {
+    "key": "2de341dd",
+    "text": "Feature 3: Mobile-first performance. Canvas frame sequences and mobile-optimised 3D assets instead of heavy video."
+  },
+  {
+    "key": "6adba89c",
+    "text": "Feature 4: Resilient WebGL. Recovers safely when the browser drops the WebGL context."
+  },
+  {
+    "key": "e547b255",
+    "text": "Built with React, Three.js, React Three Fiber, GSAP, Lenis, Motion, Vite. Ahmed's role: Frontend Developer."
+  },
+  {
+    "key": "771e43d2",
+    "text": "The Outcome: A fast, cinematic product site that presents a local brand at an international level."
+  },
+  {
+    "key": "98fe4c12",
+    "text": "This is PicThroughCode, a Frontend / Creative Tools project from 2026. Turns your photo into a living ASCII portrait that blinks and follows your cursor, then exports it as one HTML file or a 9:16 reel — free, no AI, runs fully in the browser."
+  },
+  {
+    "key": "71ec502f",
+    "text": "The Problem: Developers wanted a fun \"made of code\" portrait for their profiles and reels, but existing tools were paid, server-based or needed AI."
+  },
+  {
+    "key": "1926b82a",
+    "text": "The Solution: A custom ASCII portrait engine renders the photo into a character grid and only redraws what moves. A reel studio composes an IDE intro, glitch transition, captions, music and the portrait on a 1080×1920 canvas and renders an MP4 frame by frame with WebCodecs."
+  },
+  {
+    "key": "4c8aaf42",
+    "text": "The Approach: Do everything on the device: no server, no AI, and the photo never leaves the browser."
+  },
+  {
+    "key": "13b5fa80",
+    "text": "Feature 1: Living portrait. Particles assemble the image; mark the eyes and chin to make it blink and follow the cursor."
+  },
+  {
+    "key": "cc2485ec",
+    "text": "Feature 2: Get the code. Exports one self-contained HTML file with the photo embedded."
+  },
+  {
+    "key": "f06d4128",
+    "text": "Feature 3: Reel studio. Renders a 1080×1920, 30 fps MP4 in the browser with captions and synthesized sound."
+  },
+  {
+    "key": "5c7da9ca",
+    "text": "Built with JavaScript, Canvas, WebCodecs, Web Audio API, HTML, CSS. Ahmed's role: Creator."
+  },
+  {
+    "key": "d1dcd075",
+    "text": "The Outcome: A free, privacy-friendly tool people use to make code-themed portraits and reels."
+  },
+  {
+    "key": "74da6572",
+    "text": "This is Perfume AI Assistant, a AI / Full Stack project from 2026. An AI shopping assistant for a perfume store: customers chat in English or Roman Urdu to find a fragrance, with an admin panel behind it."
+  },
+  {
+    "key": "77d4218e",
+    "text": "The Problem: Customers struggle to choose a fragrance online and usually ask the same questions on WhatsApp."
+  },
+  {
+    "key": "8c92e902",
+    "text": "The Solution: A Next.js app with server routes and Postgres (Neon) that powers a customer chat and an admin panel."
+  },
+  {
+    "key": "00fe4bfb",
+    "text": "The Approach: Put a conversational assistant on top of the store's real catalog, in the language customers actually use."
+  },
+  {
+    "key": "44344e08",
+    "text": "Feature 1: Fragrance finder chat. Suggests perfumes, gift options and delivery details in conversation."
+  },
+  {
+    "key": "1d675b50",
+    "text": "Feature 2: Roman Urdu support. Customers can ask in English or Roman Urdu."
+  },
+  {
+    "key": "926153b2",
+    "text": "Feature 3: Admin panel. Store staff manage the assistant behind the scenes."
+  },
+  {
+    "key": "122aaf15",
+    "text": "Built with Next.js, PostgreSQL, Neon, AI. Ahmed's role: Full Stack Developer."
+  },
+  {
+    "key": "66ae0274",
+    "text": "The Outcome: A working AI shopping assistant prototype for e-commerce."
+  },
+  {
+    "key": "8b126a93",
+    "text": "This is User Management System, a Authentication / Full Stack project from 2025. Full-stack community management application with authentication, OTP verification, profile management, image uploads, search, filtering, and a dynamic member dashboard."
+  },
+  {
+    "key": "b6cb51d0",
+    "text": "The Problem: Managing user access securely while providing a rich, interactive member directory requires robust authentication and flexible profile management."
+  },
+  {
+    "key": "6536c3e2",
+    "text": "The Solution: The User Management System provides a secure login flow, OTP email verification, and a comprehensive dashboard where members can update profiles, upload images, and search or filter through the community directory."
+  },
+  {
+    "key": "88aaa339",
+    "text": "The Approach: I implemented a secure, token-based authentication system with OTP verification, alongside a dynamic frontend dashboard for managing user data."
+  },
+  {
+    "key": "5a33e1ff",
+    "text": "Feature 1: Secure Authentication. Full login and registration flow with OTP email verification."
+  },
+  {
+    "key": "495c2517",
+    "text": "Feature 2: Profile Management. Dynamic user profiles with Cloudinary-backed image uploads."
+  },
+  {
+    "key": "3299f2aa",
+    "text": "Feature 3: Community Dashboard. Searchable and filterable directory of all registered members."
+  },
+  {
+    "key": "456f13c6",
+    "text": "Built with HTML, CSS, JavaScript, Node.js, Express.js, Cloudinary. Ahmed's role: Full Stack Developer."
+  },
+  {
+    "key": "b4fc4756",
+    "text": "The Outcome: A secure, scalable boilerplate for user authentication and profile management that can be integrated into larger applications."
+  },
+  {
+    "key": "43eff934",
+    "text": "This is VIP Setup, a Frontend / Creative Web project from 2026. A premium portfolio/demo project showcasing highly interactive frontend architecture and smooth animations."
+  },
+  {
+    "key": "f83887eb",
+    "text": "Built with React, GSAP, Tailwind CSS, Vite. Ahmed's role: Frontend Developer."
+  },
+  {
+    "key": "19bc3a1a",
+    "text": "This is Noir Cafe & Pizzeria, a Frontend / Creative Web project from 2026. An immersive, highly animated web experience designed for a premium cafe and pizzeria using 3D elements and advanced scrolling."
+  },
+  {
+    "key": "ea718bf0",
+    "text": "Built with React, Three.js, GSAP, Tailwind CSS, Vite. Ahmed's role: Frontend Developer."
+  },
+  {
+    "key": "f5cb2f48",
+    "text": "This is Quizify, a Full Stack project from 2025. Built a stateful quiz engine featuring robust Firebase authentication, secure real-time score synchronization, and a custom responsive UI architecture."
+  },
+  {
+    "key": "18382776",
+    "text": "Built with HTML, CSS, JavaScript, Firebase. Ahmed's role: Frontend Developer."
+  },
+  {
+    "key": "ccfde9e8",
+    "text": "This is HealthMate, a Full Stack project from 2025. A health tracking web app to monitor daily habits, BMI, and wellness goals."
+  },
+  {
+    "key": "647db3b5",
+    "text": "This is Roll Clash, a Games project from 2025. A 2-player dice game with score tracking, animations, and a leaderboard using HTML, CSS & JS."
+  },
+  {
+    "key": "f17578f5",
+    "text": "Built with JavaScript, CSS, HTML. Ahmed's role: Frontend Developer."
+  },
+  {
+    "key": "3d157d07",
+    "text": "This is Guess My Number, a Games project from 2025. \"Guess My Number\" is a fun, interactive number guessing game where you try to guess a randomly generated number and earn points for each round."
+  },
+  {
+    "key": "e25e1c6b",
+    "text": "Built with JavaScript, HTML, CSS. Ahmed's role: Frontend Developer."
+  },
+  {
+    "key": "9b90bb1b",
+    "text": "This is Tic Tac Toe, a Games project from 2025. A lightweight Tic Tac Toe game made with HTML, CSS, and JS featuring player vs player, player vs computer, and popup-based results."
+  },
+  {
+    "key": "24a9006e",
+    "text": "This is Eat U Crave, a Frontend project from 2025. A modern ecommerce storefront for food lovers - discover what you prefer and order with ease."
+  },
+  {
+    "key": "92da8d29",
+    "text": "Built with HTML, CSS, JavaScript. Ahmed's role: Frontend Developer."
+  },
+  {
+    "key": "5ca423af",
+    "text": "This is Buy You Want, a Frontend project from 2025. Buy You Want is a responsive e-commerce website built using HTML, CSS, and JavaScript. It features a dynamic add-to-cart system with real-time updates and automatic price calculations."
+  },
+  {
+    "key": "785f354c",
+    "text": "This is LinkUp, a Frontend project from 2025. Engineered a comprehensive local-storage state management system with full CRUD operations, mock authentication workflows, and dynamic theme switching."
+  },
+  {
+    "key": "70cdf7f5",
+    "text": "This is Luxurs., a Frontend project from 2025. Luxurs. represents luxury, power, and motion in one seamless experience. Built to showcase premium car brands with cinematic visuals and immersive effects."
+  },
+  {
+    "key": "44bd6aee",
+    "text": "This is FakeStore, a API Projects project from 2025. A modern e-commerce web app built using Fake Store API, featuring dynamic product loading, a localStorage-based cart system, and quantity management."
+  },
+  {
+    "key": "af89d65f",
+    "text": "Built with JavaScript, API, HTML, CSS. Ahmed's role: Frontend Developer."
+  },
+  {
+    "key": "07716b0b",
+    "text": "This is Forkify, a API Projects project from 2025. Forkify is a responsive recipe finder web app that allows users to search and explore over 1M recipes using an API with detailed recipe views and smooth navigation."
+  },
+  {
+    "key": "82cd7258",
+    "text": "This is NewsWave, a API Projects project from 2025. A dynamic news web app built with JavaScript and APIs, featuring real-time news fetching, category-based filtering, search functionality, and a fully responsive UI."
+  },
+  {
+    "key": "5e3f6a05",
+    "text": "This is Atmos, a API Projects project from 2025. A mini weather app built using the OpenWeather API that fetches real-time data, handles API errors, and displays live weather updates."
+  },
+  {
+    "key": "aa0a514b",
+    "text": "This is the article titled Building a Scalable MERN Architecture, published on Sep 10, 2026."
+  },
+  {
+    "key": "96b8ca2e",
+    "text": "This is the article titled Mastering GSAP Animations in React, published on Aug 24, 2026."
+  }
+]

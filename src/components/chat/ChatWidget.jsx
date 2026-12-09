@@ -170,6 +170,16 @@ export const ChatWidget = () => {
     }
   };
 
+  // Jarvis (and others) can open the chat
+  useEffect(() => {
+    const openChat = () => {
+      setIsOpen(true);
+      setShowPreview(false);
+    };
+    window.addEventListener('open-chat', openChat);
+    return () => window.removeEventListener('open-chat', openChat);
+  }, []);
+
   // Close on Escape key
   useEffect(() => {
     const handleKeyDown = (e) => {
