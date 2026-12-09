@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Mic, MicOff } from 'lucide-react';
+import { Bot, Mic, MicOff } from 'lucide-react';
 import { Magnetic } from './Magnetic';
-import { AruFace } from '../aru/AruFace';
 import gsap from 'gsap';
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -404,7 +403,7 @@ export const JarvisCore = () => {
                 <span className="w-1 h-4 bg-[var(--color-accent)] rounded-full animate-[pulse_0.5s_ease-in-out_0.2s_infinite]"></span>
                 <span className="w-1 h-2 bg-[var(--color-accent)] rounded-full animate-[pulse_0.5s_ease-in-out_0.4s_infinite]"></span>
               </div>
-              <span className="text-[var(--color-text-primary)]">ARU SPEAKING</span>
+              <span className="text-[var(--color-text-primary)]">JARVIS SPEAKING</span>
             </>
           ) : isListening ? (
             <>
@@ -424,14 +423,18 @@ export const JarvisCore = () => {
         <button
           onClick={toggleActive}
           className={`w-12 h-12 rounded-full border shadow-lg flex items-center justify-center transition-all duration-300 focus:outline-none group ${
-            isActive
-              ? 'bg-[var(--color-accent)]/15 border-[var(--color-accent)]'
-              : 'bg-[var(--color-elevated)] border-[var(--color-border-strong)] hover:border-[var(--color-accent)]'
+            isActive 
+              ? 'bg-[var(--color-accent)] border-[var(--color-accent)] text-white' 
+              : 'bg-[var(--color-elevated)] border-[var(--color-border-strong)] text-[var(--color-text-primary)] hover:border-[var(--color-accent)]'
           }`}
-          aria-label={isActive ? 'Stop Aru voice guide' : 'Start Aru voice guide'}
-          data-cursor={isActive ? 'STOP VOICE GUIDE' : 'ARU VOICE GUIDE'}
+          aria-label={isActive ? 'Deactivate Jarvis' : 'Activate Jarvis'}
+          data-cursor={isActive ? 'DEACTIVATE JARVIS' : 'ACTIVATE JARVIS'}
         >
-          <AruFace mood={!isActive ? 'idle' : isSpeaking ? 'speaking' : isListening ? 'listening' : 'happy'} size={34} />
+          {isActive ? (
+            <Bot className="w-5 h-5 animate-pulse" />
+          ) : (
+            <Bot className="w-5 h-5 text-[var(--color-text-secondary)] group-hover:text-[var(--color-text-primary)] transition-colors" />
+          )}
         </button>
       </Magnetic>
     </div>

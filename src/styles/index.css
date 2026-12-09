@@ -229,12 +229,3 @@
 @media (prefers-reduced-motion: reduce) { .call-ring, .call-wiggle { animation: none; } }
 
 /* Journey: the climb */
-
-/* Aru, the assistant robot */
-@keyframes aru-leaf { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-9deg); } }
-@keyframes aru-talk { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.55); } }
-@keyframes aru-dot { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
-.aru-leaf { animation: aru-leaf 3s ease-in-out infinite; }
-.aru-talk { animation: aru-talk 0.32s ease-in-out infinite; transform-origin: 100px 101px; }
-.aru-dot { animation: aru-dot 0.9s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .aru-leaf, .aru-talk, .aru-dot { animation: none; } }

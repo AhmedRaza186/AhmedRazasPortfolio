@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Star, Mic, MicOff, Send, X } from 'lucide-react';
+import { MessageSquare, Star, Mic, MicOff, Send, X, CheckCircle } from 'lucide-react';
 import gsap from 'gsap';
-import { AruFace } from '../aru/AruFace';
 
 export const FeedbackWidget = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -162,7 +161,7 @@ export const FeedbackWidget = () => {
         className={`hidden md:flex fixed bottom-0 left-1/2 -translate-x-1/2 bg-[var(--color-text-primary)] text-[var(--color-canvas)] py-2 px-6 rounded-t-lg shadow-[0_-4px_15px_rgba(0,0,0,0.1)] hover:pb-3 transition-all duration-300 z-[900] ${isOpen ? 'translate-y-full' : 'translate-y-0'}`}
       >
         <span className="flex items-center gap-2 font-medium tracking-widest text-sm uppercase">
-          <AruFace size={22} className="-my-1" />
+          <MessageSquare className="w-4 h-4" />
           Feedback
         </span>
       </button>
@@ -190,14 +189,15 @@ export const FeedbackWidget = () => {
 
             {isSuccess ? (
               <div className="flex flex-col items-center justify-center py-12 text-center">
-                <AruFace mood="happy" size={72} className="mb-4" />
+                <div className="w-16 h-16 bg-green-500/20 text-green-500 rounded-full flex items-center justify-center mb-4">
+                  <CheckCircle className="w-8 h-8" />
+                </div>
                 <h3 className="text-2xl font-display text-[var(--color-text-primary)] mb-2">Thank You!</h3>
                 <p className="text-[var(--color-text-secondary)]">Your feedback helps me improve.</p>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="flex flex-col gap-6">
                 <div>
-                  <AruFace mood={rating ? 'happy' : 'listening'} size={48} className="mb-3" />
                   <h3 className="text-xl font-display text-[var(--color-text-primary)] mb-1">Rate this portfolio</h3>
                   <p className="text-sm text-[var(--color-text-secondary)] mb-4">How was your experience exploring my work?</p>
                   
