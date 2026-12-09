@@ -24,6 +24,9 @@ const loadStoredChat = () => {
   }
 };
 
+const PREVIEW_SEEN_KEY = 'chat-preview-seen';
+const PREVIEW_MS = 6000;
+
 const PREVIEW_MESSAGES = [
   "Hi, I'm Ahmed's AI assistant 👋",
   "Ask me about his projects",
@@ -55,8 +58,13 @@ export const ChatWidget = () => {
   useEffect(() => {
     let eventTimer;
     
+    let hideTimer;
     const showBubbles = () => {
-      if (!isOpen) setShowPreview(true);
+      // Once per visit, and only for a few seconds: they cover page content
+      if (isOpen || sessionStorage.getItem(PREVIEW_SEEN_KEY)) return;
+      try { sessionStorage.setItem(PREVIEW_SEEN_KEY, '1'); } catch { /* storage off */ }
+      setShowPreview(true);
+      hideTimer = setTimeout(() => setShowPreview(false), PREVIEW_MS);
     };
 
     const handleHeroRevealed = () => {
@@ -74,6 +82,7 @@ export const ChatWidget = () => {
       window.removeEventListener('hero-image-revealed', handleHeroRevealed);
       clearTimeout(fallbackTimer);
       clearTimeout(eventTimer);
+      clearTimeout(hideTimer);
     };
   }, [isOpen]);
 

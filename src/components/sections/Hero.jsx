@@ -184,7 +184,7 @@ export const Hero = () => {
             <div className="hero-parallax w-full h-full"><div className="hero-tilt w-full h-full will-change-transform">
             <div className="hero-image-container animate-item relative w-full h-full lg:aspect-[3/4] overflow-hidden lg:rounded-sm bg-transparent lg:bg-[var(--color-border-subtle)]">
               <img
-                src="/assets/personal/ahmedRazaPhoto.jpg"
+                src="/assets/personal/ahmedRazaPhoto-clean.jpg"
                 alt="Ahmed Raza, Full Stack Developer in Karachi, Pakistan"
                 className="hero-image animate-item w-full h-full object-cover object-[center_top] grayscale opacity-15 lg:opacity-100 group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700 ease-out"
               />

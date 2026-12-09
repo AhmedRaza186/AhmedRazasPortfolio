@@ -86,7 +86,7 @@ export const PortfolioGuide = () => {
   if (prefersReducedMotion) return null;
 
   return (
-    <div className="fixed inset-0 pointer-events-none z-50">
+    <div className="fixed inset-0 pointer-events-none z-50 hidden lg:block">
       {/* 
         We use a max-w container to match the site's layout.
         The left-* classes exactly mirror the Container's px-* padding, 

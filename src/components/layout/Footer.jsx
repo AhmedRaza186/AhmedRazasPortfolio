@@ -129,6 +129,9 @@ export const Footer = () => {
           <p>Ahmed Raza · Full stack developer · Karachi, Pakistan</p>
           <div className="flex items-center gap-6">
             <span>© 2026 Ahmed Raza</span>
+            <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('open-feedback'))} className="text-white/70 hover:text-white underline underline-offset-4 decoration-white/25">
+              Leave feedback
+            </button>
             <a href="#top" onClick={backToTop} className="text-white/70 hover:text-white underline underline-offset-4 decoration-white/25">
               Back to top ↑
             </a>
