@@ -138,6 +138,7 @@ export const FeedbackWidget = () => {
         setTimeout(() => {
           setIsOpen(false);
           setIsSuccess(false);
+          setShowCancelConfirm(false);
           setRating(0);
           setText('');
           resetAudio();
@@ -155,6 +156,16 @@ export const FeedbackWidget = () => {
 
   return (
     <>
+      {/* Floating Trigger Button */}
+      <button
+        onClick={handleOpenModal}
+        className={`hidden md:flex fixed bottom-0 left-1/2 -translate-x-1/2 bg-[var(--color-text-primary)] text-[var(--color-canvas)] py-2 px-6 rounded-t-lg shadow-[0_-4px_15px_rgba(0,0,0,0.1)] hover:pb-3 transition-all duration-300 z-[900] ${isOpen ? 'translate-y-full' : 'translate-y-0'}`}
+      >
+        <span className="flex items-center gap-2 font-medium tracking-widest text-sm uppercase">
+          <AruFace size={22} className="-my-1" />
+          Feedback
+        </span>
+      </button>
 
       {/* Modal Overlay */}
       {isOpen && (

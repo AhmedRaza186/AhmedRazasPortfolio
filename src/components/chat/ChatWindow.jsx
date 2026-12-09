@@ -23,7 +23,7 @@ export const ChatWindow = ({ messages, isLoading, onSendMessage, onClose, open, 
   }, [messages, isLoading]);
 
   return (
-    <div className="w-[calc(100vw-3rem)] sm:w-[400px] h-[calc(100dvh-19rem)] md:h-[calc(100dvh-15rem)] max-h-[560px] bg-[var(--color-elevated)] border border-[var(--color-border-subtle)] flex flex-col shadow-2xl overflow-hidden rounded-2xl">
+    <div className="w-[calc(100vw-3rem)] sm:w-[400px] h-[calc(100dvh-8rem)] max-h-[600px] bg-[var(--color-elevated)] border border-[var(--color-border-subtle)] flex flex-col shadow-2xl overflow-hidden rounded-2xl">
       {/* Header */}
       <div className="flex items-center justify-between p-4 border-b border-[var(--color-border-subtle)] bg-[var(--color-canvas)]">
         <div className="flex items-center gap-3">
@@ -46,7 +46,7 @@ export const ChatWindow = ({ messages, isLoading, onSendMessage, onClose, open, 
         </div>
         <button 
           onClick={onClose}
-          className="text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-colors p-1 focus:outline-none focus:ring-2 focus:ring-[var(--color-text-primary)] rounded-md"
+          className="text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-colors p-1 md:hidden focus:outline-none focus:ring-2 focus:ring-[var(--color-text-primary)] rounded-md"
           aria-label="Close chat"
         >
           <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">

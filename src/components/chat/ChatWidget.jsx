@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { AruFace } from '../aru/AruFace';
 import { ChatWindow } from './ChatWindow';
+import { Magnetic } from '../ui/Magnetic';
 
 const STORAGE_KEY = 'portfolio-chat';
 const MAX_STORED_MESSAGES = 50;
@@ -22,8 +24,15 @@ const loadStoredChat = () => {
   }
 };
 
+const PREVIEW_MESSAGES = [
+  "Hi, I'm Aru, Ahmed's assistant 👋",
+  "Ask me about his projects",
+  "Or his skills & experience!"
+];
+
 export const ChatWidget = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
   const [storedChat] = useState(loadStoredChat);
   const [sessionId, setSessionId] = useState(storedChat?.sessionId ?? null);
   const [messages, setMessages] = useState(storedChat?.messages ?? [WELCOME_MESSAGE]);
@@ -46,16 +55,36 @@ export const ChatWidget = () => {
     }
   }, [sessionId, messages]);
 
-  // Roaming Aru opens the chat; tell him whether it is open and what face to pull
+  // Show preview bubbles after Hero image is revealed (or fallback on other pages)
   useEffect(() => {
-    const onChat = (e) => setIsOpen((prev) => (typeof e.detail?.open === 'boolean' ? e.detail.open : !prev));
-    window.addEventListener('aru:chat', onChat);
-    return () => window.removeEventListener('aru:chat', onChat);
-  }, []);
+    let eventTimer;
+    
+    const showBubbles = () => {
+      if (!isOpen) setShowPreview(true);
+    };
 
-  useEffect(() => {
-    window.dispatchEvent(new CustomEvent('aru:chat-state', { detail: { open: isOpen, mood } }));
-  }, [isOpen, mood]);
+    const handleHeroRevealed = () => {
+      clearTimeout(fallbackTimer);
+      // Wait a tiny bit after the image is revealed so it feels natural
+      eventTimer = setTimeout(showBubbles, 600);
+    };
+
+    window.addEventListener('hero-image-revealed', handleHeroRevealed);
+
+    // Fallback timer: if we're on a page without the Hero section, show after 3.5s
+    let fallbackTimer = setTimeout(showBubbles, 3500);
+
+    return () => {
+      window.removeEventListener('hero-image-revealed', handleHeroRevealed);
+      clearTimeout(fallbackTimer);
+      clearTimeout(eventTimer);
+    };
+  }, [isOpen]);
+
+  const toggleChat = () => {
+    setIsOpen((prev) => !prev);
+    if (!isOpen) setShowPreview(false);
+  };
 
   const handleSendMessage = async (content) => {
     if (!content.trim() || isLoading) return;
@@ -69,6 +98,7 @@ export const ChatWidget = () => {
     
     setMessages((prev) => [...prev, userMessage]);
     setIsLoading(true);
+    setShowPreview(false); // Hide preview just in case
 
     try {
       const payload = { message: content.trim() };
@@ -149,9 +179,34 @@ export const ChatWidget = () => {
   }, [isOpen]);
 
   return (
-    <div className="fixed bottom-[208px] right-3 md:bottom-[136px] md:right-6 z-[990] flex flex-col items-end pointer-events-none">
-      <div className={`pointer-events-auto transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] origin-bottom-right ${
-        isOpen ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-95 translate-y-4 pointer-events-none invisible'
+    <div className="fixed bottom-28 right-4 md:bottom-8 md:right-8 z-[999] flex flex-col items-end pointer-events-none">
+      
+      {/* Preview Bubbles */}
+      <div className="pointer-events-auto absolute bottom-20 right-0 hidden md:flex flex-col items-end gap-2 mb-2">
+        {showPreview && !isOpen && PREVIEW_MESSAGES.map((msg, index) => (
+          <div 
+            key={index}
+            className="origin-bottom-right"
+            style={{ 
+              animation: `bubble-float-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) ${index * 200}ms forwards`,
+              opacity: 0
+            }}
+          >
+            <div style={{ animation: `continuous-float 3s ease-in-out ${(index * 200) + 500}ms infinite` }}>
+              <div 
+                onClick={toggleChat}
+                className="bg-[var(--color-text-primary)] text-[var(--color-canvas)] px-4 py-3 rounded-2xl rounded-br-sm shadow-xl cursor-pointer hover:scale-105 transition-transform flex items-center gap-3 whitespace-nowrap"
+              >
+                <span className="text-[0.9375rem]">{msg}</span>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Chat Window */}
+      <div className={`pointer-events-auto transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] origin-bottom-right mb-4 ${
+        isOpen ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-95 translate-y-4 pointer-events-none absolute bottom-full'
       }`}>
         <ChatWindow 
           messages={messages} 
@@ -163,6 +218,23 @@ export const ChatWidget = () => {
           onTyping={setTyping}
         />
       </div>
+
+      {/* Launcher Button */}
+      <Magnetic>
+        <button
+          onClick={toggleChat}
+          aria-label={isOpen ? "Close chat with Aru" : "Chat with Aru, Ahmed's AI assistant"}
+          data-cursor={isOpen ? 'CLOSE' : 'ASK ARU'}
+          className="pointer-events-auto relative w-16 h-16 flex items-center justify-center drop-shadow-[0_10px_14px_rgba(0,0,0,0.25)] hover:-translate-y-0.5 transition-transform duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[var(--color-text-primary)] focus-visible:ring-offset-[var(--color-canvas)] rounded-full cursor-pointer"
+        >
+          <AruFace mood={mood} size={64} />
+          {isOpen && (
+            <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-[var(--color-text-primary)] text-[var(--color-canvas)] grid place-items-center" aria-hidden="true">
+              <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M6 18L18 6M6 6l12 12" /></svg>
+            </span>
+          )}
+        </button>
+      </Magnetic>
     </div>
   );
 };

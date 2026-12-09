@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Home, Briefcase, Award, Map, PenTool, Mail } from 'lucide-react';
+import { Home, Briefcase, Award, Map, PenTool, Mail, MessageSquare } from 'lucide-react';
 import gsap from 'gsap';
 import { TransitionNavLink } from '../ui/TransitionNavLink';
 
@@ -50,6 +50,14 @@ export const MobileDock = () => {
       ref={dockRef}
       className="md:hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] w-[95%] max-w-sm flex flex-col items-center gap-3"
     >
+      {/* Floating Feedback Button */}
+      <button 
+        onClick={() => window.dispatchEvent(new CustomEvent('open-feedback'))}
+        className="w-10 h-10 bg-[var(--color-text-primary)] text-[var(--color-canvas)] rounded-full flex items-center justify-center shadow-[0_8px_20px_rgb(0,0,0,0.15)] dark:shadow-[0_8px_20px_rgb(0,0,0,0.4)] hover:scale-105 transition-transform"
+        aria-label="Leave Feedback"
+      >
+        <MessageSquare className="w-5 h-5" />
+      </button>
 
       <div className="w-full bg-[var(--color-canvas)]/80 backdrop-blur-xl border border-[var(--color-border-subtle)] rounded-full px-3 py-3 shadow-[0_8px_30px_rgb(0,0,0,0.12)] dark:shadow-[0_8px_30px_rgb(0,0,0,0.3)] flex items-center justify-between overflow-x-auto no-scrollbar gap-2">
         {dockLinks.map((link) => {
