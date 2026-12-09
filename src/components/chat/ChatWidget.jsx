@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { ChatWindow } from './ChatWindow';
 import { Magnetic } from '../ui/Magnetic';
+import { usePersona } from '../../context/PersonaContext';
 
 const STORAGE_KEY = 'portfolio-chat';
 const MAX_STORED_MESSAGES = 50;
@@ -30,6 +31,7 @@ const PREVIEW_MESSAGES = [
 ];
 
 export const ChatWidget = () => {
+  const { persona, region } = usePersona();
   const [isOpen, setIsOpen] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [storedChat] = useState(loadStoredChat);
@@ -41,7 +43,8 @@ export const ChatWidget = () => {
     try {
       sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
         sessionId,
-        messages: messages.slice(-MAX_STORED_MESSAGES)
+        // `fresh` only drives the typing reveal; a restored chat shows instantly
+        messages: messages.slice(-MAX_STORED_MESSAGES).map((m) => (m.fresh ? { ...m, fresh: false } : m))
       }));
     } catch {
       // Storage full or disabled (private mode) — chat still works, just not persisted
@@ -74,6 +77,14 @@ export const ChatWidget = () => {
     };
   }, [isOpen]);
 
+  // The reveal finished (or was skipped): stop treating the message as new
+  const markTyped = (id) => setMessages((prev) => prev.map((m) => (m.id === id && m.fresh ? { ...m, fresh: false } : m)));
+
+  const resetChat = () => {
+    setMessages([WELCOME_MESSAGE]);
+    setSessionId(null);
+  };
+
   const toggleChat = () => {
     setIsOpen((prev) => !prev);
     if (!isOpen) setShowPreview(false);
@@ -94,7 +105,8 @@ export const ChatWidget = () => {
     setShowPreview(false); // Hide preview just in case
 
     try {
-      const payload = { message: content.trim() };
+      // Who the visitor said they are and their pricing region, so answers fit them
+      const payload = { message: content.trim(), persona, region };
       if (sessionId) {
         payload.sessionId = sessionId;
       }
@@ -136,7 +148,8 @@ export const ChatWidget = () => {
       const assistantMessage = {
         id: (Date.now() + 1).toString(),
         role: 'assistant',
-        content: data.message
+        content: data.message,
+        fresh: true
       };
       
       setMessages((prev) => [...prev, assistantMessage]);
@@ -203,6 +216,10 @@ export const ChatWidget = () => {
           isLoading={isLoading} 
           onSendMessage={handleSendMessage}
           onClose={() => setIsOpen(false)}
+          onReset={resetChat}
+          onTyped={markTyped}
+          persona={persona}
+          open={isOpen}
         />
       </div>
 

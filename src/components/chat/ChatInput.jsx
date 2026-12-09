@@ -34,26 +34,30 @@ export const ChatInput = ({ onSend, disabled }) => {
     }
   };
 
+  const ready = !!text.trim() && !disabled;
   return (
-    <div className="relative flex items-end w-full border border-[var(--color-border-subtle)] bg-[var(--color-elevated)] rounded-xl focus-within:border-[var(--color-text-primary)] transition-colors overflow-hidden">
+    <div className="relative flex items-end w-full rounded-[22px] border border-[var(--color-border-subtle)] bg-[var(--color-canvas)] focus-within:border-[var(--color-text-primary)] focus-within:shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-accent)_12%,transparent)] transition-all">
       <textarea
         ref={textareaRef}
         value={text}
         onChange={(e) => setText(e.target.value)}
         onKeyDown={handleKeyDown}
-        placeholder="Type your message..."
+        placeholder="Ask anything about Ahmed…"
+        aria-label="Your message"
         disabled={disabled}
         rows={1}
-        className="w-full max-h-[120px] py-3 pl-4 pr-12 bg-transparent resize-none outline-none text-[0.9375rem] text-[var(--color-text-primary)] placeholder-[var(--color-text-muted)] disabled:opacity-50"
+        className="w-full max-h-[120px] py-3 pl-4 pr-14 bg-transparent resize-none outline-none text-[0.9375rem] text-[var(--color-text-primary)] placeholder-[var(--color-text-muted)] disabled:opacity-50"
       />
       <button
         onClick={handleSend}
-        disabled={disabled || !text.trim()}
+        disabled={!ready}
         aria-label="Send message"
-        className="absolute right-2 bottom-2 p-1.5 rounded-lg text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-canvas)] disabled:opacity-30 disabled:hover:bg-transparent transition-all focus:outline-none focus:ring-2 focus:ring-[var(--color-text-primary)]"
+        className={`absolute right-1.5 bottom-1.5 w-9 h-9 grid place-items-center rounded-full transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] ${
+          ready ? 'bg-[var(--color-accent)] text-white scale-100 shadow-[0_6px_16px_-6px_var(--color-accent)]' : 'bg-[var(--color-border-subtle)] text-[var(--color-text-muted)] scale-90'
+        }`}
       >
-        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M12 19V5M5 12l7-7 7 7" />
         </svg>
       </button>
     </div>
