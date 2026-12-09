@@ -2,7 +2,12 @@
   "redirects": [
     {
       "source": "/:path(.*)",
-      "has": [{ "type": "host", "value": "ahmed-razas-portfolio.vercel.app" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "ahmed-razas-portfolio.vercel.app"
+        }
+      ],
       "destination": "https://www.devahmedraza.com/:path",
       "permanent": true
     }
@@ -11,6 +16,17 @@
     {
       "source": "/(.*)",
       "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/admin/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     }
   ]
 }

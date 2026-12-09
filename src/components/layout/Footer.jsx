@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { TransitionLink } from '../ui/TransitionLink';
+import { PageReaction } from '../feedback/PageReaction';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -69,6 +70,7 @@ export const Footer = () => {
 
   return (
     <footer ref={footerRef} className="relative overflow-hidden bg-[#0b0b0d] text-white -mb-24 pb-24 md:mb-0 md:pb-0">
+      <PageReaction />
       <div className="max-w-[1400px] mx-auto px-5 md:px-10 pt-24 md:pt-36">
         <div className="grid grid-cols-2 gap-x-6 gap-y-14 lg:grid-cols-12 lg:gap-16">
           <div className="col-span-2 lg:col-span-7">

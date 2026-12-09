@@ -17,6 +17,7 @@ import { SoundToggle } from './components/ui/SoundToggle';
 import { IOSInstallPrompt } from './components/ui/IOSInstallPrompt';
 import { JarvisCore } from './components/ui/JarvisCore';
 import { EasterEgg } from './components/ui/EasterEgg';
+import { ExitNote } from './components/feedback/ExitNote';
 import gsap from 'gsap';
 
 function App() {
@@ -38,6 +39,7 @@ function App() {
                 <MobileDock />
                 <ChatWidget />
                 <FeedbackWidget />
+                <ExitNote />
                 <EasterEgg />
                 <IOSInstallPrompt />
                 <JarvisCore />

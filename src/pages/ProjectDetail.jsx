@@ -10,6 +10,7 @@ import { Opening } from '../components/casestudy/Opening';
 import { Footer } from '../components/layout/Footer';
 import { DemoMedia } from '../components/projects/DemoMedia';
 import { DemoVideo } from '../components/projects/DemoVideo';
+import { ProjectReaction } from '../components/feedback/ProjectReaction';
 import { demoFor } from '../data/demos';
 import { SEO } from '../components/common/SEO';
 import { SplitText, ScrubText } from '../components/motion/SplitText';
@@ -377,6 +378,11 @@ export const ProjectDetail = () => {
           </div>
         </section>
       )}
+
+      {/* 9b. One-tap reaction */}
+      <section className={`${wrap} pb-24 md:pb-32`}>
+        <ProjectReaction slug={slug} title={project.title} />
+      </section>
 
       {/* 10. Next project, full-bleed */}
       {next && (
