@@ -1,7 +1,6 @@
 const POSES = [
   { id: "idle", label: "Idle" },
   { id: "wave", label: "Wave" },
-  { id: "walk", label: "Walk" },
   { id: "run", label: "Run" },
   { id: "knock", label: "Knock" },
   { id: "swing", label: "Swing" },
@@ -35,16 +34,6 @@ function poseAt(pose, t) {
       p.headRoll = 0.1;
       p.bodyY = Math.sin(t * 2) * 0.015;
       break;
-    case "walk": {
-      const s = Math.sin(t * 9);
-      p.armL = [s * 0.5, -0.2];
-      p.armR = [-s * 0.5, 0.2];
-      p.legL = -s * 0.45;
-      p.legR = s * 0.45;
-      p.bodyY = Math.abs(Math.cos(t * 9)) * 0.035;
-      p.tiltX = 0.06;
-      break;
-    }
     case "run": {
       const s = Math.sin(t * 14);
       p.armL = [s * 0.9, -0.25];

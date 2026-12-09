@@ -1,17 +1,7 @@
-import { Suspense, lazy, useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { MessageCircle, Sparkles, Map, Mic, MicOff, Star, Square } from 'lucide-react';
 import { Aru2D, Aru2DDefs } from './Aru2D';
-
-const AruWalker = lazy(() => import('./AruWalker'));
-const hasWebGL = (() => {
-  try {
-    const c = document.createElement('canvas');
-    return !!(c.getContext('webgl2') || c.getContext('webgl'));
-  } catch {
-    return false;
-  }
-})();
 
 /*
   Aru walks along the bottom of the screen and is the one entry point for
@@ -45,8 +35,8 @@ export function RoamingAru() {
 
   const [desk, setDesk] = useState(() => window.matchMedia('(min-width: 768px)').matches);
   const [reduce] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const H = desk ? 140 : 100;
-  const W = H * 0.8;
+  const H = desk ? 120 : 88;
+  const W = H * 0.75;
   const ground = desk ? 6 : 104;
 
   const [action, setAction] = useState('idle');
@@ -284,16 +274,6 @@ export function RoamingAru() {
           ? 'happy'
           : 'idle';
 
-  // 2D Aru: shown while the 3D one loads, and on devices without WebGL
-  const flat = (
-    <svg viewBox="-72 -184 144 192" width={W} height={H} className="overflow-visible" aria-hidden="true">
-      <defs>
-        <Aru2DDefs ids={ids} />
-      </defs>
-      <Aru2D action={action} facing={facing} face={face} still={reduce} ids={ids} />
-    </svg>
-  );
-
   const bubblePos = align === 'left' ? 'left-0' : align === 'right' ? 'right-0' : 'left-1/2 -translate-x-1/2';
   const item = 'w-full flex items-center gap-3 px-3 py-2 rounded-xl text-left text-[0.9375rem] text-[var(--color-text-primary)] hover:bg-[var(--color-canvas)] focus-visible:bg-[var(--color-canvas)] focus:outline-none transition-colors';
   const voiceLabel = voice.speaking ? 'Speaking…' : voice.listening ? 'Listening… say "give me a tour"' : 'Voice on';
@@ -362,13 +342,12 @@ export function RoamingAru() {
             className={`pointer-events-auto absolute inset-0 rounded-3xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] ${held ? 'cursor-grabbing' : 'cursor-pointer'}`}
             style={{ touchAction: 'none' }}
           >
-            {hasWebGL ? (
-              <Suspense fallback={flat}>
-                <AruWalker action={action} facing={facing} face={face} still={reduce} width={W} height={H} />
-              </Suspense>
-            ) : (
-              flat
-            )}
+            <svg viewBox="-72 -184 144 192" width={W} height={H} className="overflow-visible drop-shadow-[0_6px_10px_rgba(0,0,0,0.18)]" aria-hidden="true">
+              <defs>
+                <Aru2DDefs ids={ids} />
+              </defs>
+              <Aru2D action={action} facing={facing} face={face} still={reduce} ids={ids} />
+            </svg>
           </button>
         </div>
       </div>
