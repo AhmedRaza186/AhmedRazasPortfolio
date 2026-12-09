@@ -1,4 +1,7 @@
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, lazy, Suspense } from 'react';
+import { AruFace } from '../aru/AruFace';
+
+const AruStage = lazy(() => import('../aru/AruStage'));
 import { ChatMessage } from './ChatMessage';
 import { ChatInput } from './ChatInput';
 
@@ -9,7 +12,7 @@ const SUGGESTED_QUESTIONS = [
   "Tell me about his experience."
 ];
 
-export const ChatWindow = ({ messages, isLoading, onSendMessage, onClose }) => {
+export const ChatWindow = ({ messages, isLoading, onSendMessage, onClose, open, mood, onTyping }) => {
   const scrollRef = useRef(null);
 
   // Auto-scroll to bottom when messages change or loading state changes
@@ -23,9 +26,23 @@ export const ChatWindow = ({ messages, isLoading, onSendMessage, onClose }) => {
     <div className="w-[calc(100vw-3rem)] sm:w-[400px] h-[calc(100dvh-8rem)] max-h-[600px] bg-[var(--color-elevated)] border border-[var(--color-border-subtle)] flex flex-col shadow-2xl overflow-hidden rounded-2xl">
       {/* Header */}
       <div className="flex items-center justify-between p-4 border-b border-[var(--color-border-subtle)] bg-[var(--color-canvas)]">
-        <div>
-          <h3 className="font-display text-xl text-[var(--color-text-primary)]">AI Assistant</h3>
-          <p className="text-meta text-[var(--color-text-secondary)]">Ask anything about Ahmed</p>
+        <div className="flex items-center gap-3">
+          {/* 3D Aru, loaded the first time the chat opens; the 2D face stands in until then */}
+          <div className="relative w-20 h-20 -my-3 -ml-2 shrink-0" title="Tap Aru's head">
+            {open ? (
+              <Suspense fallback={<AruFace mood={mood} size={56} className="mt-1" />}>
+                <AruStage mood={mood} className="absolute inset-0" />
+              </Suspense>
+            ) : (
+              <AruFace mood={mood} size={56} className="mt-1" />
+            )}
+          </div>
+          <div>
+            <h3 className="font-display text-xl text-[var(--color-text-primary)]">Aru</h3>
+            <p className="text-meta text-[var(--color-text-secondary)]">
+              {mood === 'thinking' ? 'Thinking…' : mood === 'listening' ? 'Listening…' : "Ahmed's AI assistant"}
+            </p>
+          </div>
         </div>
         <button 
           onClick={onClose}
@@ -77,7 +94,7 @@ export const ChatWindow = ({ messages, isLoading, onSendMessage, onClose }) => {
 
       {/* Input Area */}
       <div className="p-4 bg-[var(--color-canvas)] border-t border-[var(--color-border-subtle)]">
-        <ChatInput onSend={onSendMessage} disabled={isLoading} />
+        <ChatInput onSend={onSendMessage} disabled={isLoading} onTyping={onTyping} />
         <p className="mt-2 text-[0.6875rem] leading-snug text-[var(--color-text-muted)] text-center">
           Chats are stored and reviewed to improve this assistant. Please don't share personal info.
         </p>

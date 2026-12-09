@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 
-export const ChatInput = ({ onSend, disabled }) => {
+export const ChatInput = ({ onSend, disabled, onTyping }) => {
   const [text, setText] = useState('');
   const textareaRef = useRef(null);
 
@@ -14,7 +14,8 @@ export const ChatInput = ({ onSend, disabled }) => {
 
   useEffect(() => {
     adjustHeight();
-  }, [text]);
+    onTyping?.(text.trim().length > 0);
+  }, [text, onTyping]);
 
   const handleSend = () => {
     if (text.trim() && !disabled) {
@@ -41,7 +42,7 @@ export const ChatInput = ({ onSend, disabled }) => {
         value={text}
         onChange={(e) => setText(e.target.value)}
         onKeyDown={handleKeyDown}
-        placeholder="Type your message..."
+        placeholder="Ask Aru anything about Ahmed..."
         disabled={disabled}
         rows={1}
         className="w-full max-h-[120px] py-3 pl-4 pr-12 bg-transparent resize-none outline-none text-[0.9375rem] text-[var(--color-text-primary)] placeholder-[var(--color-text-muted)] disabled:opacity-50"
