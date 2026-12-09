@@ -137,7 +137,6 @@ export const FeedbackWidget = () => {
         setTimeout(() => {
           setIsOpen(false);
           setIsSuccess(false);
-          setShowCancelConfirm(false);
           setRating(0);
           setText('');
           resetAudio();
