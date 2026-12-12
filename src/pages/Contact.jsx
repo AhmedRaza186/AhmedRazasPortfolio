@@ -1,10 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { Container } from '../components/layout/Container';
 import { Footer } from '../components/layout/Footer';
 import { SEO } from '../components/common/SEO';
 import { SplitText } from '../components/motion/SplitText';
-import { QuickContact, ContactDetails, NUMBER, PHONE, EMAIL } from '../components/client/ClientContact';
+import { QuickContact, ContactDetails, EmailModal, NUMBER, PHONE, EMAIL } from '../components/client/ClientContact';
 import { siteConfig } from '../data/site';
 import { usePersona } from '../context/PersonaContext';
 
@@ -33,7 +33,7 @@ const ORDER = {
   default: ['wa', 'mail', 'in', 'gh', 'cv', 'call'],
 };
 
-const LinkList = ({ keys }) => (
+const LinkList = ({ keys, onEmail }) => (
   <ul className="ct-card rounded-3xl border border-[var(--color-border-subtle)] bg-[var(--color-elevated)] divide-y divide-[var(--color-border-subtle)] overflow-hidden">
     {keys.map((k, i) => {
       const l = LINKS[k];
@@ -42,6 +42,7 @@ const LinkList = ({ keys }) => (
         <li key={k}>
           <a
             href={l.href}
+            onClick={k === 'mail' ? (e) => { e.preventDefault(); onEmail(); } : undefined}
             download={l.download}
             target={external ? '_blank' : undefined}
             rel={external ? 'noopener noreferrer' : undefined}
@@ -65,6 +66,7 @@ export const Contact = () => {
   const pageRef = useRef(null);
   const { persona } = usePersona() || {};
   const client = persona === 'client';
+  const [mailOpen, setMailOpen] = useState(false);
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -99,10 +101,11 @@ export const Contact = () => {
           </div>
 
           <div className="ct-right lg:col-span-7">
-            {client ? <QuickContact /> : <LinkList keys={ORDER[persona] || ORDER.default} />}
+            {client ? <QuickContact /> : <LinkList keys={ORDER[persona] || ORDER.default} onEmail={() => setMailOpen(true)} />}
           </div>
         </div>
       </Container>
+      <EmailModal open={mailOpen} onClose={() => setMailOpen(false)} initialMessage={HELLO} topic={persona || ''} />
       <Footer />
     </div>
   );

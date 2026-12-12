@@ -1,4 +1,6 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import emailjs from '@emailjs/browser';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from '../motion/SplitText';
@@ -35,6 +37,121 @@ export const WaIcon = ({ size = 22 }) => (
   </svg>
 );
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const sendMail = (params) => {
+  const service = import.meta.env.VITE_EMAILJS_SERVICE_ID;
+  const template = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
+  const key = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
+  if (!service || !template || !key) return Promise.resolve(false);
+  return emailjs.send(service, template, params, { publicKey: key }).then(
+    () => true,
+    (err) => {
+      console.error(err?.text || err);
+      return false;
+    },
+  );
+};
+
+/**
+ * Sends the visitor's message to Ahmed through EmailJS. The visitor gives the
+ * address he should reply to; the message arrives pre-filled and stays editable.
+ */
+export const EmailModal = ({ open, ...rest }) => (open ? <EmailForm {...rest} /> : null);
+
+// Mounted fresh on every open, so it always starts from the latest draft
+const EmailForm = ({ onClose, initialMessage = '', initialName = '', topic = '' }) => {
+  const [name, setName] = useState(initialName);
+  const [email, setEmail] = useState('');
+  const [message, setMessage] = useState(initialMessage);
+  const [bad, setBad] = useState([]);
+  const [status, setStatus] = useState('idle'); // idle | sending | sent | error
+  const emailRef = useRef(null);
+
+  useEffect(() => {
+    const t = setTimeout(() => emailRef.current?.focus(), 50);
+    return () => clearTimeout(t);
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  const send = async (e) => {
+    e.preventDefault();
+    const b = [];
+    if (!EMAIL_RE.test(email.trim())) b.push('email');
+    if (message.trim().length < 10) b.push('message');
+    setBad(b);
+    if (b.length || status === 'sending') return;
+    setStatus('sending');
+    const ok = await sendMail({
+      from_name: name.trim() || 'Website visitor',
+      from_email: email.trim(),
+      project_type: topic || 'Not specified',
+      message: message.trim(),
+    });
+    setStatus(ok ? 'sent' : 'error');
+  };
+
+  const field = (k) => `w-full rounded-xl border ${bad.includes(k) ? 'border-red-500' : 'border-[var(--color-border-subtle)]'} bg-[var(--color-canvas)] px-4 py-3 font-body text-[15px] text-[var(--color-text-primary)] placeholder:text-[var(--color-text-secondary)]/60 focus:outline-none focus:border-[var(--color-accent)] transition-colors`;
+  const label = 'font-meta text-[10px] tracking-widest text-[var(--color-text-secondary)] mb-2 block';
+
+  return createPortal(
+    <div className="fixed inset-0 z-[9500] flex items-end sm:items-center justify-center p-0 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="em-title" data-lenis-prevent>
+      <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 bg-black/50 backdrop-blur-sm cursor-default" />
+      <div className="relative w-full sm:max-w-lg max-h-[92svh] overflow-y-auto rounded-t-3xl sm:rounded-3xl border border-[var(--color-border-subtle)] bg-[var(--color-elevated)] p-6 md:p-8 shadow-2xl">
+        <button type="button" onClick={onClose} aria-label="Close" className="absolute right-4 top-4 grid place-items-center w-9 h-9 rounded-full text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-canvas)]">✕</button>
+
+        {status === 'sent' ? (
+          <div className="py-6 text-center">
+            <div className="mx-auto mb-5 grid place-items-center w-14 h-14 rounded-full bg-[#25D366]/15 text-[#1a9e4b] text-2xl">✓</div>
+            <h3 id="em-title" className="font-display text-3xl tracking-tight text-[var(--color-text-primary)] mb-2">Message sent.</h3>
+            <p className="font-body text-[var(--color-text-secondary)] mb-6">I&apos;ll reply to <span className="text-[var(--color-text-primary)]">{email.trim()}</span>.</p>
+            <button type="button" onClick={onClose} className="rounded-full bg-[var(--color-text-primary)] text-[var(--color-canvas)] px-6 py-3 font-body text-[15px]">Done</button>
+          </div>
+        ) : (
+          <form onSubmit={send} noValidate>
+            <h3 id="em-title" className="font-display text-3xl tracking-tight text-[var(--color-text-primary)] mb-1">Send by email</h3>
+            <p className="font-body text-[15px] text-[var(--color-text-secondary)] mb-6">Where should I reply?</p>
+
+            <div className="space-y-5">
+              <div>
+                <label htmlFor="em-email" className={label}>YOUR EMAIL</label>
+                <input ref={emailRef} id="em-email" type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" maxLength={120} className={field('email')} />
+                {bad.includes('email') && <p className="mt-1.5 font-body text-[13px] text-red-500">Please enter a valid email.</p>}
+              </div>
+              <div>
+                <label htmlFor="em-name" className={label}>YOUR NAME · OPTIONAL</label>
+                <input id="em-name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ali" maxLength={60} className={field('name')} />
+              </div>
+              <div>
+                <label htmlFor="em-msg" className={label}>MESSAGE</label>
+                <textarea id="em-msg" rows={4} value={message} onChange={(e) => setMessage(e.target.value)} maxLength={2000} className={`${field('message')} resize-none`} />
+                {bad.includes('message') && <p className="mt-1.5 font-body text-[13px] text-red-500">Write a little more, please.</p>}
+              </div>
+            </div>
+
+            {status === 'error' && (
+              <p className="mt-4 font-body text-[14px] text-red-500">
+                It didn&apos;t send. Try again, or email me at <a href={`mailto:${EMAIL}`} className="underline">{EMAIL}</a>.
+              </p>
+            )}
+
+            <button type="submit" disabled={status === 'sending'} className="mt-6 w-full inline-flex items-center justify-center gap-2 rounded-full bg-[var(--color-text-primary)] text-[var(--color-canvas)] px-6 py-4 font-body text-[16px] font-medium hover:bg-[var(--color-accent)] hover:text-white transition-colors disabled:opacity-60">
+              {status === 'sending' ? <span className="w-4 h-4 rounded-full border-2 border-current border-t-transparent animate-spin" /> : null}
+              {status === 'sending' ? 'Sending…' : 'Send message'}
+            </button>
+          </form>
+        )}
+      </div>
+    </div>,
+    document.body,
+  );
+};
+
 /**
  * The contact card used on the client home and the Contact page.
  * One tap opens WhatsApp with a message already written; picking what they
@@ -49,6 +166,7 @@ export const QuickContact = () => {
   const [business, setBusiness] = useState('');
   const [when, setWhen] = useState('');
   const [name, setName] = useState('');
+  const [mailOpen, setMailOpen] = useState(false);
 
   const toggle = (n) => setNeeds((cur) => (cur.includes(n) ? cur.filter((x) => x !== n) : [...cur, n]));
 
@@ -64,7 +182,6 @@ export const QuickContact = () => {
   }, [name, business, needs, when, country]);
 
   const wa = `https://wa.me/${NUMBER}?text=${encodeURIComponent(message)}`;
-  const mail = `mailto:${EMAIL}?subject=${encodeURIComponent('New project')}&body=${encodeURIComponent(message)}`;
 
   const label = 'font-meta text-[10px] tracking-widest text-[var(--color-text-secondary)] mb-3 block';
   const input = 'w-full rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-canvas)] px-4 py-3 font-body text-[15px] text-[var(--color-text-primary)] placeholder:text-[var(--color-text-secondary)]/60 focus:outline-none focus:border-[var(--color-accent)] transition-colors';
@@ -131,8 +248,16 @@ export const QuickContact = () => {
 
       <div className="cc-in mt-3 flex flex-col sm:flex-row gap-3">
         <a href={`tel:+${NUMBER}`} className={secondary}>Call {PHONE}</a>
-        <a href={mail} className={secondary}>Send by email</a>
+        <button type="button" onClick={() => setMailOpen(true)} className={secondary}>Send by email</button>
       </div>
+
+      <EmailModal
+        open={mailOpen}
+        onClose={() => setMailOpen(false)}
+        initialMessage={message}
+        initialName={name}
+        topic={needs.join(', ')}
+      />
     </div>
   );
 };
