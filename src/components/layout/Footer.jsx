@@ -127,8 +127,8 @@ export const Footer = () => {
 
         <div className="mt-20 md:mt-28 pt-7 border-t border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-4 font-body text-sm text-white/45">
           <p>Ahmed Raza · Full stack developer · Karachi, Pakistan</p>
-          <div className="flex items-center gap-6">
-            <span>© 2026 Ahmed Raza</span>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <span className="w-full sm:w-auto">© 2026 Ahmed Raza</span>
             <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('open-feedback'))} className="text-white/70 hover:text-white underline underline-offset-4 decoration-white/25">
               Leave feedback
             </button>
@@ -146,7 +146,7 @@ export const Footer = () => {
           style={{ background: 'radial-gradient(closest-side, color-mix(in srgb, var(--color-accent) 85%, white) 0%, color-mix(in srgb, var(--color-accent) 55%, transparent) 40%, transparent 75%)', filter: 'blur(20px)' }}
         />
         <div className="absolute inset-x-0 top-0 flex justify-center overflow-hidden h-full">
-          <span className="font-display font-bold whitespace-nowrap leading-[0.8] tracking-[-0.05em] text-[15.5vw] text-[#f4f1ec]">
+          <span className="font-display font-bold whitespace-nowrap leading-[0.8] tracking-[-0.05em] text-[14vw] md:text-[15.5vw] text-[#f4f1ec]">
             {[...WORDMARK].map((c, i) => (
               <span key={i} className="ft-char inline-block">{c === ' ' ? ' ' : c}</span>
             ))}

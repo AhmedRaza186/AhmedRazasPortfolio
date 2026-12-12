@@ -201,7 +201,7 @@ export const ChatWidget = () => {
   }, [isOpen]);
 
   return (
-    <div className="fixed bottom-28 right-4 md:bottom-8 md:right-8 z-[999] flex flex-col items-end pointer-events-none">
+    <div data-open={isOpen} className="fixed bottom-28 right-4 [html[data-dock=hidden]_&:not([data-open=true])]:translate-x-[calc(100%+2rem)] [html[data-dock=hidden]_&:not([data-open=true])]:opacity-0 transition-[transform,opacity] duration-300 md:bottom-8 md:right-8 z-[999] flex flex-col items-end pointer-events-none">
       
       {/* Preview Bubbles */}
       <div className="pointer-events-auto absolute bottom-20 right-0 hidden md:flex flex-col items-end gap-2 mb-2">
@@ -247,7 +247,7 @@ export const ChatWidget = () => {
         <button
           onClick={toggleChat}
           aria-label={isOpen ? "Close chat" : "Open AI assistant"}
-          className="pointer-events-auto w-14 h-14 rounded-full bg-[var(--color-text-primary)] text-[var(--color-canvas)] flex items-center justify-center shadow-lg hover:bg-[var(--color-accent)] hover:text-white transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--color-text-primary)] focus:ring-offset-[var(--color-canvas)] cursor-pointer"
+          className="pointer-events-auto w-12 h-12 md:w-14 md:h-14 rounded-full bg-[var(--color-text-primary)] text-[var(--color-canvas)] flex items-center justify-center shadow-lg hover:bg-[var(--color-accent)] hover:text-white transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--color-text-primary)] focus:ring-offset-[var(--color-canvas)] cursor-pointer"
         >
           {isOpen ? (
             <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">

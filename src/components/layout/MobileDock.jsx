@@ -35,6 +35,14 @@ export const MobileDock = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // Floating buttons (chat, Jarvis) read this to sit above the dock or drop down when it hides
+  useEffect(() => {
+    const root = document.documentElement;
+    const mobile = window.matchMedia('(max-width: 767px)').matches;
+    if (mobile) root.dataset.dock = isVisible ? 'shown' : 'hidden';
+    return () => { delete root.dataset.dock; };
+  }, [isVisible]);
+
   useEffect(() => {
     if (dockRef.current) {
       if (isVisible) {
@@ -51,7 +59,7 @@ export const MobileDock = () => {
       className="md:hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] w-[95%] max-w-sm flex flex-col items-center gap-3"
     >
 
-      <div className="w-full bg-[var(--color-canvas)]/80 backdrop-blur-xl border border-[var(--color-border-subtle)] rounded-full px-3 py-3 shadow-[0_8px_30px_rgb(0,0,0,0.12)] dark:shadow-[0_8px_30px_rgb(0,0,0,0.3)] flex items-center justify-between overflow-x-auto no-scrollbar gap-2">
+      <div className="w-full bg-[var(--color-canvas)]/80 backdrop-blur-xl border border-[var(--color-border-subtle)] rounded-full px-1.5 py-1.5 shadow-[0_8px_30px_rgb(0,0,0,0.12)] dark:shadow-[0_8px_30px_rgb(0,0,0,0.3)] flex items-center justify-between overflow-x-auto no-scrollbar gap-0.5">
         {dockLinks.map((link) => {
           const Icon = link.icon;
           
@@ -60,7 +68,7 @@ export const MobileDock = () => {
               key={link.name}
               to={link.path}
               className={({ isActive }) =>
-                `relative flex flex-col items-center justify-center p-2 rounded-full min-w-[3.5rem] transition-colors duration-300 ${
+                `relative flex flex-col items-center justify-center py-2 px-1 rounded-full flex-1 min-w-0 transition-colors duration-300 ${
                   isActive 
                     ? 'text-[var(--color-canvas)] bg-[var(--color-text-primary)]' 
                     : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-black/5 dark:hover:bg-white/5'

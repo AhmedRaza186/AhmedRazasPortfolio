@@ -292,7 +292,7 @@ export const PricingSection = () => {
                   href={waLink(care)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full bg-white text-black pl-5 pr-2 py-2 font-body text-sm font-medium hover:bg-[var(--color-accent)] hover:text-white transition-colors duration-300"
+                  className="inline-flex shrink-0 whitespace-nowrap items-center gap-2 rounded-full bg-white text-black pl-5 pr-2 py-2 font-body text-sm font-medium hover:bg-[var(--color-accent)] hover:text-white transition-colors duration-300"
                 >
                   Add care
                   <span className="grid place-items-center w-7 h-7 rounded-full bg-black text-white">↗</span>

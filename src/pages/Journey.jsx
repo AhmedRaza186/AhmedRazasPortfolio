@@ -19,7 +19,7 @@ export const Journey = () => {
       </Container>
       
       {/* The Journey Section Content */}
-      <div className="-mt-12 md:-mt-20 relative z-10">
+      <div className="mt-4 md:mt-6 relative z-10">
         <JourneySection />
       </div>
     </div>
