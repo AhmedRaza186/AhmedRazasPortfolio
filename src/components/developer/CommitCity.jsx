@@ -40,7 +40,7 @@ export const CommitCity = ({ onHover, onFail, weeks = 53, shift = 0 }) => {
     const all = [...Array(lead).fill(null), ...ACTIVITY.days.map((n, i) => {
       const d = new Date(start);
       d.setDate(d.getDate() + i);
-      return { n, d };
+      return { n, d, log: ACTIVITY.log[i] || null };
     })];
     const totalCols = Math.ceil(all.length / 7);
     const firstCol = Math.max(0, totalCols - weeks);
@@ -66,6 +66,86 @@ export const CommitCity = ({ onHover, onFail, weeks = 53, shift = 0 }) => {
     const mesh = new THREE.InstancedMesh(geo, mat, cells.length);
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     group.add(mesh);
+
+    // The main branch runs along the front of the city: one node per day with commits, HEAD at today
+    const frontZ = 6 * STEP / 2 + 1.7;
+    const branchMat = new THREE.MeshBasicMaterial({ color: 0x4a6bff });
+    const branch = new THREE.Mesh(new THREE.BoxGeometry(cols * STEP + 1.5, 0.08, 0.08), branchMat);
+    branch.position.set(0, 0.05, frontZ);
+    group.add(branch);
+    const nodeCells = cells.filter((c) => c.n > 0);
+    const nodeGeo = new THREE.SphereGeometry(0.2, 12, 8);
+    const nodeMat = new THREE.MeshBasicMaterial({ color: 0x4a6bff });
+    const nodes = new THREE.InstancedMesh(nodeGeo, nodeMat, nodeCells.length);
+    const nd = new THREE.Object3D();
+    nodeCells.forEach((c, i) => {
+      nd.position.set(c.col * STEP - ((cols - 1) * STEP) / 2 + (c.row - 3) * 0.16, 0.05, frontZ);
+      nd.scale.setScalar(0.6 + Math.min(1.4, Math.sqrt(c.n) * 0.3));
+      nd.updateMatrix();
+      nodes.setMatrixAt(i, nd.matrix);
+    });
+    group.add(nodes);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    head.position.set(((cols - 1) * STEP) / 2 + 0.9, 0.05, frontZ);
+    group.add(head);
+
+    // HTML labels pinned to points in the city
+    const layer = document.createElement('div');
+    layer.className = 'absolute inset-0 pointer-events-none overflow-hidden transition-opacity duration-700';
+    layer.style.opacity = '0';
+    el.appendChild(layer);
+    const labels = [];
+    const addLabel = (html, cls, pos, anchor = 'center') => {
+      const n = document.createElement('div');
+      n.className = `absolute left-0 top-0 whitespace-nowrap ${cls}`;
+      n.innerHTML = html;
+      layer.appendChild(n);
+      labels.push({ n, pos, anchor });
+    };
+    const esc = (t) => t.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+    const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    let prevMonth = -1;
+    for (let c = 0; c < cols; c++) {
+      const first = cells.find((x) => x.col === c);
+      if (!first) continue;
+      const m = first.d.getMonth();
+      if (m !== prevMonth && c < cols - 2) {
+        addLabel(MONTHS[m], 'font-mono text-[10.5px] text-[var(--dv-muted)]', new THREE.Vector3(c * STEP - ((cols - 1) * STEP) / 2, 0, frontZ + 1.1));
+        prevMonth = m;
+      }
+    }
+    addLabel('<span class="px-2 py-1 bg-[var(--dv-ink)] text-[var(--dv-bg)]">HEAD → main</span>', 'font-mono text-[10.5px]', head.position.clone().add(new THREE.Vector3(0, 0, 1.3)));
+    // the busiest days, kept apart, with that day's real latest commit
+    const picks = [];
+    [...cells].filter((c) => c.log).sort((a, b) => b.n - a.n).forEach((c) => {
+      if (c.col < cols - 3 && picks.length < (cols < 40 ? 1 : 3) && picks.every((p) => Math.abs(p.col - c.col) > (cols < 40 ? 8 : 13))) picks.push(c);
+    });
+    const fmtDay = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+    picks.forEach((c) => {
+      const msg = c.log.msg.length > 46 ? `${c.log.msg.slice(0, 45)}…` : c.log.msg;
+      addLabel(
+        `<div class="border border-[var(--dv-line-strong)] bg-[var(--dv-bg)]/85 backdrop-blur px-2.5 py-1.5 font-mono text-[10.5px] leading-[1.5]"><div class="text-[var(--dv-muted)]">${fmtDay(c.d)} · ${esc(c.log.repos[0])} · ${c.n} commits</div><div class="text-[var(--dv-ink)]"><span class="text-[var(--dv-accent)]">${c.log.hash}</span> ${esc(msg)}</div></div><div class="mx-auto w-px h-5 bg-[var(--dv-line-strong)]"></div>`,
+        '',
+        new THREE.Vector3(c.col * STEP - ((cols - 1) * STEP) / 2, heightOf(c.n) + 0.2, c.row * STEP - (6 * STEP) / 2),
+        'bottom',
+      );
+    });
+    const v = new THREE.Vector3();
+    const placeLabels = () => {
+      labels.forEach(({ n, pos, anchor }) => {
+        v.copy(pos).applyMatrix4(group.matrixWorld).project(camera);
+        if (v.z > 1) { n.style.visibility = 'hidden'; return; }
+        n.style.visibility = '';
+        let x = (v.x * 0.5 + 0.5) * W;
+        // keep the commit tags inside the frame
+        if (anchor === 'bottom') {
+          const half = n.offsetWidth / 2 + 12;
+          x = Math.min(W - half, Math.max(half, x));
+        }
+        const y = (-v.y * 0.5 + 0.5) * H;
+        n.style.transform = `translate(${x}px, ${y}px) translate(-50%, ${anchor === 'bottom' ? '-100%' : '-50%'})`;
+      });
+    };
 
     const hemi = new THREE.HemisphereLight(0xffffff, 0x445066, 0.9);
     const sun = new THREE.DirectionalLight(0xffffff, 1.6);
@@ -93,6 +173,8 @@ export const CommitCity = ({ onHover, onFail, weeks = 53, shift = 0 }) => {
       mesh.instanceColor.needsUpdate = true;
       scene.fog = new THREE.Fog(pal.fog, 60, 150); // near/far follow the camera distance in the loop
       hemi.intensity = 0.9 * pal.light;
+      branchMat.color.set(pal.levels[3]);
+      nodeMat.color.set(pal.levels[3]);
     };
     paint();
     const themeObs = new MutationObserver(paint);
@@ -210,6 +292,9 @@ export const CommitCity = ({ onHover, onFail, weeks = 53, shift = 0 }) => {
         }
       }
       renderer.render(scene, camera);
+      group.updateMatrixWorld();
+      placeLabels();
+      if (layer.style.opacity === '0' && (still || t > 0.6 + cols * 0.028)) layer.style.opacity = '1';
     };
     raf = requestAnimationFrame(loop);
 
@@ -221,6 +306,10 @@ export const CommitCity = ({ onHover, onFail, weeks = 53, shift = 0 }) => {
       window.removeEventListener('scroll', onScroll);
       renderer.domElement.removeEventListener('pointermove', onMove);
       renderer.domElement.removeEventListener('pointerleave', onLeave);
+      layer.remove();
+      nodeGeo.dispose();
+      nodeMat.dispose();
+      branchMat.dispose();
       geo.dispose();
       mat.dispose();
       renderer.dispose();

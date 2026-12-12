@@ -356,6 +356,12 @@ html.theme-fade *::after {
 }
 
 /* Developer home: reveals */
+@keyframes dv-swap-in { from { opacity: 0; transform: translateY(26px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+.dv-swap > * { animation: dv-swap-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.dv-swap > *:nth-child(2) { animation-delay: 0.05s; }
+.dv-swap > *:nth-child(3) { animation-delay: 0.1s; }
+.dv-swap > *:nth-child(4) { animation-delay: 0.15s; }
+.dv-swap > *:nth-child(5) { animation-delay: 0.2s; }
 .dv-ch { transform: translateY(105%); transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
 .dv-ch.in { transform: none; }
 .dv-wipe { clip-path: inset(100% 0 0 0); transition: clip-path 1.2s cubic-bezier(0.77, 0, 0.18, 1); }

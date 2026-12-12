@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
 import { TransitionLink } from '../ui/TransitionLink';
 import { Footer } from '../layout/Footer';
 import { EMAIL_RE, sendMail, EMAIL } from '../client/ClientContact';
@@ -163,7 +166,7 @@ const City = () => {
       <Wrap className="absolute inset-x-0 bottom-5 pointer-events-none">
         <figcaption className={`flex flex-wrap items-center justify-between gap-x-8 gap-y-2 ${MONO} text-[12px] text-[var(--dv-muted)]`}>
           <span aria-live="polite">
-            {tip ? <><span className="text-[var(--dv-ink)]">{tip.n} {tip.n === 1 ? 'commit' : 'commits'}</span> on {fmt(tip.d)}</> : <><span className="text-[var(--dv-ink)]">{ACTIVITY.total} commits</span> across {ACTIVITY.repos} public repos in the last 12 months{weeks < 53 ? ' (last 5 months shown)' : ''}. One column per day. Graymat is private, so it isn't counted.</>}
+            {tip ? <><span className="text-[var(--dv-ink)]">{fmt(tip.d)} · {tip.n} {tip.n === 1 ? 'commit' : 'commits'}</span>{tip.log && <> in {tip.log.repos.join(', ')} · last: <span className="text-[var(--dv-accent)]">{tip.log.hash}</span> <span className="text-[var(--dv-ink)]">{tip.log.msg}</span></>}</> : <><span className="text-[var(--dv-ink)]">{ACTIVITY.total} commits</span> across {ACTIVITY.repos} public repos in the last 12 months{weeks < 53 ? ' (last 5 months shown)' : ''}. One column per day. Graymat is private, so it isn't counted.</>}
           </span>
           <span className="inline-flex items-center gap-1.5">less {LEVEL_BG.map((b) => <span key={b} className="inline-block w-[10px] h-[10px] rounded-[2px]" style={{ background: b }} />)} more</span>
         </figcaption>
@@ -198,8 +201,13 @@ const Hero = () => {
       <City />
       <Wrap className="relative z-10 pt-32 md:pt-40 pointer-events-none">
         <div className="flex flex-wrap items-baseline justify-between gap-4 overflow-hidden">
-          <div className={`dv-rise ${MONO} text-[12px] text-[var(--dv-muted)]`}>Ahmed Raza · @AhmedRaza186 · Karachi</div>
-          <div className={`dv-rise ${MONO} text-[12px] text-[var(--dv-muted)]`}>Full Stack Engineer at Graymat</div>
+          <div className={`dv-rise ${MONO} text-[12px] text-[var(--dv-muted)]`}>Ahmed Raza · @AhmedRaza186 · Full Stack Engineer at Graymat · Karachi</div>
+          <div className="dv-rise flex flex-wrap gap-x-5 gap-y-1 text-[15px] pointer-events-auto">
+            <TextLink href={GITHUB}>GitHub ↗</TextLink>
+            <TextLink href={LINKEDIN}>LinkedIn ↗</TextLink>
+            <TextLink href={INSTAGRAM}>Instagram ↗</TextLink>
+            <TextLink href="#swap">Swap links ↓</TextLink>
+          </div>
         </div>
         <h1 className="mt-8 md:mt-10 font-display font-medium text-[clamp(2.5rem,6vw,5.6rem)] leading-[0.98] tracking-[-0.05em]">
           <span className="block overflow-hidden pb-[0.06em]"><span className="dv-rise block text-[var(--dv-ink)]">I build software</span></span>
@@ -207,12 +215,6 @@ const Hero = () => {
         </h1>
         <div className="mt-8 grid md:grid-cols-12 gap-6 items-end overflow-hidden">
           <p className="dv-rise md:col-span-6 text-base md:text-lg leading-relaxed text-[var(--dv-muted)] max-w-lg">Job pipelines, AI dev tools and the tests that keep them honest. This page shows the real thing: my commits, my code, my repos.</p>
-          <div className="dv-rise md:col-span-6 md:justify-self-end flex flex-wrap gap-x-6 gap-y-2 text-[16px] pointer-events-auto">
-            <TextLink href={GITHUB}>GitHub ↗</TextLink>
-            <TextLink href={LINKEDIN}>LinkedIn ↗</TextLink>
-            <TextLink href={INSTAGRAM}>Instagram ↗</TextLink>
-            <TextLink href="#swap">Swap links ↓</TextLink>
-          </div>
         </div>
       </Wrap>
     </section>
@@ -341,35 +343,181 @@ const WORK = [
   return { ...w, title: p.title, stack: (p.technologies || []).slice(0, 5), code_url: p.githubUrl, live: p.liveUrl };
 });
 
-const Work = () => (
-  <section id="work" data-jarvis-explain="Ahmed's work. Private projects show a screenshot; public ones show a real excerpt of their code and the commit it came from." className="jarvis-section">
-    <Wrap>
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 pt-20 md:pt-28 pb-10">
-        <Kinetic text="Work" className="text-[clamp(4rem,13vw,12rem)]" />
-        <span className={`${MONO} text-[12px] text-[var(--dv-muted)] text-right`}>Private work as screenshots. Public work as the code itself.</span>
-      </div>
-      {WORK.map((w, i) => (
-        <article key={w.slug} className="grid md:grid-cols-12 gap-8 md:gap-10 py-12 md:py-16 border-t border-[var(--dv-line)]">
-          <div className="md:col-span-4 flex flex-col">
-            <div className={`${MONO} text-[12px] text-[var(--dv-muted)]`}>{String(i + 1).padStart(2, '0')} / {String(WORK.length).padStart(2, '0')}</div>
-            <h3 className="mt-4 font-display font-medium text-[clamp(1.9rem,3vw,2.6rem)] leading-[1.02] tracking-[-0.04em] text-[var(--dv-ink)]">{w.title}</h3>
-            <div className={`mt-2 ${MONO} text-[12px] text-[var(--dv-muted)]`}>{w.role}</div>
-            <p className="mt-5 text-[16px] leading-relaxed text-[var(--dv-muted)] max-w-md">{w.line}</p>
-            <div className={`mt-5 ${MONO} text-[12px] text-[var(--dv-muted)]`}>{w.stack.join(' / ')}</div>
-            <div className="mt-6 md:mt-auto pt-2 flex flex-wrap gap-x-5 gap-y-2 text-[15px]">
-              <TextLink to={`/work/${w.slug}`}>Case study →</TextLink>
-              {w.code_url && <TextLink href={w.code_url}>Code ↗</TextLink>}
-              {w.live && <TextLink href={w.live}>Live ↗</TextLink>}
-            </div>
+// Reduced motion: the plain list
+const WorkList = () => (
+  <>
+    {WORK.map((w, i) => (
+      <article key={w.slug} className="grid md:grid-cols-12 gap-8 md:gap-10 py-12 md:py-16 border-t border-[var(--dv-line)]">
+        <div className="md:col-span-4 flex flex-col">
+          <div className={`${MONO} text-[12px] text-[var(--dv-muted)]`}>{String(i + 1).padStart(2, '0')} / {String(WORK.length).padStart(2, '0')}</div>
+          <h3 className="mt-4 font-display font-medium text-[clamp(1.9rem,3vw,2.6rem)] leading-[1.02] tracking-[-0.04em] text-[var(--dv-ink)]">{w.title}</h3>
+          <div className={`mt-2 ${MONO} text-[12px] text-[var(--dv-muted)]`}>{w.role}</div>
+          <p className="mt-5 text-[16px] leading-relaxed text-[var(--dv-muted)] max-w-md">{w.line}</p>
+          <div className={`mt-5 ${MONO} text-[12px] text-[var(--dv-muted)]`}>{w.stack.join(' / ')}</div>
+          <div className="mt-6 md:mt-auto pt-2 flex flex-wrap gap-x-5 gap-y-2 text-[15px]">
+            <TextLink to={`/work/${w.slug}`}>Case study →</TextLink>
+            {w.code_url && <TextLink href={w.code_url}>Code ↗</TextLink>}
+            {w.live && <TextLink href={w.live}>Live ↗</TextLink>}
           </div>
-          <div className="md:col-span-8">
-            {w.code ? <Code c={w.code} /> : <Shot w={w} />}
-          </div>
-        </article>
-      ))}
-    </Wrap>
-  </section>
+        </div>
+        <div className="md:col-span-8">{w.code ? <Code c={w.code} /> : <Shot w={w} />}</div>
+      </article>
+    ))}
+  </>
 );
+
+// One screen in the 3D stack: a screenshot, or the real code for public repos
+const Panel = ({ w }) => (
+  <div className="dv-panel absolute inset-x-0 top-1/2 aspect-[16/10] will-change-transform [transform-style:preserve-3d]">
+    <div className="absolute inset-0 overflow-hidden border border-[var(--dv-line-strong)] shadow-[0_50px_120px_-40px_rgba(0,0,0,0.55)] bg-[var(--dv-surface)]">
+      {w.code ? (
+        <div className="absolute inset-0 flex flex-col bg-[#0d0e11] text-white/85">
+          <div className={`flex items-center justify-between gap-4 px-4 py-2.5 border-b border-white/10 ${MONO} text-[11px] text-white/50`}>
+            <span className="truncate">{w.code.file}</span><span className="shrink-0">public repo</span>
+          </div>
+          <pre className={`flex-1 overflow-hidden py-3 ${MONO} text-[10px] md:text-[11.5px] leading-[1.65]`}>
+            {w.code.code.split('\n').map((l, i) => (
+              <div key={i} className="flex">
+                <span className="select-none w-10 shrink-0 pr-3 text-right text-white/25">{w.code.start + i}</span>
+                <span className="whitespace-pre pr-6">{paint(l)}</span>
+              </div>
+            ))}
+          </pre>
+          <div className={`px-4 py-2 border-t border-white/10 ${MONO} text-[11px] text-white/50 truncate`}>
+            <span className="text-[#e8c48a]">{w.code.commit.hash}</span> {w.code.commit.msg} <span className="text-white/30">· {w.code.commit.date}</span>
+          </div>
+        </div>
+      ) : (
+        <>
+          <img src={w.img} alt={`${w.title} screen`} loading="lazy" className="absolute inset-0 w-full h-full object-cover object-top" />
+          <span className={`absolute left-3 bottom-3 bg-black/70 text-white/80 px-2 py-1 ${MONO} text-[10.5px]`}>{w.note}</span>
+        </>
+      )}
+    </div>
+  </div>
+);
+
+const Work = () => {
+  const [still] = useState(reduced);
+  const pin = useRef(null);
+  const stage = useRef(null);
+  const [active, setActive] = useState(0);
+  const N = WORK.length;
+
+  useLayoutEffect(() => {
+    if (still) return undefined;
+    const panels = stage.current.querySelectorAll('.dv-panel');
+    // d < 0: already shown, flies out toward you. d >= 0: waiting, stacked back and up.
+    const apply = (p) => {
+      panels.forEach((el, i) => {
+        const d = i - p;
+        let tf;
+        let o;
+        if (d < 0) {
+          const k = -d;
+          tf = `translate3d(${-k * 18}%, calc(-50% + ${k * 30}%), ${k * 360}px) rotateX(${-k * 10}deg) rotateY(${k * 8}deg)`;
+          o = Math.max(0, 1 - k * 1.5);
+        } else {
+          tf = `translate3d(${-d * 5}%, calc(-50% - ${d * 7}%), ${-d * 230}px)`;
+          o = d > 3.4 ? 0 : 1 - d * 0.2;
+        }
+        el.style.transform = tf;
+        el.style.opacity = String(o);
+        el.style.zIndex = String(100 - Math.round(d * 10));
+        el.style.pointerEvents = Math.abs(d) < 0.5 ? 'auto' : 'none';
+      });
+    };
+    apply(0);
+    // the whole stack sits at an angle and leans toward the pointer
+    const tilt = { x: 0, y: 0, tx: 0, ty: 0 };
+    const onMove = (e) => { tilt.tx = (e.clientX / innerWidth - 0.5) * 8; tilt.ty = (e.clientY / innerHeight - 0.5) * -6; };
+    let raf = 0;
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      tilt.x += (tilt.tx - tilt.x) * 0.06;
+      tilt.y += (tilt.ty - tilt.y) * 0.06;
+      stage.current.style.transform = `rotateY(${-18 + tilt.x}deg) rotateX(${6 + tilt.y}deg)`;
+    };
+    raf = requestAnimationFrame(tick);
+    window.addEventListener('pointermove', onMove);
+    let last = 0;
+    const ctx = gsap.context(() => {
+      ScrollTrigger.create({
+        trigger: pin.current,
+        start: 'top top',
+        end: `+=${(N - 1) * 90 + 30}%`,
+        pin: true,
+        scrub: 0.6,
+        snap: { snapTo: 1 / (N - 1), duration: { min: 0.25, max: 0.7 }, delay: 0.08, ease: 'power2.inOut' },
+        onUpdate: (self) => {
+          const p = self.progress * (N - 1);
+          apply(p);
+          const a = Math.min(N - 1, Math.max(0, Math.round(p)));
+          if (a !== last) { last = a; setActive(a); }
+          pin.current.style.setProperty('--dv-prog', String(self.progress));
+        },
+      });
+    }, pin);
+    return () => { ctx.revert(); cancelAnimationFrame(raf); window.removeEventListener('pointermove', onMove); };
+  }, [still, N]);
+
+  const jump = (i) => {
+    const st = ScrollTrigger.getAll().find((t) => t.trigger === pin.current);
+    if (st) window.scrollTo({ top: st.start + (st.end - st.start) * (i / (N - 1)), behavior: 'smooth' });
+  };
+
+  const w = WORK[active];
+  return (
+    <section id="work" data-jarvis-explain="Ahmed's work as a stack of screens: scroll to move through Graymat, Auto-QA, Chota Boss OS, TandemBridge and TradeSift. Private projects show a screenshot; public ones show their real code." className="jarvis-section">
+      <Wrap>
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 pt-20 md:pt-28 pb-6">
+          <Kinetic text="Work" className="text-[clamp(4rem,13vw,12rem)]" />
+          <span className={`${MONO} text-[12px] text-[var(--dv-muted)] md:text-right`}>Private work as screenshots. Public work as the code itself.</span>
+        </div>
+        {still && <WorkList />}
+      </Wrap>
+      {!still && (
+        <div ref={pin} className="relative h-[100svh] overflow-hidden border-t border-[var(--dv-line)]">
+          <Wrap className="h-full grid md:grid-cols-12 gap-6 md:gap-10 items-center pt-20 md:pt-16 pb-8">
+            <div className="md:col-span-5 relative z-10 flex flex-col">
+              {/* git log style index */}
+              <ol className={`hidden md:block mb-10 ${MONO} text-[12px]`}>
+                {WORK.map((x, i) => (
+                  <li key={x.slug}>
+                    <button type="button" onClick={() => jump(i)} className={`group flex items-center gap-3 py-1 transition-colors ${i === active ? 'text-[var(--dv-ink)]' : 'text-[var(--dv-muted)] hover:text-[var(--dv-ink)]'}`}>
+                      <span className={`w-2.5 h-2.5 rounded-full border transition-colors ${i === active ? 'bg-[var(--dv-accent)] border-[var(--dv-accent)]' : 'border-[var(--dv-line-strong)]'}`} />
+                      {x.title}
+                    </button>
+                  </li>
+                ))}
+              </ol>
+              <div className={`flex items-center gap-4 ${MONO} text-[12px] text-[var(--dv-muted)]`}>
+                <span className="tabular-nums">{String(active + 1).padStart(2, '0')} / {String(N).padStart(2, '0')}</span>
+                <span className="relative h-px flex-1 max-w-40 bg-[var(--dv-line-strong)] overflow-hidden"><span className="absolute inset-y-0 left-0 w-full origin-left bg-[var(--dv-accent)] [transform:scaleX(var(--dv-prog,0))]" /></span>
+              </div>
+              <div key={w.slug} className="dv-swap">
+                <h3 className="mt-4 md:mt-5 font-display font-medium text-[clamp(2.2rem,4.6vw,4.4rem)] leading-[0.98] tracking-[-0.045em] text-[var(--dv-ink)]">{w.title}</h3>
+                <div className={`mt-2 ${MONO} text-[12px] text-[var(--dv-muted)]`}>{w.role}</div>
+                <p className="mt-4 text-[15px] md:text-[16px] leading-relaxed text-[var(--dv-muted)] max-w-md line-clamp-3 md:line-clamp-none">{w.line}</p>
+                <div className={`mt-4 hidden md:block ${MONO} text-[12px] text-[var(--dv-muted)]`}>{w.stack.join(' / ')}</div>
+                <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[15px]">
+                  <TextLink to={`/work/${w.slug}`}>Case study →</TextLink>
+                  {w.code_url && <TextLink href={w.code_url}>Code ↗</TextLink>}
+                  {w.live && <TextLink href={w.live}>Live ↗</TextLink>}
+                </div>
+              </div>
+            </div>
+            <div className="md:col-span-7 h-[38svh] md:h-[64svh] relative [perspective:1800px]">
+              <div ref={stage} className="absolute inset-0 [transform-style:preserve-3d] will-change-transform">
+                {WORK.map((x) => <Panel key={x.slug} w={x} />)}
+              </div>
+            </div>
+          </Wrap>
+        </div>
+      )}
+    </section>
+  );
+};
 
 /* ---------------- Commit messages, a year apart ---------------- */
 const THEN = [
