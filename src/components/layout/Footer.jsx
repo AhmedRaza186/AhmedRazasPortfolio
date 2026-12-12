@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useLenis } from 'lenis/react';
 import { TransitionLink } from '../ui/TransitionLink';
 import { PageReaction } from '../feedback/PageReaction';
 
@@ -29,6 +30,7 @@ const WORDMARK = 'Ahmed Raza';
 export const Footer = () => {
   const footerRef = useRef(null);
   const [copied, setCopied] = useState(false);
+  const lenis = useLenis();
 
   const copyEmail = async () => {
     try {
@@ -43,7 +45,8 @@ export const Footer = () => {
   const backToTop = (e) => {
     e.preventDefault();
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    if (lenis) lenis.scrollTo(0, { immediate: reduce, duration: 1.6 });
+    else window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
   };
 
   useEffect(() => {
@@ -125,7 +128,7 @@ export const Footer = () => {
           </nav>
         </div>
 
-        <div className="mt-20 md:mt-28 pt-7 border-t border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-4 font-body text-sm text-white/45">
+        <div className="relative z-10 mt-20 md:mt-28 pt-7 border-t border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-4 font-body text-sm text-white/45">
           <p>Ahmed Raza · Full stack developer · Karachi, Pakistan</p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             <span className="w-full sm:w-auto">© 2026 Ahmed Raza</span>
@@ -140,7 +143,7 @@ export const Footer = () => {
       </div>
 
       {/* Glow + giant wordmark rising from the bottom edge */}
-      <div className="ft-rise relative mt-16 md:mt-24 h-[13.5vw] min-h-[90px]" aria-hidden="true">
+      <div className="ft-rise pointer-events-none relative mt-16 md:mt-24 h-[13.5vw] min-h-[90px]" aria-hidden="true">
         <div
           className="ft-glow absolute left-1/2 bottom-[-60%] w-[110vw] h-[34vw] min-h-[220px] -translate-x-1/2 origin-bottom rounded-[50%]"
           style={{ background: 'radial-gradient(closest-side, color-mix(in srgb, var(--color-accent) 85%, white) 0%, color-mix(in srgb, var(--color-accent) 55%, transparent) 40%, transparent 75%)', filter: 'blur(20px)' }}

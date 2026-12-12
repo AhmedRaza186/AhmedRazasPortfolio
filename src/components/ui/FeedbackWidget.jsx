@@ -49,6 +49,13 @@ export const FeedbackWidget = () => {
     setIsOpen(false);
   };
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e) => { if (e.key === 'Escape' && !isSubmitting) setIsOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, isSubmitting]);
+
   const startRecording = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -166,6 +173,9 @@ export const FeedbackWidget = () => {
           {/* Modal Content */}
           <div 
             ref={modalRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Leave feedback"
             className="relative w-full max-w-md bg-[var(--color-elevated)] border border-[var(--color-border-subtle)] rounded-2xl shadow-2xl p-6 md:p-8"
           >
             <button 
