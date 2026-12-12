@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { projects } from '../../data/projects';
@@ -18,7 +18,8 @@ const LINEUP = [
 const NO_EMBED = new Set(['graymat']);
 const VIRTUAL_W = 1280; // the live site renders at this desktop width, then scales down
 
-const channels = LINEUP.map((slug) => projects.find((p) => p.slug === slug)).filter(Boolean);
+const toChannels = (lineup) => lineup.map((slug) => projects.find((p) => p.slug === slug)).filter(Boolean);
+const CLIENT_CHANNELS = toChannels(LINEUP);
 const canEmbed = (p) => !!p.liveUrl && !NO_EMBED.has(p.slug);
 
 /** Screenshot slideshow for projects that can't be embedded. */
@@ -45,7 +46,8 @@ const Slides = ({ project }) => {
   );
 };
 
-export const TVShowcase = () => {
+export const TVShowcase = ({ lineup, blurb = 'Every channel is a real site. Click around inside the screen, or open it in a new tab.' }) => {
+  const channels = useMemo(() => (lineup ? toChannels(lineup) : CLIENT_CHANNELS), [lineup]);
   const sectionRef = useRef(null);
   const screenRef = useRef(null);
   const staticRef = useRef(null);
@@ -93,7 +95,7 @@ export const TVShowcase = () => {
       setLoaded(false);
       setCh((n) => (n + dir + channels.length) % channels.length);
     },
-    [playStatic, snow]
+    [playStatic, snow, channels.length]
   );
 
   const tune = (n) => {
@@ -127,7 +129,7 @@ export const TVShowcase = () => {
             />
           </div>
           <p className="font-body text-lg text-[var(--color-text-secondary)] max-w-sm">
-            Every channel is a real site. Click around inside the screen, or open it in a new tab.
+            {blurb}
           </p>
         </div>
 

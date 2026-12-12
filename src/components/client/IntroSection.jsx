@@ -24,7 +24,7 @@ const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matc
  * plays a blurred copy of the picture glows behind the set (ambient light).
  * Each knock time in data/intro.js shakes the set and ripples the glass.
  */
-export const IntroSection = () => {
+export const IntroSection = ({ facts = FACTS, wa = WHATSAPP, blurb = "A full-stack developer from Karachi. I build the software businesses run on, and I like to meet the people I build it for. Press play and I'll introduce myself." }) => {
   const ref = useRef(null);
   const setRef = useRef(null);
   const videoRef = useRef(null);
@@ -160,7 +160,7 @@ export const IntroSection = () => {
           </div>
           <div className="in-copy lg:col-span-5 lg:justify-self-end">
             <p className="font-body text-lg text-[var(--color-text-secondary)] leading-relaxed max-w-md">
-              A full-stack developer from Karachi. I build the software businesses run on, and I like to meet the people I build it for. Press play and I'll introduce myself.
+              {blurb}
             </p>
           </div>
         </div>
@@ -272,7 +272,7 @@ export const IntroSection = () => {
 
         {state === 'ended' && (
           <div className="mt-8 flex justify-center">
-            <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-[var(--color-text-primary)] text-[var(--color-canvas)] pl-5 pr-2 py-2 font-body text-sm font-medium hover:bg-[var(--color-accent)] hover:text-white transition-colors">
+            <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-[var(--color-text-primary)] text-[var(--color-canvas)] pl-5 pr-2 py-2 font-body text-sm font-medium hover:bg-[var(--color-accent)] hover:text-white transition-colors">
               Now say hi on WhatsApp
               <span className="grid place-items-center w-7 h-7 rounded-full bg-[var(--color-canvas)] text-[var(--color-text-primary)]">↗</span>
             </a>
@@ -281,7 +281,7 @@ export const IntroSection = () => {
 
         {/* Facts */}
         <dl className="in-facts mt-14 md:mt-20 grid md:grid-cols-3 border-t border-[var(--color-border-subtle)]">
-          {FACTS.map(([k, v], i) => (
+          {facts.map(([k, v], i) => (
             <div key={k} className={`in-fact flex md:flex-col items-baseline md:items-start justify-between gap-2 py-4 md:py-6 border-b md:border-b-0 border-[var(--color-border-subtle)] ${i ? 'md:pl-8 md:border-l' : ''}`}>
               <dt className="font-meta text-[10px] tracking-widest text-[var(--color-text-secondary)] uppercase shrink-0">{k}</dt>
               <dd className="font-body text-[15px] md:text-lg text-[var(--color-text-primary)] text-right md:text-left">{v}</dd>

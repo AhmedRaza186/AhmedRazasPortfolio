@@ -80,7 +80,24 @@ const Notice = ({ icon, title, sub, className = '' }) => (
   </div>
 );
 
-export const ClientHero = () => {
+const CLIENT_COPY = {
+  explain: "Ahmed builds the website your customers see, the dashboard your team runs on, and the AI assistant that answers at 3 a.m., for shops, brands and companies in Pakistan and abroad.",
+  role: ' · Full-stack developer, Karachi',
+  status: 'TAKING PROJECTS',
+  aria: 'Your business, running on software.',
+  lead: 'Your',
+  words: WORDS,
+  punct: ',',
+  line2: 'running on software.',
+  blurb: 'I build the website your customers see, the dashboard your team runs on, and the AI assistant that answers at 3 a.m. For shops, brands and companies in Pakistan and abroad.',
+  cta: { href: WHATSAPP, label: 'Start a project on WhatsApp', external: true },
+  links: [{ href: '#work', label: 'See the work ↓' }, { href: '#pricing', label: 'Pricing', muted: true }],
+  rowLabel: 'RECENT BUILDS',
+  row: BUILT_FOR,
+};
+
+export const ClientHero = ({ copy = CLIENT_COPY }) => {
+  const WORDS = copy.words;
   const ref = useRef(null);
   const ready = useRef(false);
   const [turn, setTurn] = useState(0); // keeps counting; the word is turn % WORDS.length
@@ -155,7 +172,7 @@ export const ClientHero = () => {
   const prev = turn > 0 ? (turn - 1) % WORDS.length : -1;
 
   return (
-    <section data-jarvis-explain="Ahmed builds the website your customers see, the dashboard your team runs on, and the AI assistant that answers at 3 a.m., for shops, brands and companies in Pakistan and abroad." ref={ref} className="jarvis-section relative min-h-[calc(100svh-80px)] flex items-center pb-16 overflow-x-clip">
+    <section data-jarvis-explain={copy.explain} ref={ref} className="jarvis-section relative min-h-[calc(100svh-80px)] flex items-center pb-16 overflow-x-clip">
       <div className="max-w-[1400px] w-full mx-auto px-5 md:px-10 grid lg:grid-cols-12 gap-14 lg:gap-8 items-center">
         {/* Copy */}
         <div className="lg:col-span-7 relative z-10">
@@ -163,60 +180,68 @@ export const ClientHero = () => {
             <span className="w-8 h-8 rounded-full overflow-hidden shrink-0"><img src="/assets/personal/ahmedRazaPhoto.jpg" alt="" className="w-full h-full object-cover object-[64%_32%] scale-[1.6]" /></span>
             <span className="font-body text-sm text-[var(--color-text-primary)]">
               <span className="font-medium">Ahmed Raza</span>
-              <span className="text-[var(--color-text-secondary)]"> · Full-stack developer, Karachi</span>
+              <span className="text-[var(--color-text-secondary)]">{copy.role}</span>
             </span>
             <span className="hidden sm:inline-flex items-center gap-1.5 font-meta text-[10px] tracking-widest text-[var(--color-text-secondary)]">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> TAKING PROJECTS
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> {copy.status}
             </span>
           </div>
 
           <h1
-            aria-label="Your business, running on software."
+            aria-label={copy.aria}
             className="font-display text-[clamp(2.5rem,7.4vw,7rem)] leading-[0.95] tracking-[-0.045em] text-[var(--color-text-primary)] mb-8"
           >
             <span aria-hidden="true" className="block overflow-hidden pb-[0.08em]">
               <span className="ch-line inline-flex items-baseline">
-                Your&nbsp;
+                {copy.lead}&nbsp;
                 <span className="relative inline-grid overflow-hidden text-[var(--color-accent)]">
                   {WORDS.map((w, i) => (
                     <span
                       key={w}
                       className={`[grid-area:1/1] whitespace-nowrap ${i === word ? 'ch-word-in' : i === prev ? 'ch-word-out' : 'invisible'}`}
                     >
-                      {w},
+                      {w}{copy.punct}
                     </span>
                   ))}
                 </span>
               </span>
             </span>
             <span aria-hidden="true" className="block overflow-hidden pb-[0.08em]">
-              <span className="ch-line block text-[var(--color-text-secondary)]">running on software.</span>
+              <span className="ch-line block text-[var(--color-text-secondary)]">{copy.line2}</span>
             </span>
           </h1>
 
           <p className="ch-fade font-body text-lg md:text-xl text-[var(--color-text-secondary)] max-w-xl leading-relaxed mb-10">
-            I build the website your customers see, the dashboard your team runs on, and the AI assistant that answers at 3 a.m. For shops, brands and companies in Pakistan and abroad.
+            {copy.blurb}
           </p>
 
           <div className="ch-fade flex flex-wrap items-center gap-x-6 gap-y-4 mb-12">
             <Magnetic>
               <a
-                href={WHATSAPP}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={copy.cta.href}
+                {...(copy.cta.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                {...(copy.cta.download ? { download: '' } : {})}
                 className="inline-flex items-center gap-2 rounded-full bg-[var(--color-text-primary)] text-[var(--color-canvas)] pl-6 pr-2 py-2 font-body text-[15px] font-medium hover:bg-[var(--color-accent)] hover:text-white transition-colors duration-300"
               >
-                Start a project on WhatsApp
+                {copy.cta.label}
                 <span className="grid place-items-center w-8 h-8 rounded-full bg-[var(--color-canvas)] text-[var(--color-text-primary)]">↗</span>
               </a>
             </Magnetic>
-            <a href="#work" className="link-draw font-body text-[15px] text-[var(--color-text-primary)]">See the work ↓</a>
-            <a href="#pricing" className="link-draw font-body text-[15px] text-[var(--color-text-secondary)]">Pricing</a>
+            {copy.links.map((l) => (
+              <a
+                key={l.label}
+                href={l.href}
+                {...(l.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                className={`link-draw font-body text-[15px] ${l.muted ? 'text-[var(--color-text-secondary)]' : 'text-[var(--color-text-primary)]'}`}
+              >
+                {l.label}
+              </a>
+            ))}
           </div>
 
           <div className="ch-fade flex flex-wrap items-center gap-x-5 gap-y-2 font-body text-sm text-[var(--color-text-secondary)]">
-            <span className="font-meta text-[10px] tracking-widest">RECENT BUILDS</span>
-            {BUILT_FOR.map((b) => <span key={b} className="text-[var(--color-text-primary)]/80">{b}</span>)}
+            <span className="font-meta text-[10px] tracking-widest">{copy.rowLabel}</span>
+            {copy.row.map((b) => <span key={b} className="text-[var(--color-text-primary)]/80">{b}</span>)}
           </div>
         </div>
 

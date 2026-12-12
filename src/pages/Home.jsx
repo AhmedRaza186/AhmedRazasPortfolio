@@ -9,10 +9,20 @@ import { PortfolioGuide } from '../components/guide/PortfolioGuide';
 import { Footer } from '../components/layout/Footer';
 import { SEO } from '../components/common/SEO';
 import { ClientHome } from '../components/client/ClientHome';
+import { RecruiterHome } from '../components/recruiter/RecruiterHome';
 import { usePersona } from '../context/PersonaContext';
 
 export const Home = () => {
   const { persona } = usePersona();
+
+  if (persona === 'recruiter') {
+    return (
+      <>
+        <SEO />
+        <RecruiterHome />
+      </>
+    );
+  }
 
   if (persona === 'client') {
     return (
