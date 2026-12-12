@@ -3,8 +3,10 @@ import { useLocation } from 'react-router-dom';
 import { Home, Briefcase, Award, Map, PenTool, Mail } from 'lucide-react';
 import gsap from 'gsap';
 import { TransitionNavLink } from '../ui/TransitionNavLink';
+import { useSound } from '../../context/SoundContext';
 
 export const MobileDock = () => {
+  const { playTap } = useSound();
   const [isVisible, setIsVisible] = useState(true);
   const lastScrollY = useRef(0);
   const dockRef = useRef(null);
@@ -67,6 +69,7 @@ export const MobileDock = () => {
             <TransitionNavLink
               key={link.name}
               to={link.path}
+              onPointerDown={() => playTap()}
               className={({ isActive }) =>
                 `relative flex flex-col items-center justify-center py-2 px-1 rounded-full flex-1 min-w-0 transition-colors duration-300 ${
                   isActive 

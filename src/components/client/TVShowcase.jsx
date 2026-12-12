@@ -55,7 +55,7 @@ export const TVShowcase = ({ lineup, blurb = 'Every channel is a real site. Clic
   const [box, setBox] = useState({ scale: 0.5, h: 400 });
   const [inView, setInView] = useState(false);
   const [loaded, setLoaded] = useState(false);
-  const { playStatic } = useSound();
+  const { playStatic, playKnob } = useSound();
   const snow = useStatic(staticRef);
 
   const project = channels[ch];
@@ -90,17 +90,19 @@ export const TVShowcase = ({ lineup, blurb = 'Every channel is a real site. Clic
 
   const go = useCallback(
     (dir) => {
-      playStatic?.();
+      playKnob?.();
+      setTimeout(() => playStatic?.(), 70);
       snow();
       setLoaded(false);
       setCh((n) => (n + dir + channels.length) % channels.length);
     },
-    [playStatic, snow, channels.length]
+    [playStatic, playKnob, snow, channels.length]
   );
 
   const tune = (n) => {
     if (n === ch) return;
-    playStatic?.();
+    playKnob?.();
+    setTimeout(() => playStatic?.(), 70);
     snow();
     setLoaded(false);
     setCh(n);

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useLenis } from 'lenis/react';
 import { PERSONAS, usePersona } from '../../context/PersonaContext';
 import { PersonaPicker } from './PersonaPicker';
+import { useSound } from '../../context/SoundContext';
 
 /** Navbar pill: "Viewing as Client ⟲". Opens the picker. */
 export const PersonaChip = ({ className = '' }) => {
@@ -26,6 +27,7 @@ export const PersonaChip = ({ className = '' }) => {
 
 /** Full-screen picker shown when the chip is clicked. */
 export const PersonaModal = () => {
+  const { playPersona } = useSound();
   const { pickerOpen, setPickerOpen, setPersona } = usePersona();
   const lenis = useLenis();
 
@@ -43,6 +45,7 @@ export const PersonaModal = () => {
   if (!pickerOpen) return null;
 
   const pick = (id) => {
+    playPersona();
     setPersona(id);
     setPickerOpen(false);
     window.scrollTo(0, 0);

@@ -1,8 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Star, Mic, MicOff, Send, X, CheckCircle } from 'lucide-react';
 import gsap from 'gsap';
+import { useSound } from '../../context/SoundContext';
 
 export const FeedbackWidget = () => {
+  const { playOpen, playClose } = useSound();
   const [isOpen, setIsOpen] = useState(false);
   const [rating, setRating] = useState(0);
   const [hoveredRating, setHoveredRating] = useState(0);
@@ -35,6 +37,7 @@ export const FeedbackWidget = () => {
   // Exit intent logic removed per user feedback
 
   const handleOpenModal = () => {
+    playOpen();
     setIsOpen(true);
   };
 
@@ -46,6 +49,7 @@ export const FeedbackWidget = () => {
 
   const handleCloseAttempt = () => {
     if (isSubmitting) return;
+    playClose();
     setIsOpen(false);
   };
 

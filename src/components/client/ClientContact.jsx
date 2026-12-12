@@ -6,6 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from '../motion/SplitText';
 import { usePersona } from '../../context/PersonaContext';
 import { useTheme } from '../../context/ThemeContext';
+import { useSound } from '../../context/SoundContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -60,24 +61,30 @@ const sendMail = (params) => {
 export const EmailModal = ({ open, ...rest }) => (open ? <EmailForm {...rest} /> : null);
 
 // Mounted fresh on every open, so it always starts from the latest draft
-const EmailForm = ({ onClose, initialMessage = '', initialName = '', topic = '' }) => {
+const EmailForm = ({ onClose: closeModal, initialMessage = '', initialName = '', topic = '' }) => {
   const [name, setName] = useState(initialName);
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState(initialMessage);
   const [bad, setBad] = useState([]);
   const [status, setStatus] = useState('idle'); // idle | sending | sent | error
+  const { playSuccess, playError, playOpen, playClose } = useSound();
+  const onClose = () => { playClose(); closeModal(); };
+  const onCloseRef = useRef(onClose);
+  useEffect(() => { onCloseRef.current = onClose; });
   const emailRef = useRef(null);
 
   useEffect(() => {
     const t = setTimeout(() => emailRef.current?.focus(), 50);
+    playOpen();
     return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
-    const onKey = (e) => e.key === 'Escape' && onClose();
+    const onKey = (e) => e.key === 'Escape' && onCloseRef.current();
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  }, []);
 
   const send = async (e) => {
     e.preventDefault();
@@ -93,6 +100,7 @@ const EmailForm = ({ onClose, initialMessage = '', initialName = '', topic = '' 
       project_type: topic || 'Not specified',
       message: message.trim(),
     });
+    if (ok) playSuccess(); else playError();
     setStatus(ok ? 'sent' : 'error');
   };
 

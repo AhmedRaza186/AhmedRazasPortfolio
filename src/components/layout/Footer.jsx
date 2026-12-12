@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useLenis } from 'lenis/react';
 import { TransitionLink } from '../ui/TransitionLink';
+import { useSound } from '../../context/SoundContext';
 import { PageReaction } from '../feedback/PageReaction';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -31,10 +32,12 @@ export const Footer = () => {
   const footerRef = useRef(null);
   const [copied, setCopied] = useState(false);
   const lenis = useLenis();
+  const { playTick } = useSound();
 
   const copyEmail = async () => {
     try {
       await navigator.clipboard.writeText(EMAIL);
+      playTick();
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {

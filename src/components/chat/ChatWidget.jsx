@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { ChatWindow } from './ChatWindow';
 import { Magnetic } from '../ui/Magnetic';
 import { usePersona } from '../../context/PersonaContext';
+import { useSound } from '../../context/SoundContext';
 
 const STORAGE_KEY = 'portfolio-chat';
 const MAX_STORED_MESSAGES = 50;
@@ -36,6 +37,7 @@ const PREVIEW_MESSAGES = [
 export const ChatWidget = () => {
   const { persona, region } = usePersona();
   const [isOpen, setIsOpen] = useState(false);
+  const { playPop, playOpen, playClose } = useSound();
   const [showPreview, setShowPreview] = useState(false);
   const [storedChat] = useState(loadStoredChat);
   const [sessionId, setSessionId] = useState(storedChat?.sessionId ?? null);
@@ -95,6 +97,7 @@ export const ChatWidget = () => {
   };
 
   const toggleChat = () => {
+    if (isOpen) playClose(); else playOpen();
     setIsOpen((prev) => !prev);
     if (!isOpen) setShowPreview(false);
   };
@@ -161,6 +164,7 @@ export const ChatWidget = () => {
         fresh: true
       };
       
+      playPop();
       setMessages((prev) => [...prev, assistantMessage]);
     } catch (error) {
       console.error('Chat error:', error);

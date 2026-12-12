@@ -1,14 +1,16 @@
 import { useTheme } from '../../context/ThemeContext';
+import { useSound } from '../../context/SoundContext';
 
 const SPRING = 'transition-all duration-500 [transition-timing-function:cubic-bezier(0.34,1.56,0.64,1)]';
 
 export const ThemeToggle = () => {
   const { theme, toggleTheme } = useTheme();
+  const { playSwitch } = useSound();
   const dark = theme === 'dark';
 
   return (
     <button
-      onClick={toggleTheme}
+      onClick={(e) => { playSwitch(); toggleTheme(e); }}
       className="p-2 rounded-full hover:bg-black/5 dark:hover:bg-white/10 active:scale-90 transition-[transform,background-color] duration-200 relative"
       aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
     >
