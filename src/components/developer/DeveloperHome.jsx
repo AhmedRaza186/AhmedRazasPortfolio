@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { TransitionLink } from '../ui/TransitionLink';
 import { Footer } from '../layout/Footer';
@@ -7,6 +7,7 @@ import { useSound } from '../../context/SoundContext';
 import { projects } from '../../data/projects';
 import { siteConfig } from '../../data/site';
 import { ACTIVITY } from '../../data/devActivity';
+import { CommitCity } from './CommitCity';
 
 const GITHUB = siteConfig.sameAs.find((u) => u.includes('github'));
 const LINKEDIN = siteConfig.sameAs.find((u) => u.includes('linkedin'));
@@ -23,6 +24,37 @@ const TextLink = ({ href, to, children, className = '' }) => {
   if (to) return <TransitionLink to={to} className={cls}>{children}</TransitionLink>;
   const local = href.startsWith('#') || href.startsWith('mailto');
   return <a href={href} target={local ? undefined : '_blank'} rel={local ? undefined : 'noopener noreferrer'} className={cls}>{children}</a>;
+};
+
+// true once the element has been on screen (and right away under reduced motion)
+const useInView = (threshold = 0.25) => {
+  const ref = useRef(null);
+  const [on, setOn] = useState(() => reduced());
+  useEffect(() => {
+    if (on) return undefined;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setOn(true); io.disconnect(); } }, { threshold });
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, [on, threshold]);
+  return [ref, on];
+};
+
+// Heading whose letters rise in when it comes on screen
+const Kinetic = ({ text, className = '' }) => {
+  const [ref, on] = useInView(0.4);
+  let k = 0;
+  return (
+    <h2 ref={ref} aria-label={text} className={`font-display font-medium leading-[0.95] tracking-[-0.05em] text-[var(--dv-ink)] ${className}`}>
+      {text.split(' ').map((w, wi) => (
+        <span key={wi} aria-hidden="true" className="inline-block overflow-hidden pb-[0.08em] mr-[0.22em] last:mr-0 align-top">
+          {[...w].map((ch, ci) => {
+            k += 1;
+            return <span key={ci} className={`dv-ch inline-block ${on ? 'in' : ''}`} style={{ transitionDelay: `${k * 0.025}s` }}>{ch}</span>;
+          })}
+        </span>
+      ))}
+    </h2>
+  );
 };
 
 const Label = ({ children }) => <div className={`${MONO} text-[11px] uppercase tracking-[0.12em] text-[var(--dv-muted)]`}>{children}</div>;
@@ -115,6 +147,31 @@ const Graph = () => {
   );
 };
 
+/* ---------------- 3D city of the same commits ---------------- */
+const City = () => {
+  const [tip, setTip] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const [weeks] = useState(() => (window.innerWidth < 768 ? 22 : 53));
+  const onFail = useCallback(() => setFailed(true), []);
+  const fmt = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  if (failed) return <Wrap className="absolute inset-x-0 bottom-8"><Graph /></Wrap>;
+  return (
+    <figure className="absolute inset-0 m-0">
+      <div className="absolute inset-0 cursor-crosshair">
+        <CommitCity weeks={weeks} onHover={setTip} onFail={onFail} shift={weeks < 53 ? 0.3 : 0.27} />
+      </div>
+      <Wrap className="absolute inset-x-0 bottom-5 pointer-events-none">
+        <figcaption className={`flex flex-wrap items-center justify-between gap-x-8 gap-y-2 ${MONO} text-[12px] text-[var(--dv-muted)]`}>
+          <span aria-live="polite">
+            {tip ? <><span className="text-[var(--dv-ink)]">{tip.n} {tip.n === 1 ? 'commit' : 'commits'}</span> on {fmt(tip.d)}</> : <><span className="text-[var(--dv-ink)]">{ACTIVITY.total} commits</span> across {ACTIVITY.repos} public repos in the last 12 months{weeks < 53 ? ' (last 5 months shown)' : ''}. One column per day. Graymat is private, so it isn't counted.</>}
+          </span>
+          <span className="inline-flex items-center gap-1.5">less {LEVEL_BG.map((b) => <span key={b} className="inline-block w-[10px] h-[10px] rounded-[2px]" style={{ background: b }} />)} more</span>
+        </figcaption>
+      </Wrap>
+    </figure>
+  );
+};
+
 /* ---------------- Hero ---------------- */
 const Hero = () => {
   const ref = useRef(null);
@@ -137,26 +194,26 @@ const Hero = () => {
   }, []);
 
   return (
-    <section ref={ref} data-jarvis-explain={`Ahmed Raza, full-stack engineer at Graymat. The grid shows his real commits: ${ACTIVITY.total} across ${ACTIVITY.repos} public repos in the last year.`} className="jarvis-section -mt-24 md:-mt-32 pt-36 md:pt-44 pb-16 md:pb-24 border-b border-[var(--dv-line)]">
-      <Wrap>
+    <section ref={ref} data-jarvis-explain={`Ahmed Raza, full-stack engineer at Graymat. The grid shows his real commits: ${ACTIVITY.total} across ${ACTIVITY.repos} public repos in the last year.`} className="jarvis-section relative -mt-24 md:-mt-32 h-[100svh] min-h-[680px] overflow-hidden border-b border-[var(--dv-line)]">
+      <City />
+      <Wrap className="relative z-10 pt-32 md:pt-40 pointer-events-none">
         <div className="flex flex-wrap items-baseline justify-between gap-4 overflow-hidden">
           <div className={`dv-rise ${MONO} text-[12px] text-[var(--dv-muted)]`}>Ahmed Raza · @AhmedRaza186 · Karachi</div>
           <div className={`dv-rise ${MONO} text-[12px] text-[var(--dv-muted)]`}>Full Stack Engineer at Graymat</div>
         </div>
-        <h1 className="mt-8 md:mt-10 font-display font-medium text-[clamp(2.7rem,7vw,6.6rem)] leading-[0.98] tracking-[-0.05em]">
+        <h1 className="mt-8 md:mt-10 font-display font-medium text-[clamp(2.5rem,6vw,5.6rem)] leading-[0.98] tracking-[-0.05em]">
           <span className="block overflow-hidden pb-[0.06em]"><span className="dv-rise block text-[var(--dv-ink)]">I build software</span></span>
           <span className="block overflow-hidden pb-[0.08em]"><span className="dv-rise block text-[var(--dv-accent)]">that holds up in production.</span></span>
         </h1>
         <div className="mt-8 grid md:grid-cols-12 gap-6 items-end overflow-hidden">
-          <p className="dv-rise md:col-span-6 text-lg md:text-xl leading-relaxed text-[var(--dv-muted)]">Job pipelines, AI dev tools and the tests that keep them honest. This page shows the real thing: my commits, my code, my repos.</p>
-          <div className="dv-rise md:col-span-6 md:justify-self-end flex flex-wrap gap-x-6 gap-y-2 text-[16px]">
+          <p className="dv-rise md:col-span-6 text-base md:text-lg leading-relaxed text-[var(--dv-muted)] max-w-lg">Job pipelines, AI dev tools and the tests that keep them honest. This page shows the real thing: my commits, my code, my repos.</p>
+          <div className="dv-rise md:col-span-6 md:justify-self-end flex flex-wrap gap-x-6 gap-y-2 text-[16px] pointer-events-auto">
             <TextLink href={GITHUB}>GitHub ↗</TextLink>
             <TextLink href={LINKEDIN}>LinkedIn ↗</TextLink>
             <TextLink href={INSTAGRAM}>Instagram ↗</TextLink>
             <TextLink href="#swap">Swap links ↓</TextLink>
           </div>
         </div>
-        <div className="mt-14 md:mt-20"><Graph /></div>
       </Wrap>
     </section>
   );
@@ -227,15 +284,24 @@ const paint = (line) => {
   return <>{parts}{comment && <span className="text-white/35">{comment}</span>}</>;
 };
 
-const Code = ({ c }) => (
-  <div className="border border-[var(--dv-line-strong)] bg-[#0d0e11] text-white/85">
+const Code = ({ c }) => {
+  const lines = c.code.split('\n');
+  const [ref, on] = useInView(0.3);
+  const [n, setN] = useState(() => (reduced() ? lines.length : 0));
+  useEffect(() => {
+    if (!on || n >= lines.length) return undefined;
+    const id = setTimeout(() => setN((v) => v + 1), 55);
+    return () => clearTimeout(id);
+  }, [on, n, lines.length]);
+  return (
+  <div ref={ref} className="border border-[var(--dv-line-strong)] bg-[#0d0e11] text-white/85">
     <div className={`flex items-center justify-between gap-4 px-4 py-2.5 border-b border-white/10 ${MONO} text-[11.5px] text-white/50`}>
       <span className="truncate">{c.file}</span>
       <span className="shrink-0">public</span>
     </div>
     <pre className={`overflow-x-auto py-4 ${MONO} text-[12px] md:text-[12.5px] leading-[1.7]`}>
-      {c.code.split('\n').map((l, i) => (
-        <div key={i} className="flex">
+      {lines.map((l, i) => (
+        <div key={i} className={`flex transition-[opacity,background-color] duration-300 ${i < n ? 'opacity-100' : 'opacity-0'} ${i === n - 1 && n < lines.length ? 'bg-white/[0.06]' : ''}`}>
           <span className="select-none w-12 shrink-0 pr-4 text-right text-white/25">{c.start + i}</span>
           <span className="whitespace-pre pr-6">{paint(l)}</span>
         </div>
@@ -245,7 +311,23 @@ const Code = ({ c }) => (
       <span className="text-[#e8c48a]">{c.commit.hash}</span> {c.commit.msg} <span className="text-white/30">· {c.commit.date}</span>
     </div>
   </div>
-);
+  );
+};
+
+// Screenshot that wipes up into place when it comes on screen
+const Shot = ({ w }) => {
+  const [ref, on] = useInView(0.2);
+  return (
+    <div ref={ref}>
+    <TransitionLink to={`/work/${w.slug}`} className="group block">
+      <div className={`dv-wipe relative aspect-[16/10] overflow-hidden border border-[var(--dv-line-strong)] bg-[var(--dv-surface)] ${on ? 'in' : ''}`}>
+        <img src={w.img} alt={`${w.title} screen`} loading="lazy" className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.025]" />
+      </div>
+      <div className={`mt-2.5 ${MONO} text-[11.5px] text-[var(--dv-muted)]`}>{w.note}</div>
+    </TransitionLink>
+    </div>
+  );
+};
 
 /* ---------------- Work ---------------- */
 const WORK = [
@@ -262,8 +344,8 @@ const WORK = [
 const Work = () => (
   <section id="work" data-jarvis-explain="Ahmed's work. Private projects show a screenshot; public ones show a real excerpt of their code and the commit it came from." className="jarvis-section">
     <Wrap>
-      <div className="flex items-baseline justify-between gap-6 pt-20 md:pt-28 pb-10">
-        <h2 className="font-display font-medium text-[clamp(2.2rem,4.6vw,3.9rem)] leading-none tracking-[-0.04em] text-[var(--dv-ink)]">Work</h2>
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 pt-20 md:pt-28 pb-10">
+        <Kinetic text="Work" className="text-[clamp(4rem,13vw,12rem)]" />
         <span className={`${MONO} text-[12px] text-[var(--dv-muted)] text-right`}>Private work as screenshots. Public work as the code itself.</span>
       </div>
       {WORK.map((w, i) => (
@@ -281,14 +363,7 @@ const Work = () => (
             </div>
           </div>
           <div className="md:col-span-8">
-            {w.code ? <Code c={w.code} /> : (
-              <TransitionLink to={`/work/${w.slug}`} className="group block">
-                <div className="relative aspect-[16/10] overflow-hidden border border-[var(--dv-line-strong)] bg-[var(--dv-surface)]">
-                  <img src={w.img} alt={`${w.title} screen`} loading="lazy" className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.025]" />
-                </div>
-                <div className={`mt-2.5 ${MONO} text-[11.5px] text-[var(--dv-muted)]`}>{w.note}</div>
-              </TransitionLink>
-            )}
+            {w.code ? <Code c={w.code} /> : <Shot w={w} />}
           </div>
         </article>
       ))}
@@ -312,42 +387,73 @@ const NOW = [
   ['04 Dec 2026', 'picthroughcode', 'webhook: when the private DM is refused, reply publicly asking them to DM "link"'],
 ];
 
-const Log = ({ title, rows }) => (
-  <div>
+const Log = ({ title, rows, from }) => {
+  const [ref, on] = useInView(0.3);
+  return (
+  <div ref={ref}>
     <Label>{title}</Label>
     <ul className="mt-4 border-t border-[var(--dv-line)]">
-      {rows.map(([d, r, m]) => (
-        <li key={d + m} className={`grid grid-cols-[6.5rem_1fr] gap-4 py-3.5 border-b border-[var(--dv-line)] ${MONO} text-[12.5px]`}>
+      {rows.map(([d, r, m], i) => (
+        <li key={d + m} style={{ transitionDelay: `${i * 0.09}s`, '--from': from }} className={`dv-slide ${on ? 'in' : ''} grid grid-cols-[6.5rem_1fr] gap-4 py-3.5 border-b border-[var(--dv-line)] ${MONO} text-[12.5px]`}>
           <span className="text-[var(--dv-muted)]">{d}</span>
           <span><span className="text-[var(--dv-muted)]">{r}</span> <span className="text-[var(--dv-ink)]">{m}</span></span>
         </li>
       ))}
     </ul>
   </div>
-);
+  );
+};
 
 const Growth = () => (
   <section data-jarvis-explain="Real commit messages from Ahmed's public repos: late 2025 next to late 2026." className="jarvis-section py-20 md:py-28 border-t border-[var(--dv-line)]">
     <Wrap>
-      <h2 className="max-w-3xl font-display font-medium text-[clamp(2.2rem,4.6vw,3.9rem)] leading-[1.02] tracking-[-0.04em] text-[var(--dv-ink)]">Same person, one year apart.</h2>
+      <Kinetic text="Same person, one year apart." className="max-w-5xl text-[clamp(2.6rem,6.4vw,6rem)]" />
       <p className="mt-5 max-w-xl text-[16px] leading-relaxed text-[var(--dv-muted)]">Unedited commit messages from my public repos. The code got better the same way.</p>
       <div className="mt-12 grid md:grid-cols-2 gap-10 md:gap-14">
-        <Log title="Late 2025" rows={THEN} />
-        <Log title="Late 2026" rows={NOW} />
+        <Log title="Late 2025" rows={THEN} from="-40px" />
+        <Log title="Late 2026" rows={NOW} from="40px" />
       </div>
     </Wrap>
   </section>
 );
 
 /* ---------------- Repos ---------------- */
+// A thumbnail that follows the cursor over the repo table (mouse only)
+const Preview = ({ src }) => {
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!window.matchMedia('(pointer: fine)').matches || reduced()) return undefined;
+    const pos = { x: 0, y: 0, tx: 0, ty: 0 };
+    let raf = 0;
+    const move = (e) => { pos.tx = e.clientX; pos.ty = e.clientY; };
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      pos.x += (pos.tx - pos.x) * 0.18;
+      pos.y += (pos.ty - pos.y) * 0.18;
+      if (ref.current) ref.current.style.transform = `translate3d(${pos.x + 24}px, ${pos.y - 90}px, 0)`;
+    };
+    window.addEventListener('pointermove', move);
+    raf = requestAnimationFrame(tick);
+    return () => { window.removeEventListener('pointermove', move); cancelAnimationFrame(raf); };
+  }, []);
+  return (
+    <div ref={ref} aria-hidden="true" className="hidden md:block fixed left-0 top-0 z-40 pointer-events-none">
+      <div className={`w-64 aspect-[16/10] overflow-hidden border border-[var(--dv-line-strong)] bg-[var(--dv-surface)] shadow-2xl transition-[opacity,transform] duration-300 ${src ? 'opacity-100 scale-100' : 'opacity-0 scale-90'}`}>
+        {src && <img src={src} alt="" className="w-full h-full object-cover object-top" />}
+      </div>
+    </div>
+  );
+};
+
 const Repos = () => {
   const [all, setAll] = useState(false);
+  const [hover, setHover] = useState(null);
   const list = all ? REPOS : REPOS.slice(0, 8);
   return (
     <section id="repos" data-jarvis-explain={`Ahmed's ${REPOS.length} public repositories that appear on this site.`} className="jarvis-section py-20 md:py-28 border-t border-[var(--dv-line)]">
       <Wrap>
-        <div className="flex items-baseline justify-between gap-6">
-          <h2 className="font-display font-medium text-[clamp(2.2rem,4.6vw,3.9rem)] leading-none tracking-[-0.04em] text-[var(--dv-ink)]">Repos</h2>
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+          <Kinetic text="Repos" className="text-[clamp(4rem,13vw,12rem)]" />
           <span className={`${MONO} text-[12px] text-[var(--dv-muted)]`}>{REPOS.length} public</span>
         </div>
         <table className="mt-10 w-full text-left">
@@ -360,7 +466,7 @@ const Repos = () => {
           </thead>
           <tbody>
             {list.map((p) => (
-              <tr key={p.slug} className="group border-b border-[var(--dv-line)]">
+              <tr key={p.slug} onMouseEnter={() => setHover(p.uiScreenshots?.[0] || p.thumbnail || null)} onMouseLeave={() => setHover(null)} className="group border-b border-[var(--dv-line)]">
                 <td className="py-4">
                   <a href={p.githubUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-baseline gap-2 text-[17px] text-[var(--dv-ink)] group-hover:text-[var(--dv-accent)] transition-colors">
                     {p.title}<span className={`${MONO} text-[12px] text-[var(--dv-muted)]`}>{p.githubUrl.split('/').pop()} ↗</span>
@@ -372,6 +478,7 @@ const Repos = () => {
             ))}
           </tbody>
         </table>
+        <Preview src={hover} />
         {REPOS.length > 8 && (
           <button type="button" onClick={() => setAll((v) => !v)} className="mt-6 text-[15px] text-[var(--dv-ink)] underline decoration-[var(--dv-line-strong)] underline-offset-[5px] hover:decoration-[var(--dv-accent)] hover:text-[var(--dv-accent)] transition-colors">
             {all ? 'Show fewer' : `Show all ${REPOS.length}`}
@@ -456,7 +563,7 @@ const Swap = () => (
   <section id="swap" data-jarvis-explain="Developers can send Ahmed their GitHub, LinkedIn and Instagram with an idea, or find him on those sites." className="jarvis-section py-20 md:py-28 border-t border-[var(--dv-line)]">
     <Wrap className="grid lg:grid-cols-12 gap-12 lg:gap-16">
       <div className="lg:col-span-5">
-        <h2 className="font-display font-medium text-[clamp(2.2rem,4.6vw,3.9rem)] leading-[1.02] tracking-[-0.04em] text-[var(--dv-ink)]">Swap links.</h2>
+        <Kinetic text="Swap links." className="text-[clamp(3rem,7vw,6.5rem)]" />
         <p className="mt-5 max-w-sm text-[16px] leading-relaxed text-[var(--dv-muted)]">Send me yours and I'll go through your work. If there's something we can build together, I'll say so.</p>
         <dl className={`mt-10 grid grid-cols-[6rem_1fr] gap-y-3 ${MONO} text-[13px]`}>
           <dt className="text-[var(--dv-muted)]">GitHub</dt><dd><TextLink href={GITHUB}>AhmedRaza186</TextLink></dd>

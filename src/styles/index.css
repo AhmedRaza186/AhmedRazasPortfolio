@@ -354,3 +354,16 @@ html.theme-fade *::after {
   --dv-accent: #a9b9ff;
   --dv-cell: rgba(236, 232, 223, 0.07);
 }
+
+/* Developer home: reveals */
+.dv-ch { transform: translateY(105%); transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
+.dv-ch.in { transform: none; }
+.dv-wipe { clip-path: inset(100% 0 0 0); transition: clip-path 1.2s cubic-bezier(0.77, 0, 0.18, 1); }
+.dv-wipe img { transform: scale(1.12); transition: transform 1.6s cubic-bezier(0.22, 1, 0.36, 1); }
+.dv-wipe.in { clip-path: inset(0 0 0 0); }
+.dv-wipe.in img { transform: none; }
+.dv-slide { opacity: 0; transform: translateX(var(--from, 0)); transition: opacity 0.7s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
+.dv-slide.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .dv-ch, .dv-wipe, .dv-wipe img, .dv-slide { transition: none; transform: none; clip-path: none; scale: 1; opacity: 1; }
+}
