@@ -233,6 +233,8 @@ const autoQA = {
   featured: true,
   logoImg: null,
   thumbnail: "/assets/projects/AutoQA/autoQA-logo.svg",
+  // Dark lettering: keep it on a light panel in dark mode
+  thumbOnLight: true,
   uiScreenshots: [
     "/assets/projects/AutoQA/localhost_3000_.png",
     "/assets/projects/AutoQA/auto-qa-rouge.vercel.app_workspace.png",
@@ -285,6 +287,8 @@ const tradeSift = {
   featured: true,
   logoImg: null,
   thumbnail: "/assets/projects/TradeSift/TradeSift-logo.png",
+  // Dark lettering: keep it on a light panel in dark mode
+  thumbOnLight: true,
   uiScreenshots: [
     "/assets/projects/TradeSift/Dashboard.jpeg",
     "/assets/projects/TradeSift/humanReview.jpeg",

@@ -550,7 +550,10 @@ export const WritingBook = ({ initialSlug = null }) => {
   // Entrance: the closed book arrives.
   useEffect(() => {
     if (reducedMotion()) return;
-    gsap.from(stageRef.current, { opacity: 0, yPercent: 8, rotationX: 12, duration: 0.9, ease: 'power3.out', delay: 0.15 });
+    // fromTo with an explicit end: a plain .from re-run by StrictMode reads the
+    // half-faded state as its target and leaves the book dim
+    const tw = gsap.fromTo(stageRef.current, { opacity: 0, yPercent: 8, rotationX: 12 }, { opacity: 1, yPercent: 0, rotationX: 0, duration: 0.9, ease: 'power3.out', delay: 0.15 });
+    return () => tw.kill();
   }, []);
 
   /* Keys and swipes. */

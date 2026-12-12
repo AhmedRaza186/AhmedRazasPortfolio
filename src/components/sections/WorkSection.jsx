@@ -40,7 +40,7 @@ const ProjectCard = ({ project, index }) => {
                   src={project.thumbnail} 
                   alt={project.title} 
                   loading="lazy"
-                  className="parallax-image w-[110%] h-[110%] max-w-none object-contain p-8 md:p-12 lg:p-16"
+                  className={`parallax-image w-[110%] h-[110%] max-w-none object-contain p-8 md:p-12 lg:p-16 ${project.thumbOnLight ? 'dark:bg-[#f5f4ef]' : ''}`}
                 />
               ) : (
                 <ProjectMockup slug={project.slug} />

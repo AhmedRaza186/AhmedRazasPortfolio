@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* dark: follows the site toggle (.dark on <html>), not the OS setting */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --color-canvas: #F5F4EF;
   --color-elevated: #FBFAF7;
