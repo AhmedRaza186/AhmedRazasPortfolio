@@ -1,8 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { DevScene } from './DevScene';
-import { Magnetic } from '../ui/Magnetic';
+import { DevOrb } from './DevOrb';
 import { TransitionLink } from '../ui/TransitionLink';
 import { Footer } from '../layout/Footer';
 import { EMAIL_RE, sendMail, EMAIL } from '../client/ClientContact';
@@ -45,155 +44,208 @@ const PROFILE = [
   ['open_to', '["pairing", "open source", "side projects"]'],
 ];
 
+/* ---------------- Grounds ---------------- */
+// Theme-aware grounds: a night-blue (dawn-blue in light) hero, a void, and a mist.
+const G_NIGHT = 'bg-[radial-gradient(ellipse_at_50%_38%,#dfe7f6_0%,#b4c3de_45%,#8c9fc4_100%)] dark:bg-[radial-gradient(ellipse_at_50%_38%,#41578a_0%,#22335a_45%,#0c1324_100%)]';
+const G_VOID = 'bg-[#f3f1ec] dark:bg-[#050608]';
+const G_MIST = 'bg-[radial-gradient(ellipse_at_50%_45%,#f1f4f9_0%,#c6cfdc_100%)] dark:bg-[radial-gradient(ellipse_at_50%_45%,#2b3443_0%,#11151d_100%)]';
+const INK = 'text-[#121a2b] dark:text-white';
+const INK_SOFT = 'text-[#121a2b]/60 dark:text-white/55';
+
+const Grain = () => <div aria-hidden="true" className="dh-grain pointer-events-none absolute inset-0" />;
+
+/** "( Label )" link: the brackets open on hover. */
+const Bracket = ({ href, to, children, className = '', ...rest }) => {
+  const inner = (
+    <>
+      <span aria-hidden="true" className="inline-block transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-x-1.5">(</span>
+      <span className="px-2">{children}</span>
+      <span aria-hidden="true" className="inline-block transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1.5">)</span>
+    </>
+  );
+  const cls = `group inline-flex items-center font-body text-[15px] md:text-base active:scale-[0.97] transition-transform ${className}`;
+  if (to) return <TransitionLink to={to} className={cls} {...rest}>{inner}</TransitionLink>;
+  return <a href={href} className={cls} {...rest}>{inner}</a>;
+};
+
 /* ---------------- Hero ---------------- */
 const Clock = () => {
-  const fmt = () => new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Asia/Karachi' }).format(new Date());
+  const fmt = () => new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Karachi' }).format(new Date());
   const [t, setT] = useState(fmt);
   useEffect(() => {
-    const id = setInterval(() => setT(fmt()), 1000);
+    const id = setInterval(() => setT(fmt()), 15000);
     return () => clearInterval(id);
   }, []);
   return <span className="tabular-nums">{t} PKT</span>;
 };
 
+const HEADLINE = ['I build the systems', 'that keep products running.'];
+
 const Hero = () => {
   const ref = useRef(null);
+  const progress = useRef(0);
+
   useLayoutEffect(() => {
     if (reduced()) return undefined;
     const el = ref.current;
-    gsap.set(el.querySelectorAll('.dh-char'), { yPercent: 115 });
-    gsap.set(el.querySelectorAll('.dh-fade'), { opacity: 0, y: 18 });
-    gsap.set(el.querySelector('.dh-scene'), { opacity: 0, scale: 0.92 });
+    const words = el.querySelectorAll('.dh-w');
+    gsap.set(words, { opacity: 0, filter: 'blur(14px)', y: 12 });
+    gsap.set(el.querySelectorAll('.dh-fade'), { opacity: 0 });
+    gsap.set(el.querySelector('.dh-orb'), { opacity: 0, scale: 0.85 });
     let done = false;
     const play = () => {
       if (done) return;
       done = true;
-      gsap.timeline({ defaults: { ease: 'expo.out' } })
-        .to(el.querySelectorAll('.dh-char'), { yPercent: 0, duration: 1.4, stagger: 0.035 }, 0.1)
-        .to(el.querySelector('.dh-scene'), { opacity: 1, scale: 1, duration: 2 }, 0)
-        .to(el.querySelectorAll('.dh-fade'), { opacity: 1, y: 0, duration: 0.9, stagger: 0.07, ease: 'power3.out' }, 0.6);
+      gsap.timeline()
+        .to(el.querySelector('.dh-orb'), { opacity: 1, scale: 1, duration: 2.4, ease: 'expo.out' }, 0)
+        .to(words, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 1.3, stagger: 0.06, ease: 'power3.out' }, 0.5)
+        .to(el.querySelectorAll('.dh-fade'), { opacity: 1, duration: 1, stagger: 0.1 }, 1.1);
     };
-    // Loaded lazily: if the curtain has already lifted, play right away.
     if (window.__appReady) requestAnimationFrame(play);
     window.addEventListener('app-ready', play);
     const fb = setTimeout(play, 1600);
-    return () => { window.removeEventListener('app-ready', play); clearTimeout(fb); };
+
+    // Scroll: the hero holds, the orb swells and dims, the words blur away, the void rises.
+    const ctx = gsap.context(() => {
+      gsap.timeline({
+        scrollTrigger: {
+          trigger: el, start: 'top top', end: '+=100%', scrub: 0.6, pin: true,
+          onUpdate: (self) => { progress.current = self.progress; },
+        },
+      })
+        .to(el.querySelector('.dh-copy'), { opacity: 0, filter: 'blur(16px)', y: -40, ease: 'none' }, 0)
+        .fromTo(el.querySelector('.dh-veil'), { opacity: 0 }, { opacity: 1, ease: 'none' }, 0.25);
+    }, el);
+    return () => { window.removeEventListener('app-ready', play); clearTimeout(fb); ctx.revert(); };
   }, []);
 
-  const word = (w) => [...w].map((c, i) => <span key={i} className="dh-char inline-block will-change-transform">{c}</span>);
-
   return (
-    <section ref={ref} data-jarvis-explain="Ahmed is a full-stack engineer in Karachi. He builds multi-tenant platforms at Graymat and AI developer tools on the side." className="jarvis-section relative min-h-[calc(100svh-80px)] flex flex-col justify-end lg:justify-center overflow-hidden pt-24 pb-28 md:pb-20 lg:pt-4 lg:pb-36">
-      <DevScene className="dh-scene absolute inset-0 lg:left-[30%] pointer-events-none" />
-      <div aria-hidden="true" className="lg:hidden absolute inset-0 bg-gradient-to-t from-[var(--color-canvas)] via-[var(--color-canvas)]/75 to-transparent pointer-events-none" />
-      <div className="relative max-w-[1400px] w-full mx-auto px-5 md:px-10">
-        <div className="dh-fade flex flex-wrap items-center gap-x-6 gap-y-2 mb-8 font-mono text-[11px] md:text-xs tracking-wider text-[var(--color-text-secondary)] uppercase">
-          <span className="inline-flex items-center gap-2"><span className="relative flex w-2 h-2"><span className="absolute inset-0 rounded-full bg-emerald-500 animate-ping opacity-60" /><span className="relative w-2 h-2 rounded-full bg-emerald-500" /></span>Open to collabs</span>
-          <span>Karachi · <Clock /></span>
-          <span className="hidden sm:inline">{REPOS.length} public repos</span>
+    <section ref={ref} data-jarvis-explain="Ahmed is a full-stack engineer in Karachi. He builds multi-tenant platforms at Graymat and AI developer tools on the side." className={`jarvis-section relative -mt-24 md:-mt-32 h-[100svh] overflow-hidden ${G_NIGHT}`}>
+      <DevOrb progress={progress} className="dh-orb absolute inset-0 pointer-events-none" />
+      <Grain />
+      <div className="dh-copy absolute inset-x-0 bottom-[13%] md:bottom-[8%] px-14 md:px-5 text-center">
+        <div className={`dh-fade mb-6 font-mono text-[11px] md:text-xs tracking-[0.18em] uppercase ${INK_SOFT}`}>
+          Ahmed Raza · Full-stack engineer · Karachi <Clock />
         </div>
-
-        <h1 aria-label="Ahmed Raza, full-stack engineer" className="font-display font-semibold text-[var(--color-text-primary)] leading-[0.82] tracking-[-0.065em] text-[22vw] md:text-[clamp(6rem,12.5vw,12rem)]">
-          <span aria-hidden="true" className="block overflow-hidden pb-[0.06em]">{word('Ahmed')}</span>
-          <span aria-hidden="true" className="block overflow-hidden pb-[0.06em] text-[var(--color-text-secondary)]">{word('Raza')}<span className="dh-char inline-block text-[var(--color-accent)]">.</span></span>
+        <h1 aria-label={HEADLINE.join(' ')} className={`font-normal text-[clamp(1.85rem,4.3vw,4.1rem)] leading-[1.04] tracking-[-0.035em] ${INK}`}>
+          {HEADLINE.map((line) => (
+            <span key={line} aria-hidden="true" className="block">
+              {line.split(' ').map((w, i) => <span key={i} className="dh-w inline-block will-change-[filter,opacity]">{w}&nbsp;</span>)}
+            </span>
+          ))}
         </h1>
-
-        <div className="mt-7 md:mt-8 grid md:grid-cols-12 gap-8 items-end">
-          <p className="dh-fade md:col-span-6 font-body text-lg md:text-xl leading-relaxed text-[var(--color-text-secondary)] max-w-xl">
-            Full-stack engineer. I build multi-tenant platforms at <span className="text-[var(--color-text-primary)]">Graymat</span> and AI developer tools on the side, mostly in TypeScript, Node and Postgres.
-          </p>
-          <div className="dh-fade md:col-span-6 flex flex-wrap md:justify-end items-center gap-3">
-            <Magnetic>
-              <a href="#builds" className="group inline-flex items-center gap-3 rounded-full bg-[var(--color-text-primary)] text-[var(--color-canvas)] pl-6 pr-2 py-2 font-body text-[15px] font-medium hover:bg-[var(--color-accent)] hover:text-white transition-colors duration-300">
-                See the builds
-                <span className="grid place-items-center w-9 h-9 rounded-full bg-[var(--color-canvas)] text-[var(--color-text-primary)] transition-transform duration-300 group-hover:translate-y-0.5">↓</span>
-              </a>
-            </Magnetic>
-            <a href={GITHUB} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-[var(--color-border-strong)] px-5 py-3 font-mono text-[13px] text-[var(--color-text-primary)] hover:border-[var(--color-text-primary)] active:scale-[0.98] transition">
-              <GhIcon /> AhmedRaza186 ↗
-            </a>
-          </div>
+        <div className={`dh-fade mt-8 flex justify-center gap-6 ${INK}`}>
+          <Bracket href="#builds">See the builds</Bracket>
+          <Bracket href={GITHUB} target="_blank" rel="noopener noreferrer">GitHub</Bracket>
         </div>
       </div>
+      <div aria-hidden="true" className={`dh-veil pointer-events-none absolute inset-0 opacity-0 ${G_VOID}`} />
     </section>
   );
 };
 
-const GhIcon = ({ size = 16 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" /></svg>
-);
+/* ---------------- Statement ---------------- */
+const STATEMENT = "Full-stack engineer at Graymat, building a multi-tenant platform for cash-on-delivery brands. On the side I build AI developer tools, and the code is open.";
 
-/* ---------------- 01 Builds ---------------- */
+const Statement = () => {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    if (reduced()) return undefined;
+    const ctx = gsap.context(() => {
+      gsap.fromTo('.dh-sw', { opacity: 0.12, filter: 'blur(6px)' }, {
+        opacity: 1, filter: 'blur(0px)', stagger: 0.05, ease: 'none',
+        scrollTrigger: { trigger: ref.current, start: 'top top', end: '+=120%', scrub: 0.5, pin: true },
+      });
+    }, ref);
+    return () => ctx.revert();
+  }, []);
+  return (
+    <section ref={ref} aria-label="About" className={`relative h-[100svh] flex items-center justify-center overflow-hidden px-5 ${G_VOID}`}>
+      <p className={`max-w-[1100px] text-center font-normal text-[clamp(1.7rem,3.6vw,3.4rem)] leading-[1.18] tracking-[-0.03em] ${INK}`}>
+        {STATEMENT.split(' ').map((w, i) => <span key={i} className="dh-sw inline-block">{w}&nbsp;</span>)}
+      </p>
+    </section>
+  );
+};
+
+/* ---------------- 01 Builds: pinned, one in focus at a time ---------------- */
+const ALL_NAMES = projects.map((p) => p.title);
+
 const Builds = () => {
   const ref = useRef(null);
-  const previewRef = useRef(null);
-  const [active, setActive] = useState(-1);
+  const [active, setActive] = useState(0);
 
-  useEffect(() => {
-    const pv = previewRef.current;
-    if (!pv || !window.matchMedia('(pointer: fine)').matches) return undefined;
-    const x = gsap.quickTo(pv, 'x', { duration: 0.6, ease: 'power3.out' });
-    const y = gsap.quickTo(pv, 'y', { duration: 0.6, ease: 'power3.out' });
-    const move = (e) => { x(e.clientX); y(e.clientY); };
-    window.addEventListener('pointermove', move);
-    return () => window.removeEventListener('pointermove', move);
+  useLayoutEffect(() => {
+    if (reduced()) return undefined;
+    const ctx = gsap.context(() => {
+      const items = gsap.utils.toArray('.dh-build');
+      gsap.set(items, { opacity: 0, filter: 'blur(24px)', scale: 1.04 });
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: '.dh-stage', start: 'top top', end: `+=${items.length * 90 + 40}%`, scrub: 0.6, pin: true,
+          onUpdate: (self) => setActive(Math.min(items.length - 1, Math.floor(self.progress * items.length * 0.999))),
+        },
+      });
+      tl.fromTo('.dh-intro', { opacity: 1, filter: 'blur(0px)' }, { opacity: 0, filter: 'blur(18px)', duration: 0.6 });
+      items.forEach((it, i) => {
+        tl.to(it, { opacity: 1, filter: 'blur(0px)', scale: 1, duration: 0.6, ease: 'power2.out' });
+        tl.to({}, { duration: 0.6 });
+        if (i < items.length - 1) tl.to(it, { opacity: 0, filter: 'blur(24px)', scale: 0.96, duration: 0.6, ease: 'power2.in' });
+      });
+    }, ref);
+    return () => ctx.revert();
   }, []);
 
+  const still = typeof window !== 'undefined' && reduced();
+
   return (
-    <section ref={ref} id="builds" data-jarvis-explain="Five builds Ahmed is proudest of: TandemBridge, Auto-QA, Graymat, Chota Boss OS and TradeSift." className="jarvis-section relative py-20 md:py-32 border-t border-[var(--color-border-subtle)]">
-      <div className="max-w-[1400px] mx-auto px-5 md:px-10">
-        <SectionHead n="01" label="SELECTED BUILDS" title="Things I'm proud of." aside="Five builds, from AI agent orchestration to a production platform. Hover a row, open the case study or the code." />
-
-        <ol className="mt-12 md:mt-16 border-t border-[var(--color-border-subtle)]" onMouseLeave={() => setActive(-1)}>
-          {BUILDS.map((b, i) => (
-            <li key={b.slug} onMouseEnter={() => setActive(i)} className="group relative border-b border-[var(--color-border-subtle)]">
-              <TransitionLink to={`/work/${b.slug}`} className="grid grid-cols-12 gap-x-4 gap-y-3 py-7 md:py-10 items-baseline">
-                <span className="col-span-2 md:col-span-1 font-mono text-xs text-[var(--color-text-secondary)] pt-2">{String(i + 1).padStart(2, '0')}</span>
-                <span className="col-span-10 md:col-span-6 font-display font-semibold text-[clamp(2.4rem,6.2vw,6rem)] leading-[0.9] tracking-[-0.05em] text-[var(--color-text-primary)] transition-[transform,color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] md:group-hover:translate-x-4 group-hover:text-[var(--color-accent)]">
-                  {b.p.title}
-                </span>
-                <span className="col-span-10 col-start-3 md:col-span-5 md:col-start-auto font-body text-[15px] md:text-base leading-relaxed text-[var(--color-text-secondary)]">
-                  {b.line}
-                  <span className="mt-3 flex flex-wrap gap-1.5">
-                    {b.tech.map((t) => <span key={t} className="font-mono text-[11px] rounded-full border border-[var(--color-border-subtle)] px-2.5 py-0.5 text-[var(--color-text-primary)]/80">{t}</span>)}
-                  </span>
-                </span>
-              </TransitionLink>
-              {/* phone: the picture sits inline */}
-              <img src={b.preview} alt="" loading="lazy" className="md:hidden mb-7 ml-[16.66%] w-[83.33%] aspect-[16/10] object-cover object-top rounded-xl border border-[var(--color-border-subtle)] bg-white" />
-              {b.p.githubUrl && (
-                <a href={b.p.githubUrl} target="_blank" rel="noopener noreferrer" aria-label={`${b.p.title} on GitHub`} className="absolute right-0 top-7 md:top-10 inline-flex items-center gap-1.5 font-mono text-[11px] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-colors">
-                  <GhIcon size={14} /> code
-                </a>
-              )}
-            </li>
-          ))}
-        </ol>
-      </div>
-
-      {/* desktop: the picture follows the pointer */}
-      <div ref={previewRef} aria-hidden="true" className="hidden md:block pointer-events-none fixed left-0 top-0 z-40 -translate-x-1/2 -translate-y-1/2">
-        {BUILDS.map((b, i) => (
-          <div key={b.slug} className={`absolute left-0 top-0 -translate-x-1/2 -translate-y-1/2 w-[360px] aspect-[16/10] overflow-hidden rounded-xl border border-[var(--color-border-subtle)] bg-white shadow-[0_40px_80px_-30px_rgba(0,0,0,0.5)] transition-[opacity,transform,clip-path] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${active === i ? 'opacity-100 scale-100 [clip-path:inset(0_0_0_0_round_12px)]' : 'opacity-0 scale-90 [clip-path:inset(50%_0_50%_0_round_12px)]'}`}>
-            <img src={b.preview} alt="" className="w-full h-full object-cover object-top" />
+    <section ref={ref} id="builds" data-jarvis-explain="Five builds Ahmed is proudest of: TandemBridge, Auto-QA, Graymat, Chota Boss OS and TradeSift." className={`jarvis-section relative ${G_MIST}`}>
+      <div className="dh-stage relative h-[100svh] overflow-hidden">
+        <Grain />
+        {!still && (
+          <div className="dh-intro absolute inset-0 flex items-center justify-center px-5">
+            <h2 className={`max-w-[900px] text-center font-normal text-[clamp(2rem,4.2vw,4rem)] leading-[1.1] tracking-[-0.035em] ${INK}`}>Some of the things I've built along the way.</h2>
           </div>
-        ))}
+        )}
+        <div className={still ? 'relative max-w-[1400px] mx-auto px-5 py-24 space-y-24' : 'absolute inset-0'}>
+          {BUILDS.map((b, i) => (
+            <article key={b.slug} aria-hidden={!still && active !== i} className={`dh-build ${still ? '' : 'absolute inset-0'} flex flex-col items-center justify-center px-5 text-center ${!still && active !== i ? 'pointer-events-none' : ''}`}>
+              <div className={`mb-6 font-mono text-[11px] md:text-xs tracking-[0.18em] uppercase ${INK_SOFT}`}>
+                {String(i + 1).padStart(2, '0')} / {String(BUILDS.length).padStart(2, '0')} · {b.p.category} · {b.p.year}
+              </div>
+              <h3 className={`font-medium text-[clamp(3.4rem,11vw,10.5rem)] leading-[0.9] tracking-[-0.055em] ${INK}`}>{b.p.title}</h3>
+              <p className={`mt-6 max-w-[640px] font-body text-base md:text-xl leading-relaxed ${INK_SOFT}`}>{b.line}</p>
+              {b.tech.length > 0 && (
+                <div className="mt-6 flex flex-wrap justify-center gap-2">
+                  {b.tech.map((t) => <span key={t} className={`font-mono text-[11px] rounded-full border border-current/20 px-3 py-1 ${INK_SOFT}`}>{t}</span>)}
+                </div>
+              )}
+              <div className={`mt-9 flex flex-wrap justify-center gap-6 ${INK}`}>
+                <Bracket to={`/work/${b.slug}`} tabIndex={!still && active !== i ? -1 : undefined}>Case study</Bracket>
+                {b.p.githubUrl && <Bracket href={b.p.githubUrl} target="_blank" rel="noopener noreferrer" tabIndex={!still && active !== i ? -1 : undefined}>Code</Bracket>}
+                {b.p.liveUrl && <Bracket href={b.p.liveUrl} target="_blank" rel="noopener noreferrer" tabIndex={!still && active !== i ? -1 : undefined}>Live</Bracket>}
+              </div>
+            </article>
+          ))}
+        </div>
+        {!still && (
+          <div aria-hidden="true" className="absolute right-5 md:right-10 top-1/2 -translate-y-1/2 flex flex-col gap-2.5">
+            {BUILDS.map((b, i) => <span key={b.slug} className={`w-1.5 rounded-full transition-all duration-500 ${active === i ? 'h-6 bg-[var(--color-accent)]' : 'h-1.5 bg-current/25'} ${INK}`} />)}
+          </div>
+        )}
+        <div aria-hidden="true" className={`absolute inset-x-0 bottom-0 border-t border-current/15 py-5 md:py-6 overflow-hidden ${INK_SOFT}`}>
+          <div className="flex w-max animate-[dh-marquee_60s_linear_infinite] motion-reduce:animate-none">
+            {[0, 1].map((k) => (
+              <div key={k} className="flex shrink-0 gap-14 pr-14 text-lg md:text-2xl tracking-tight whitespace-nowrap">
+                {ALL_NAMES.map((n) => <span key={n}>{n}</span>)}
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );
 };
-
-const SectionHead = ({ n, label, title, aside, light = false }) => (
-  <div className="grid md:grid-cols-12 gap-6 items-end">
-    <div className={aside ? 'md:col-span-8' : 'md:col-span-12'}>
-      <div className={`font-mono text-xs tracking-widest mb-5 flex items-center gap-3 ${light ? 'text-white/50' : 'text-[var(--color-text-secondary)]'}`}>
-        <span className="text-[var(--color-accent)]">{n}</span><span className="w-8 h-px bg-current opacity-40" />{label}
-      </div>
-      <h2 className={`whitespace-pre-line font-display font-semibold text-[clamp(2.75rem,7vw,6.5rem)] leading-[0.9] tracking-[-0.055em] ${light ? 'text-white' : 'text-[var(--color-text-primary)]'}`}>{title}</h2>
-    </div>
-    {aside && <p className={`md:col-span-4 font-body text-base md:text-lg leading-relaxed ${light ? 'text-white/60' : 'text-[var(--color-text-secondary)]'}`}>{aside}</p>}
-  </div>
-);
 
 /* ---------------- 02 Stack: terminal + marquees ---------------- */
 const Terminal = () => {
@@ -241,7 +293,7 @@ const MarqueeRow = ({ items, reverse = false }) => (
     {[0, 1].map((k) => (
       <div key={k} aria-hidden={k === 1} className={`flex shrink-0 items-center gap-3 pr-3 ${reverse ? 'animate-[dh-marquee_38s_linear_infinite_reverse]' : 'animate-[dh-marquee_32s_linear_infinite]'} motion-reduce:animate-none`}>
         {items.map((t) => (
-          <span key={t} className="whitespace-nowrap rounded-full border border-white/12 bg-white/[0.04] px-5 py-2.5 font-display text-lg md:text-2xl tracking-tight text-white/85">{t}</span>
+          <span key={t} className="whitespace-nowrap rounded-full border border-[#121a2b]/15 dark:border-white/12 px-5 py-2.5 text-lg md:text-2xl tracking-tight text-[#121a2b]/80 dark:text-white/85">{t}</span>
         ))}
       </div>
     ))}
@@ -249,14 +301,12 @@ const MarqueeRow = ({ items, reverse = false }) => (
 );
 
 const Stack = () => (
-  <section id="stack" data-jarvis-explain="Ahmed's everyday stack: Next.js, TypeScript, Node.js and PostgreSQL, plus MCP, Playwright and the tools around them." className="jarvis-section relative overflow-hidden py-20 md:py-32 bg-[#0b0b0d] text-white">
-    <div className="max-w-[1400px] mx-auto px-5 md:px-10 grid lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-      <div className="lg:col-span-5">
-        <SectionHead n="02" label="THE STACK" title="What I reach for." light />
-        <p className="mt-6 font-body text-lg leading-relaxed text-white/60 max-w-md">Typed end to end. Postgres underneath, Node in the middle, React or Next on top, and Playwright or Vitest keeping it honest.</p>
-      </div>
-      <div className="lg:col-span-7"><Terminal /></div>
+  <section id="stack" data-jarvis-explain="Ahmed's everyday stack: Next.js, TypeScript, Node.js and PostgreSQL, plus MCP, Playwright and the tools around them." className={`jarvis-section relative overflow-hidden py-24 md:py-36 ${G_VOID}`}>
+    <div className="max-w-[900px] mx-auto px-5 text-center">
+      <div className={`mb-6 font-mono text-[11px] md:text-xs tracking-[0.18em] uppercase ${INK_SOFT}`}>The stack</div>
+      <h2 className={`font-normal text-[clamp(2.2rem,4.6vw,4.4rem)] leading-[1.06] tracking-[-0.035em] ${INK}`}>Typed end to end. Postgres underneath, Node in the middle, React on top.</h2>
     </div>
+    <div className="max-w-[860px] mx-auto px-5 mt-14 md:mt-20 text-left"><Terminal /></div>
     <div className="mt-16 md:mt-24 space-y-3">
       <MarqueeRow items={STACK_A} />
       <MarqueeRow items={STACK_B} reverse />
@@ -264,56 +314,27 @@ const Stack = () => (
   </section>
 );
 
-/* ---------------- Scroll band (the page's moment) ---------------- */
-const Band = () => {
-  const ref = useRef(null);
-  useLayoutEffect(() => {
-    if (reduced()) return undefined;
-    const ctx = gsap.context(() => {
-      gsap.fromTo('.dh-band-a', { xPercent: 0 }, { xPercent: -30, ease: 'none', scrollTrigger: { trigger: ref.current, start: 'top bottom', end: 'bottom top', scrub: 0.5 } });
-      gsap.fromTo('.dh-band-b', { xPercent: -30 }, { xPercent: 0, ease: 'none', scrollTrigger: { trigger: ref.current, start: 'top bottom', end: 'bottom top', scrub: 0.5 } });
-    }, ref);
-    return () => ctx.revert();
-  }, []);
-  const words = ['Plan', 'Build', 'Test', 'Review', 'Ship'];
-  const row = (cls, outline) => (
-    <div className={`${cls} flex whitespace-nowrap gap-[0.35em] font-display font-semibold text-[clamp(4rem,13vw,12rem)] leading-[0.95] tracking-[-0.06em] will-change-transform`}>
-      {[...words, ...words].map((w, i) => (
-        <span key={i} className={outline && i % 2 === 0 ? 'text-transparent [-webkit-text-stroke:1.5px_var(--color-text-primary)]' : i % 5 === 4 ? 'text-[var(--color-accent)]' : 'text-[var(--color-text-primary)]'}>
-          {w}<span className="text-[var(--color-text-secondary)]">{i % 5 === 4 ? '.' : ' →'}</span>
-        </span>
-      ))}
-    </div>
-  );
-  return (
-    <section ref={ref} aria-label="Plan, build, test, review, ship" className="relative overflow-hidden py-16 md:py-24 border-y border-[var(--color-border-subtle)]">
-      {row('dh-band-a', false)}
-      {row('dh-band-b', true)}
-    </section>
-  );
-};
-
 /* ---------------- 03 Open source ---------------- */
 const Repos = () => (
-  <section id="repos" data-jarvis-explain={`All ${REPOS.length} of Ahmed's public repositories that appear on this site, each linking to its code on GitHub.`} className="jarvis-section py-20 md:py-32">
-    <div className="max-w-[1400px] mx-auto px-5 md:px-10">
-      <SectionHead n="03" label="OPEN SOURCE" title="Read the code." aside={`${REPOS.length} public repos from this site. Fork anything, open an issue, or send a PR.`} />
-      <ul className="mt-12 md:mt-16 grid sm:grid-cols-2 lg:grid-cols-3 gap-px bg-[var(--color-border-subtle)] border border-[var(--color-border-subtle)] rounded-2xl overflow-hidden">
+  <section id="repos" data-jarvis-explain={`All ${REPOS.length} of Ahmed's public repositories that appear on this site, each linking to its code on GitHub.`} className={`jarvis-section relative overflow-hidden py-24 md:py-36 ${G_MIST}`}>
+    <Grain />
+    <div className="relative max-w-[1400px] mx-auto px-5 md:px-10">
+      <div className="max-w-[900px] mx-auto text-center">
+        <div className={`mb-6 font-mono text-[11px] md:text-xs tracking-[0.18em] uppercase ${INK_SOFT}`}>Open source · {REPOS.length} repos</div>
+        <h2 className={`font-normal text-[clamp(2.2rem,4.6vw,4.4rem)] leading-[1.06] tracking-[-0.035em] ${INK}`}>Read the code. Fork it, open an issue, send a PR.</h2>
+      </div>
+      <ul className="mt-14 md:mt-20 grid sm:grid-cols-2 lg:grid-cols-3 border-t border-l border-[#121a2b]/15 dark:border-white/12">
         {REPOS.map((p) => (
-          <li key={p.slug} className="bg-[var(--color-canvas)]">
-            <a href={p.githubUrl} target="_blank" rel="noopener noreferrer" className="group flex h-full flex-col justify-between gap-6 p-5 md:p-6 hover:bg-[var(--color-elevated)] transition-colors duration-300">
+          <li key={p.slug} className="border-r border-b border-[#121a2b]/15 dark:border-white/12">
+            <a href={p.githubUrl} target="_blank" rel="noopener noreferrer" className={`group flex h-full flex-col justify-between gap-8 p-6 md:p-7 transition-colors duration-500 hover:bg-white/40 dark:hover:bg-white/[0.04] ${INK}`}>
               <span className="flex items-start justify-between gap-3">
-                <span className="font-mono text-[13px] text-[var(--color-text-secondary)] truncate">
-                  AhmedRaza186/<span className="text-[var(--color-text-primary)]">{p.githubUrl.split('/').pop()}</span>
-                </span>
-                <span aria-hidden="true" className="shrink-0 text-[var(--color-text-secondary)] transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--color-accent)]">↗</span>
+                <span className="text-xl md:text-2xl tracking-[-0.02em]">{p.title}</span>
+                <span aria-hidden="true" className="shrink-0 opacity-50 transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100">↗</span>
               </span>
-              <span>
-                <span className="block font-display text-xl md:text-2xl tracking-tight text-[var(--color-text-primary)] mb-2">{p.title}</span>
-                <span className="flex flex-wrap gap-x-3 gap-y-1 font-mono text-[11px] text-[var(--color-text-secondary)]">
-                  {(p.technologies || []).slice(0, 3).map((t) => <span key={t} className="inline-flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)]/70" />{t}</span>)}
-                  {p.year && <span>{p.year}</span>}
-                </span>
+              <span className={`flex flex-wrap gap-x-3 gap-y-1 font-mono text-[11px] ${INK_SOFT}`}>
+                <span>{p.githubUrl.split('/').pop()}</span>
+                {(p.technologies || []).slice(0, 2).map((t) => <span key={t}>· {t}</span>)}
+                {p.year && <span>· {p.year}</span>}
               </span>
             </a>
           </li>
@@ -405,44 +426,66 @@ const Collaborate = () => {
   useLayoutEffect(() => {
     if (reduced()) return undefined;
     const ctx = gsap.context(() => {
+      gsap.fromTo('.dh-cw', { opacity: 0.12, filter: 'blur(6px)' }, {
+        opacity: 1, filter: 'blur(0px)', stagger: 0.06, ease: 'none',
+        scrollTrigger: { trigger: '.dh-close', start: 'top 80%', end: 'top 30%', scrub: 0.5 },
+      });
       gsap.fromTo('.dh-soc', { yPercent: 100 }, { yPercent: 0, duration: 1, stagger: 0.08, ease: 'expo.out', scrollTrigger: { trigger: '.dh-socs', start: 'top 85%', once: true } });
     }, ref);
     return () => ctx.revert();
   }, []);
 
+  const CLOSE_LINE = "There's only one way to find out what we could build together.";
   return (
-    <section ref={ref} id="contact" data-jarvis-explain="Developers can follow Ahmed on GitHub, LinkedIn and Instagram, or send their own links and an idea through the form." className="jarvis-section py-20 md:py-32 bg-[#0b0b0d] text-white">
-      <div className="max-w-[1400px] mx-auto px-5 md:px-10 grid lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-        <div className="lg:col-span-6">
-          <SectionHead n="04" label="COLLABORATE" title={'Build something\nwith me.'} light />
-          <p className="mt-6 font-body text-lg leading-relaxed text-white/60 max-w-md">Pair on a side project, review each other's code, or just follow along. Drop your links and I'll check out your work.</p>
-          <ul className="dh-socs mt-10 border-t border-white/10">
-            {SOCIALS.map((s) => (
-              <li key={s.label} className="overflow-hidden border-b border-white/10">
-                <a href={s.href} target={s.href.startsWith('mailto') ? undefined : '_blank'} rel="noopener noreferrer" className="dh-soc group flex items-baseline justify-between gap-4 py-5">
-                  <span className="font-display text-3xl md:text-5xl tracking-[-0.04em] transition-[transform,color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-3 group-hover:text-[var(--color-accent)]">{s.label}</span>
-                  <span className="font-mono text-xs md:text-sm text-white/45 group-hover:text-white transition-colors truncate">{s.handle} ↗</span>
-                </a>
-              </li>
-            ))}
-          </ul>
+    <section ref={ref} id="contact" data-jarvis-explain="Developers can follow Ahmed on GitHub, LinkedIn and Instagram, or send their own links and an idea through the form." className="jarvis-section dark relative overflow-hidden py-24 md:py-36 text-white bg-[radial-gradient(ellipse_at_50%_0%,#41578a_0%,#1d2b4d_40%,#070b16_100%)]">
+      <Grain />
+      <div className="relative max-w-[1400px] mx-auto px-5 md:px-10">
+        <h2 className="dh-close max-w-[1000px] mx-auto text-center font-normal text-[clamp(2.2rem,5vw,4.75rem)] leading-[1.06] tracking-[-0.035em]">
+          {CLOSE_LINE.split(' ').map((w, i) => <span key={i} className="dh-cw inline-block">{w}&nbsp;</span>)}
+        </h2>
+        <div className="mt-20 md:mt-28 grid lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+          <div className="lg:col-span-5">
+            <div className="mb-4 font-mono text-[11px] tracking-[0.18em] uppercase text-white/50">Find me</div>
+            <ul className="dh-socs border-t border-white/15">
+              {SOCIALS.map((s) => (
+                <li key={s.label} className="overflow-hidden border-b border-white/15">
+                  <a href={s.href} target={s.href.startsWith('mailto') ? undefined : '_blank'} rel="noopener noreferrer" className="dh-soc group flex items-baseline justify-between gap-4 py-5">
+                    <span className="text-3xl md:text-4xl tracking-[-0.03em] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-2">{s.label}</span>
+                    <span className="font-mono text-xs text-white/50 group-hover:text-white transition-colors truncate">{s.handle} ↗</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="lg:col-span-7"><LinkSwap /></div>
         </div>
-        <div className="lg:col-span-6 lg:sticky lg:top-28"><LinkSwap /></div>
       </div>
     </section>
   );
 };
 
 export const DeveloperHome = () => {
-  useEffect(() => { window.scrollTo(0, 0); }, []);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    // The page's typeface, loaded only here.
+    if (!document.getElementById('dh-font')) {
+      const l = document.createElement('link');
+      l.id = 'dh-font';
+      l.rel = 'stylesheet';
+      l.href = 'https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap';
+      document.head.appendChild(l);
+    }
+  }, []);
   return (
     <>
-      <Hero />
-      <Builds />
-      <Stack />
-      <Band />
-      <Repos />
-      <Collaborate />
+      <div className="dh-font">
+        <Hero />
+        <Statement />
+        <Builds />
+        <Stack />
+        <Repos />
+        <Collaborate />
+      </div>
       <Footer />
     </>
   );
