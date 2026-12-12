@@ -330,17 +330,25 @@ html.theme-fade *::after {
   to { transform: translateX(-100%); }
 }
 
-/* Developer home: the commit card opening */
-@keyframes dh-card-in {
-  from { opacity: 0; transform: translateY(18px) scale(0.97); filter: blur(6px); }
-  to { opacity: 1; transform: none; filter: none; }
+/* Developer home: its own calm palette, light and dark */
+.dv {
+  --dv-bg: #f3f0e9;
+  --dv-surface: #e9e5dc;
+  --dv-ink: #141416;
+  --dv-muted: #67645e;
+  --dv-line: rgba(20, 20, 22, 0.1);
+  --dv-line-strong: rgba(20, 20, 22, 0.22);
+  --dv-accent: #3157ff;
+  --dv-accent-on-dark: #a9b9ff;
+  background: var(--dv-bg);
+  color: var(--dv-ink);
 }
-@keyframes dh-diff-in {
-  from { opacity: 0; transform: translateX(-10px); }
-  to { opacity: 1; transform: none; }
-}
-.dh-card { animation: dh-card-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.dh-diff { animation: dh-diff-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
-@media (prefers-reduced-motion: reduce) {
-  .dh-card, .dh-diff { animation: none; }
+.dark .dv {
+  --dv-bg: #0f1012;
+  --dv-surface: #18191c;
+  --dv-ink: #ece8df;
+  --dv-muted: #94918a;
+  --dv-line: rgba(236, 232, 223, 0.1);
+  --dv-line-strong: rgba(236, 232, 223, 0.22);
+  --dv-accent: #a9b9ff;
 }
