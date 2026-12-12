@@ -340,6 +340,7 @@ html.theme-fade *::after {
   --dv-line-strong: rgba(20, 20, 22, 0.22);
   --dv-accent: #3157ff;
   --dv-accent-on-dark: #a9b9ff;
+  --dv-cell: rgba(20, 20, 22, 0.07);
   background: var(--dv-bg);
   color: var(--dv-ink);
 }
@@ -351,4 +352,5 @@ html.theme-fade *::after {
   --dv-line: rgba(236, 232, 223, 0.1);
   --dv-line-strong: rgba(236, 232, 223, 0.22);
   --dv-accent: #a9b9ff;
+  --dv-cell: rgba(236, 232, 223, 0.07);
 }
