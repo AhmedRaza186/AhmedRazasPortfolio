@@ -303,3 +303,20 @@
 @media (prefers-reduced-motion: reduce) {
   .pr-glow, .pr-shine, .pr-blob, .in-nosignal { animation: none; }
 }
+
+/* Theme switch: circle reveal from the toggle (see ThemeContext) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) { z-index: 1; }
+::view-transition-new(root) { z-index: 2; }
+
+/* Fallback for browsers without view transitions */
+html.theme-fade,
+html.theme-fade *,
+html.theme-fade *::before,
+html.theme-fade *::after {
+  transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease, fill 0.4s ease, stroke 0.4s ease !important;
+}
