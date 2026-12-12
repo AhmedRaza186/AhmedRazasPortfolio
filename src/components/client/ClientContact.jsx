@@ -38,9 +38,9 @@ export const WaIcon = ({ size = 22 }) => (
   </svg>
 );
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-const sendMail = (params) => {
+export const sendMail = (params) => {
   const service = import.meta.env.VITE_EMAILJS_SERVICE_ID;
   const template = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
   const key = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;

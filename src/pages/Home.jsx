@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import { PortfolioIntro } from '../components/layout/PortfolioIntro';
 import { Hero } from '../components/sections/Hero';
 import { WorkSection } from '../components/sections/WorkSection';
@@ -10,10 +10,22 @@ import { Footer } from '../components/layout/Footer';
 import { SEO } from '../components/common/SEO';
 import { ClientHome } from '../components/client/ClientHome';
 import { RecruiterHome } from '../components/recruiter/RecruiterHome';
+const DeveloperHome = lazy(() => import('../components/developer/DeveloperHome').then((m) => ({ default: m.DeveloperHome })));
 import { usePersona } from '../context/PersonaContext';
 
 export const Home = () => {
   const { persona } = usePersona();
+
+  if (persona === 'developer') {
+    return (
+      <>
+        <SEO />
+        <Suspense fallback={<div className="min-h-[100svh]" />}>
+          <DeveloperHome />
+        </Suspense>
+      </>
+    );
+  }
 
   if (persona === 'recruiter') {
     return (

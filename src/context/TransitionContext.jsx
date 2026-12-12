@@ -61,7 +61,7 @@ export const TransitionProvider = ({ children }) => {
       duration: 1.2, 
       ease: 'expo.inOut',
       onComplete: () => {
-        window.dispatchEvent(new CustomEvent('app-ready'));
+        window.__appReady = true; window.dispatchEvent(new CustomEvent('app-ready'));
       }
     });
   };
