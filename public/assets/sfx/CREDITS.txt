@@ -1,2 +1,0 @@
-UI sound effects from Mixkit (https://mixkit.co), used under the Mixkit Free License.
-Trimmed and level-matched for this site. Not for redistribution as standalone files.
