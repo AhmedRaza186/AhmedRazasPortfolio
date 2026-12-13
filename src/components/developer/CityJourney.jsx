@@ -14,7 +14,7 @@ gsap.registerPlugin(ScrollTrigger);
  */
 
 const MONO = 'font-mono';
-const UNIT_VH = 78; // scroll height per unit of the camera route
+const UNIT_VH = 42; // scroll height per unit of the camera route
 
 export const CityJourney = ({ items, links, TextLink, onFail }) => {
   const sec = useRef(null);
