@@ -6,6 +6,7 @@ import { SEO } from '../components/common/SEO';
 import { SplitText } from '../components/motion/SplitText';
 import { useSound } from '../context/SoundContext';
 import { createStreet, pointAt, stopAt } from '../components/experience/streetScene';
+import { PAGE_SEO } from '../data/seo';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -92,7 +93,7 @@ export const Experience = () => {
 
   return (
     <div className="relative bg-[var(--color-canvas)]">
-      <SEO title="Experience" description="My professional work history and internships." />
+      <SEO {...PAGE_SEO['/experience']} />
       <Container>
         <div className="mb-14 md:mb-20 pt-6 md:pt-8">
           <span className="text-meta flex items-center gap-3 text-[var(--color-text-secondary)] mb-6">

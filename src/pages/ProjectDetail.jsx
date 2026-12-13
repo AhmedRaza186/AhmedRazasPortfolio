@@ -16,6 +16,7 @@ import { SEO } from '../components/common/SEO';
 import { SplitText, ScrubText } from '../components/motion/SplitText';
 import { ReelPlayer, ReelCard } from '../components/client/ReelsSection';
 import { usePersona } from '../context/PersonaContext';
+import { projectSeo } from '../data/seo';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -175,7 +176,7 @@ export const ProjectDetail = () => {
 
   return (
     <div ref={pageRef} className="bg-[var(--color-canvas)] -mt-24 md:-mt-32">
-      <SEO title={project.title} description={project.description || `Case study for ${project.title}`} image={project.thumbnail} />
+      <SEO {...projectSeo(project)} image={/\.(jpe?g|png)$/i.test(project.thumbnail || '') ? project.thumbnail : undefined} />
 
       {/* 1. Cover, over a soft full-bleed view of the project */}
       <section

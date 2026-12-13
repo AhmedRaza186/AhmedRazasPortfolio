@@ -7,6 +7,7 @@ import { SplitText } from '../components/motion/SplitText';
 import { QuickContact, ContactDetails, EmailModal, NUMBER, PHONE, EMAIL } from '../components/client/ClientContact';
 import { siteConfig } from '../data/site';
 import { usePersona } from '../context/PersonaContext';
+import { PAGE_SEO } from '../data/seo';
 
 const LINKEDIN = 'https://www.linkedin.com/in/ahmed-raza-mun/';
 const GITHUB = 'https://github.com/AhmedRaza186';
@@ -79,7 +80,7 @@ export const Contact = () => {
 
   return (
     <div ref={pageRef} className="bg-[var(--color-canvas)] min-h-screen flex flex-col overflow-x-clip">
-      <SEO title="Contact" description="Get in touch. Open to select projects and collaborations." />
+      <SEO {...PAGE_SEO['/contact']} />
       <Container className="mb-24 md:mb-32 flex-grow">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-12 gap-y-12 items-start lg:pt-6">
           <div className="lg:col-span-5 lg:sticky lg:top-32 jarvis-section" data-jarvis-explain="This is the Contact page: every way to reach Ahmed, most useful first.">

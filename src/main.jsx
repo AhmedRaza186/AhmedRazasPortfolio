@@ -4,6 +4,10 @@ import { BrowserRouter } from 'react-router-dom'
 import './styles/index.css'
 import App from './App.jsx'
 
+// The prerendered head tags are for crawlers that don't run JS. Once React runs,
+// react-helmet renders its own set, so drop the static ones to avoid duplicates.
+document.querySelectorAll('head [data-rh]').forEach((n) => n.remove());
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>

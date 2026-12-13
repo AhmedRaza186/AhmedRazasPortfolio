@@ -9,6 +9,7 @@ import { SplitText } from '../components/motion/SplitText';
 import { useSound } from '../context/SoundContext';
 import { achievements } from '../data/achievements';
 import { createMuseum, stopAt } from '../components/museum/museum3d';
+import { PAGE_SEO } from '../data/seo';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -93,7 +94,7 @@ export const Achievements = () => {
 
   return (
     <div className="relative bg-[var(--color-canvas)]">
-      <SEO title="Achievements" description="Certificates and hackathons, hung in a museum." />
+      <SEO {...PAGE_SEO['/achievements']} />
       <Container>
         <div className="mb-14 md:mb-20 pt-6 md:pt-8">
           <span className="text-meta flex items-center gap-3 text-[var(--color-text-secondary)] mb-6">

@@ -16,6 +16,8 @@ const load = (rel) => import(pathToFileURL(path.join(root, rel)).href);
 const { siteConfig } = await load('src/data/site.js');
 const { projects } = await load('src/data/projects.js');
 const { writingArticles } = await load('src/data/writing.js');
+const { achievements } = await load('src/data/achievements.js');
+const { PAGE_SEO, projectSeo, metaDescription } = await load('src/data/seo.js');
 
 const SITE = siteConfig.url.replace(/\/$/, '');
 const DEFAULT_IMAGE = siteConfig.ogImage;
@@ -73,6 +75,39 @@ const breadcrumbs = (trail) => ({
   itemListElement: trail.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, item: absolute(t.path) })),
 });
 
+// Tiny markdown -> HTML for the static copy of articles (headings, code, lists, paragraphs)
+const mdToHtml = (md) => {
+  const out = [];
+  const blocks = String(md || '').trim().split(/\n(?=```)|(?<=```)\n|\n{2,}/);
+  for (const raw of blocks) {
+    const b = raw.trim();
+    if (!b) continue;
+    if (b.startsWith('```')) { out.push(`<pre><code>${esc(b.replace(/^```\w*\n?|```$/g, ''))}</code></pre>`); continue; }
+    const h = b.match(/^(#{1,4})\s+(.*)$/);
+    if (h) { const lv = Math.min(4, h[1].length + 1); out.push(`<h${lv}>${esc(h[2])}</h${lv}>`); continue; }
+    if (/^[-*]\s/m.test(b)) { out.push(`<ul>${b.split(/\n/).filter((l) => /^[-*]\s/.test(l)).map((l) => `<li>${esc(l.replace(/^[-*]\s+/, '').replace(/[*`_]/g, ''))}</li>`).join('')}</ul>`); continue; }
+    out.push(`<p>${esc(b.replace(/[*`_]/g, '').replace(/\n/g, ' '))}</p>`);
+  }
+  return out.join('\n');
+};
+
+// Other projects to link from a project page (same category first)
+const related = (p) => {
+  const cat = String(p.category || '').split('/').map((x) => x.trim().toLowerCase());
+  return projects
+    .filter((q) => q.slug !== p.slug)
+    .map((q) => ({ q, score: String(q.category || '').split('/').map((x) => x.trim().toLowerCase()).filter((x) => cat.includes(x)).length + (q.featured ? 0.5 : 0) }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 4)
+    .map(({ q }) => q);
+};
+
+const caseStudyHtml = (cs) => {
+  if (!cs) return '';
+  const parts = [['The problem', cs.problem], ['What I built', cs.solution], ['Challenges', cs.challenges], ['Results', cs.results || cs.impact], ['What I learned', cs.learnings]];
+  return parts.filter(([, v]) => typeof v === 'string' && v.trim()).map(([h, v]) => `<h2>${h}</h2>${v.split(/\n{2,}/).map((x) => `<p>${esc(x.trim())}</p>`).join('')}`).join('');
+};
+
 // ---------- Routes ----------
 const nav = [
   ['/work', 'Work'], ['/experience', 'Experience'], ['/journey', 'Journey'],
@@ -92,18 +127,21 @@ const routes = [
 <ul>${projects.filter((p) => p.featured).map((p) => `<li><a href="/work/${esc(p.slug)}">${esc(p.title)}</a> — ${esc(p.description)}</li>`).join('')}</ul>
 <p><a href="${esc(siteConfig.cvUrl)}">Download CV</a> · ${siteConfig.sameAs.map((u) => `<a href="${esc(u)}" rel="me">${esc(new URL(u).hostname.replace('www.', ''))}</a>`).join(' · ')}</p>`,
   }),
-  page({ path: '/work', title: 'Selected Works', description: `Projects by ${siteConfig.name}, Full Stack Developer: AI tools, full-stack apps, creative frontends and games.`, priority: '0.9',
+  page({ path: '/work', ...PAGE_SEO['/work'], priority: '0.9',
     body: `<h1>Projects by ${esc(siteConfig.name)}</h1><ul>${projects.map((p) => `<li><a href="/work/${esc(p.slug)}">${esc(p.title)}</a> (${esc(p.year)}) — ${esc(p.description)}</li>`).join('')}</ul>` }),
-  page({ path: '/experience', title: 'Experience', description: `${siteConfig.name}'s professional experience as a Full Stack Engineer at ${siteConfig.worksFor.name}, plus internships.`, priority: '0.8' }),
-  page({ path: '/journey', title: 'My Journey', description: `The story of how ${siteConfig.name} became a Full Stack Developer.` }),
-  page({ path: '/achievements', title: 'Achievements', description: `${siteConfig.name}'s achievements, hackathons and certifications.` }),
-  page({ path: '/writing', title: 'Writing', description: `Technical articles by ${siteConfig.name} on full-stack development and animation.`,
+  page({ path: '/experience', ...PAGE_SEO['/experience'], priority: '0.8',
+    body: `<h1>Experience — ${esc(siteConfig.name)}</h1><p>${esc(PAGE_SEO['/experience'].description)}</p><h2>${esc(siteConfig.worksFor.name)}</h2><p>${esc(projects.find((p) => p.slug === 'graymat')?.description || '')}</p><p><a href="/work/graymat">Read the Graymat case study</a> · <a href="/work">All projects</a> · <a href="${esc(siteConfig.cvUrl)}">Download CV</a></p>` }),
+  page({ path: '/journey', ...PAGE_SEO['/journey'],
+    body: `<h1>My Journey — ${esc(siteConfig.name)}</h1><p>${esc(PAGE_SEO['/journey'].description)}</p><p>${esc(siteConfig.description)}</p><p>See the <a href="/work">projects</a>, the <a href="/experience">work history</a> and the <a href="/achievements">certificates</a>.</p>` }),
+  page({ path: '/achievements', ...PAGE_SEO['/achievements'],
+    body: `<h1>Achievements — ${esc(siteConfig.name)}</h1><p>${esc(PAGE_SEO['/achievements'].description)}</p><ul>${achievements.map((a) => `<li><strong>${esc(a.title)}</strong> — ${esc(a.issuer)}${a.year ? `, ${esc(a.year)}` : ''}. ${esc(a.description || '')}</li>`).join('')}</ul>` }),
+  page({ path: '/writing', ...PAGE_SEO['/writing'],
     body: `<h1>Writing by ${esc(siteConfig.name)}</h1><ul>${writingArticles.map((a) => `<li><a href="/writing/${esc(a.slug)}">${esc(a.title)}</a> — ${esc(a.description)}</li>`).join('')}</ul>` }),
-  page({ path: '/contact', title: 'Contact', description: `Contact ${siteConfig.name}, Full Stack Developer in Karachi — open to projects and collaborations.`, priority: '0.7' }),
+  page({ path: '/contact', ...PAGE_SEO['/contact'], priority: '0.7',
+    body: `<h1>Contact ${esc(siteConfig.name)}</h1><p>${esc(PAGE_SEO['/contact'].description)}</p><p>${siteConfig.sameAs.map((u) => `<a href="${esc(u)}" rel="me">${esc(new URL(u).hostname.replace('www.', ''))}</a>`).join(' · ')}</p><p>Before you write, see the <a href="/work">projects</a> and <a href="/experience">experience</a>.</p>` }),
   ...projects.map((p) => page({
     path: `/work/${p.slug}`,
-    title: p.title,
-    description: p.description || `Case study for ${p.title} by ${siteConfig.name}`,
+    ...projectSeo(p),
     image: isShareableImage(p.thumbnail) ? p.thumbnail : undefined,
     priority: p.featured ? '0.8' : '0.5',
     schema: [
@@ -119,15 +157,25 @@ const routes = [
         creator: { '@id': PERSON_ID, '@type': 'Person', name: siteConfig.name, url: `${SITE}/` },
         sameAs: [p.liveUrl, p.githubUrl].filter(Boolean),
       },
+      ...(p.githubUrl ? [{
+        '@type': 'SoftwareSourceCode',
+        name: p.title,
+        description: p.description,
+        codeRepository: p.githubUrl,
+        programmingLanguage: (p.technologies || []).filter((t) => /script|python|sql|node|react|next/i.test(t)),
+        author: { '@id': PERSON_ID },
+        url: absolute(`/work/${p.slug}`),
+      }] : []),
       breadcrumbs([{ name: 'Home', path: '/' }, { name: 'Work', path: '/work' }, { name: p.title, path: `/work/${p.slug}` }]),
     ],
-    body: `<h1>${esc(p.title)}</h1><p>${esc(p.description)}</p>${p.caseStudy?.solution ? `<p>${esc(p.caseStudy.solution)}</p>` : ''}<p>Built by <a href="/">${esc(siteConfig.name)}</a>${p.technologies?.length ? ` with ${esc(p.technologies.join(', '))}` : ''}.</p>`,
+    body: `<h1>${esc(p.title)}</h1><p>${esc(p.description)}</p>${caseStudyHtml(p.caseStudy)}<p>Built by <a href="/">${esc(siteConfig.name)}</a>${p.technologies?.length ? ` with ${esc(p.technologies.join(', '))}` : ''}.${p.liveUrl ? ` <a href="${esc(p.liveUrl)}">Live site</a>.` : ''}${p.githubUrl ? ` <a href="${esc(p.githubUrl)}">Source code</a>.` : ''}</p><h2>More projects</h2><ul>${related(p).map((q) => `<li><a href="/work/${esc(q.slug)}">${esc(q.title)}</a> — ${esc(metaDescription(q.description, 120))}</li>`).join('')}</ul>`,
   })),
   ...writingArticles.map((a) => page({
     path: `/writing/${a.slug}`,
     title: a.title,
-    description: a.description,
+    description: metaDescription(a.description),
     type: 'article',
+    lastmod: parseDate(a.date),
     priority: '0.5',
     schema: [
       {
@@ -142,7 +190,7 @@ const routes = [
       },
       breadcrumbs([{ name: 'Home', path: '/' }, { name: 'Writing', path: '/writing' }, { name: a.title, path: `/writing/${a.slug}` }]),
     ],
-    body: `<h1>${esc(a.title)}</h1><p>By <a href="/">${esc(siteConfig.name)}</a> · ${esc(a.date)}</p><p>${esc(a.description)}</p>`,
+    body: `<article><h1>${esc(a.title)}</h1><p>By <a href="/">${esc(siteConfig.name)}</a> · <time datetime="${esc(parseDate(a.date) || '')}">${esc(a.date)}</time>${a.readTime ? ` · ${esc(a.readTime)}` : ''}</p><p>${esc(a.description)}</p>${mdToHtml(a.content)}</article><p>More: <a href="/writing">all articles</a> · <a href="/work">projects</a></p>`,
   })),
 ];
 
@@ -182,7 +230,7 @@ const render = (route) => {
   ];
   html = html.replace(
     '</head>',
-    `  <link rel="canonical" href="${esc(url)}" />\n    ${jsonLd(schema)}\n  </head>`
+    `  <link rel="canonical" href="${esc(url)}" data-rh="true" />\n    ${jsonLd(schema)}\n  </head>`
   );
 
   // Static fallback content inside #root (replaced by React on mount)
@@ -201,15 +249,40 @@ for (const route of routes) {
 }
 
 // ---------- sitemap.xml + robots.txt ----------
-const today = new Date().toISOString().slice(0, 10);
 const sitemap =
   '<?xml version="1.0" encoding="UTF-8"?>\n' +
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   routes
-    .map((r) => `  <url>\n    <loc>${esc(absolute(r.path))}</loc>\n    <lastmod>${today}</lastmod>\n    <priority>${r.priority}</priority>\n  </url>`)
+    // lastmod only where the real date is known: a build date on every URL teaches Google to ignore it
+    .map((r) => `  <url>\n    <loc>${esc(absolute(r.path))}</loc>\n${r.lastmod ? `    <lastmod>${r.lastmod}</lastmod>\n` : ''}    <priority>${r.priority}</priority>\n  </url>`)
     .join('\n') +
   '\n</urlset>\n';
 await writeFile(path.join(dist, 'sitemap.xml'), sitemap, 'utf8');
-await writeFile(path.join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`, 'utf8');
+await writeFile(path.join(dist, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /admin/\n\nSitemap: ${SITE}/sitemap.xml\n`, 'utf8');
+
+// ---------- llms.txt: a plain summary for AI search engines ----------
+const llms = [
+  `# ${siteConfig.name} — ${siteConfig.role}`,
+  '',
+  `> ${siteConfig.seoDescription}`,
+  '',
+  `${siteConfig.name} works as a Full Stack Engineer at ${siteConfig.worksFor.name} (${siteConfig.worksFor.url}) and is based in ${siteConfig.location.city}, ${siteConfig.location.country}. Skills: ${siteConfig.knowsAbout.join(', ')}.`,
+  '',
+  '## Pages',
+  `- [Home](${SITE}/): overview, featured projects, CV`,
+  ...nav.map(([p, n]) => `- [${n}](${absolute(p)}): ${PAGE_SEO[p]?.description || ''}`),
+  `- [CV (PDF)](${absolute(siteConfig.cvUrl)})`,
+  '',
+  '## Projects',
+  ...projects.map((p) => `- [${p.title}](${absolute(`/work/${p.slug}`)}) (${p.year}): ${metaDescription(p.description, 200)}${p.githubUrl ? ` Code: ${p.githubUrl}` : ''}`),
+  '',
+  '## Writing',
+  ...writingArticles.map((a) => `- [${a.title}](${absolute(`/writing/${a.slug}`)}) (${a.date}): ${a.description}`),
+  '',
+  '## Profiles',
+  ...siteConfig.sameAs.map((u) => `- ${u}`),
+  '',
+].join('\n');
+await writeFile(path.join(dist, 'llms.txt'), llms, 'utf8');
 
 console.log(`[prerender-meta] ${SITE}: wrote ${routes.length} route HTML files, sitemap.xml, robots.txt`);

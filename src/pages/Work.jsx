@@ -7,6 +7,7 @@ import { Desktop } from '../components/os/Desktop';
 import { Phone } from '../components/os/Phone';
 import { FOLDERS, apps } from '../components/os/apps';
 import { useSound } from '../context/SoundContext';
+import { PAGE_SEO } from '../data/seo';
 
 const wide = '(min-width: 1024px)';
 const useWide = () => {
@@ -91,7 +92,7 @@ export const Work = () => {
 
   return (
     <div className="relative bg-[var(--color-canvas)]">
-      <SEO title="Selected Works" description="A showcase of my recent full stack web development projects." />
+      <SEO {...PAGE_SEO['/work']} />
       <style>{`
         @keyframes os-open { from { opacity: 0; scale: 0.94; } }
         @keyframes os-off { to { opacity: 0; } }

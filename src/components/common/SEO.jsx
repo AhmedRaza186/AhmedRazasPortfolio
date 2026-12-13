@@ -3,7 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { useLocation } from 'react-router-dom';
 import { siteConfig } from '../../data/site';
 
-export const SEO = ({ title, description, url, image, type = 'website' }) => {
+export const SEO = ({ title, description, url, image, type = 'website', noindex = false }) => {
   const { pathname } = useLocation();
   const seoTitle = title ? `${title} | ${siteConfig.name}` : siteConfig.seoTitle;
   const seoDescription = description || siteConfig.seoDescription;
@@ -18,7 +18,8 @@ export const SEO = ({ title, description, url, image, type = 'website' }) => {
       <title>{seoTitle}</title>
       <meta name="description" content={seoDescription} />
       <meta name="author" content={siteConfig.name} />
-      <link rel="canonical" href={seoUrl} />
+      {noindex ? <meta name="robots" content="noindex, follow" /> : <meta name="robots" content="index, follow, max-image-preview:large" />}
+      {!noindex && <link rel="canonical" href={seoUrl} />}
 
       {/* OpenGraph / Facebook */}
       <meta property="og:type" content={type} />

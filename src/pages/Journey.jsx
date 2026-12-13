@@ -3,12 +3,13 @@ import { TransitionLink } from '../components/ui/TransitionLink';
 import { Container } from '../components/layout/Container';
 import { JourneySection } from '../components/sections/JourneySection';
 import { SEO } from '../components/common/SEO';
+import { PAGE_SEO } from '../data/seo';
 
 export const Journey = () => {
 
   return (
     <div className="pt-24 md:pt-32 min-h-screen bg-[var(--color-canvas)] relative">
-      <SEO title="My Journey" description="The story of how I became a developer." />
+      <SEO {...PAGE_SEO['/journey']} />
       <Container className="relative z-10">
         <TransitionLink 
           to="/" 
