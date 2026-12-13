@@ -534,7 +534,7 @@ export const JarvisCore = () => {
       {/* Screen readers get each spoken line once */}
       <p className="sr-only" aria-live="polite">{caption?.progress >= 1 ? caption.text : ''}</p>
 
-      <div data-open={open || !!tour} className="fixed bottom-[10.5rem] right-4 [html[data-dock=hidden]_&:not([data-open=true])]:translate-x-[calc(100%+2rem)] [html[data-dock=hidden]_&:not([data-open=true])]:opacity-0 transition-[transform,opacity] duration-300 md:bottom-24 md:left-8 md:right-auto z-[9000] flex flex-col items-end md:items-start gap-3">
+      <div data-hud="jarvis" data-open={open || !!tour} className="fixed bottom-[10.5rem] right-4 [html[data-dock=hidden]_&:not([data-open=true])]:translate-x-[calc(100%+2rem)] [html[data-dock=hidden]_&:not([data-open=true])]:opacity-0 transition-[transform,opacity] duration-300 md:bottom-24 md:left-8 md:right-auto z-[9000] flex flex-col items-end md:items-start gap-3">
         {open && (
           <div role="dialog" aria-label="Jarvis voice guide" className="jv-pop w-[min(340px,calc(100vw-2rem))] rounded-3xl bg-[#0b0b0d]/95 backdrop-blur-xl text-white border border-white/10 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.6)] overflow-hidden">
             <div className="relative px-5 pt-5 pb-4">
@@ -674,7 +674,7 @@ export const JarvisCore = () => {
           className="group flex items-center gap-2.5 pl-1.5 pr-1.5 md:pr-4 py-1.5 rounded-full bg-[#0b0b0d] text-white border border-white/10 shadow-[0_12px_30px_-10px_rgba(0,0,0,0.5)] hover:border-white/25 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
         >
           <JarvisOrb state={orbState} size={36} />
-          <span className="hidden md:flex flex-col items-start leading-tight">
+          <span className="hud-text hidden md:flex flex-col items-start leading-tight">
             <span className="text-sm font-medium">Jarvis</span>
             <span className="text-[0.6875rem] text-white/50">{tour ? `${tour.label} · ${tour.page}` : status === 'idle' && !micOn ? 'Voice guide' : statusText}</span>
           </span>

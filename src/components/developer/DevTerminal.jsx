@@ -171,7 +171,7 @@ export const DevTerminal = ({ work, links, repos }) => {
             <span className="ml-3 font-mono text-[11.5px] text-white/45">ahmed — zsh</span>
             <span className="ml-auto font-mono text-[11px] text-[#7ee2a8]">● live</span>
           </div>
-          <div ref={body} className="h-[52svh] md:h-[56svh] overflow-y-auto px-4 md:px-6 py-4 font-mono text-[12px] md:text-[13.5px] leading-[1.75]" aria-live="polite">
+          <div ref={body} className="h-[340px] md:h-[400px] overflow-y-auto px-4 md:px-6 py-4 font-mono text-[12px] md:text-[13.5px] leading-[1.75]" aria-live="polite">
             <div className="mb-3">
               <div className="text-white/85">Hi, I'm Ahmed. This terminal answers from my real projects and commits.</div>
               <div className="text-white/40">Type <span className="text-[#7ee2a8]">help</span> and press Enter to see what it can do. Tab completes, ↑ brings back the last command.</div>

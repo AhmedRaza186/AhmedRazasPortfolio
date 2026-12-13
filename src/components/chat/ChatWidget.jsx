@@ -205,7 +205,7 @@ export const ChatWidget = () => {
   }, [isOpen]);
 
   return (
-    <div data-open={isOpen} className="fixed bottom-28 right-4 [html[data-dock=hidden]_&:not([data-open=true])]:translate-x-[calc(100%+2rem)] [html[data-dock=hidden]_&:not([data-open=true])]:opacity-0 transition-[transform,opacity] duration-300 md:bottom-8 md:right-8 z-[999] flex flex-col items-end pointer-events-none">
+    <div data-hud="chat" data-open={isOpen} className="fixed bottom-28 right-4 [html[data-dock=hidden]_&:not([data-open=true])]:translate-x-[calc(100%+2rem)] [html[data-dock=hidden]_&:not([data-open=true])]:opacity-0 transition-[transform,opacity] duration-300 md:bottom-8 md:right-8 z-[999] flex flex-col items-end pointer-events-none">
       
       {/* Preview Bubbles */}
       <div className="pointer-events-auto absolute bottom-20 right-0 hidden md:flex flex-col items-end gap-2 mb-2">

@@ -13,6 +13,8 @@ import { ACTIVITY } from '../../data/devActivity';
 import { CommitCity } from './CommitCity';
 import { DevTerminal } from './DevTerminal';
 import { DevFlows } from './DevFlows';
+import { Magnetic } from '../ui/Magnetic';
+import { createWorkGL } from './workGL';
 
 const GITHUB = siteConfig.sameAs.find((u) => u.includes('github'));
 const LINKEDIN = siteConfig.sameAs.find((u) => u.includes('linkedin'));
@@ -193,6 +195,11 @@ const Hero = () => {
       if (window.__appReady) requestAnimationFrame(play);
       window.addEventListener('app-ready', play, { once: true });
       setTimeout(play, 1600);
+      // the copy drifts up and fades as the city takes over the scroll
+      gsap.to(ref.current.querySelector('.dv-hero-copy'), {
+        yPercent: -28, opacity: 0.15, ease: 'none',
+        scrollTrigger: { trigger: ref.current, start: 'top top', end: 'bottom top', scrub: true },
+      });
     }, ref);
     return () => ctx.revert();
   }, []);
@@ -200,7 +207,7 @@ const Hero = () => {
   return (
     <section ref={ref} data-jarvis-explain={`Ahmed Raza, full-stack engineer at Graymat. The grid shows his real commits: ${ACTIVITY.total} across ${ACTIVITY.repos} public repos in the last year.`} className="jarvis-section relative -mt-24 md:-mt-32 h-[100svh] min-h-[680px] overflow-hidden border-b border-[var(--dv-line)]">
       <City />
-      <Wrap className="relative z-10 pt-32 md:pt-40 pointer-events-none">
+      <Wrap className="dv-hero-copy relative z-10 pt-32 md:pt-40 pointer-events-none">
         <div className="flex flex-wrap items-baseline justify-between gap-4 overflow-hidden">
           <div className={`dv-rise ${MONO} text-[12px] text-[var(--dv-muted)]`}>Ahmed Raza · @AhmedRaza186 · Full Stack Engineer at Graymat · Karachi</div>
           <div className="dv-rise flex flex-wrap gap-x-5 gap-y-1 text-[15px] pointer-events-auto">
@@ -428,7 +435,15 @@ const Work = () => {
         el.style.pointerEvents = Math.abs(d) < 0.5 ? 'auto' : 'none';
       });
     };
-    apply(0);
+    // Desktop: the same stack drawn in WebGL, so screens can curl and ripple
+    let gl = null;
+    const stageEl = stage.current;
+    if (window.matchMedia('(min-width: 768px) and (pointer: fine)').matches) {
+      gl = createWorkGL({ host: pin.current, box: stage.current.parentElement, items: WORK });
+      gl?.whenReady(() => { stageEl.style.visibility = 'hidden'; });
+    }
+    const draw = (p) => { apply(p); gl?.apply(p); };
+    draw(0);
     // the whole stack sits at an angle and leans toward the pointer
     const tilt = { x: 0, y: 0, tx: 0, ty: 0 };
     const onMove = (e) => { tilt.tx = (e.clientX / innerWidth - 0.5) * 8; tilt.ty = (e.clientY / innerHeight - 0.5) * -6; };
@@ -438,6 +453,7 @@ const Work = () => {
       tilt.x += (tilt.tx - tilt.x) * 0.06;
       tilt.y += (tilt.ty - tilt.y) * 0.06;
       stage.current.style.transform = `rotateY(${-18 + tilt.x}deg) rotateX(${6 + tilt.y}deg)`;
+      gl?.setTilt(tilt.tx, tilt.ty);
     };
     raf = requestAnimationFrame(tick);
     window.addEventListener('pointermove', onMove);
@@ -452,14 +468,19 @@ const Work = () => {
         snap: { snapTo: 1 / (N - 1), duration: { min: 0.25, max: 0.7 }, delay: 0.08, ease: 'power2.inOut' },
         onUpdate: (self) => {
           const p = self.progress * (N - 1);
-          apply(p);
+          draw(p);
+          gl?.setVelocity(self.getVelocity());
           const a = Math.min(N - 1, Math.max(0, Math.round(p)));
           if (a !== last) { last = a; setActive(a); }
           pin.current.style.setProperty('--dv-prog', String(self.progress));
         },
       });
     }, pin);
-    return () => { ctx.revert(); cancelAnimationFrame(raf); window.removeEventListener('pointermove', onMove); };
+    return () => {
+      ctx.revert(); cancelAnimationFrame(raf); window.removeEventListener('pointermove', onMove);
+      gl?.dispose();
+      stageEl.style.visibility = '';
+    };
   }, [still, N]);
 
   const jump = (i) => {
@@ -593,7 +614,7 @@ const Repos = () => {
             {list.map((p) => (
               <tr key={p.slug} onMouseEnter={() => setHover(p.uiScreenshots?.[0] || p.thumbnail || null)} onMouseLeave={() => setHover(null)} className="group border-b border-[var(--dv-line)]">
                 <td className="py-4">
-                  <a href={p.githubUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-baseline gap-2 text-[17px] text-[var(--dv-ink)] group-hover:text-[var(--dv-accent)] transition-colors">
+                  <a href={p.githubUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-baseline gap-2 text-[17px] text-[var(--dv-ink)] group-hover:text-[var(--dv-accent)] group-hover:translate-x-2 transition-[color,translate] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]">
                     {p.title}<span className={`${MONO} text-[12px] text-[var(--dv-muted)]`}>{p.githubUrl.split('/').pop()} ↗</span>
                   </a>
                 </td>
@@ -620,7 +641,7 @@ const isUrlOn = (v, host) => !v.trim() || new RegExp(`^(https?://)?(www\\.)?${ho
 const FieldRow = ({ label, children, error }) => (
   <label className="block">
     <span className={`block ${MONO} text-[11px] uppercase tracking-[0.12em] text-[var(--dv-muted)]`}>{label}</span>
-    {children}
+    <span className="dv-field relative block">{children}<span className="dv-uline" aria-hidden="true" /></span>
     {error && <span className="mt-1.5 block text-[13px] text-red-500">{error}</span>}
   </label>
 );
@@ -654,7 +675,7 @@ const SwapForm = () => {
     setStatus(ok ? 'sent' : 'error');
   };
 
-  const field = (k) => `w-full border-0 border-b ${bad.includes(k) ? 'border-red-500' : 'border-[var(--dv-line-strong)]'} bg-transparent px-0 py-2.5 text-[17px] text-[var(--dv-ink)] placeholder:text-[var(--dv-muted)]/70 focus:outline-none focus:border-[var(--dv-accent)] transition-colors rounded-none`;
+  const field = (k) => `w-full border-0 border-b ${bad.includes(k) ? 'border-red-500' : 'border-[var(--dv-line-strong)]'} bg-transparent px-0 py-2.5 text-[17px] text-[var(--dv-ink)] placeholder:text-[var(--dv-muted)]/70 focus:outline-none transition-colors rounded-none`;
   const err = (k, msg) => (bad.includes(k) ? msg : null);
 
   if (status === 'sent') {
@@ -675,9 +696,11 @@ const SwapForm = () => {
       <div className="sm:col-span-2"><FieldRow label="Instagram"><input value={f.instagram} onChange={set('instagram')} className={field('instagram')} placeholder="@you" /></FieldRow></div>
       <div className="sm:col-span-2"><FieldRow label="What should we build?"><textarea value={f.idea} onChange={set('idea')} rows={2} className={`${field('idea')} resize-none`} placeholder="An idea, a repo you want help with, or just hi" /></FieldRow></div>
       <div className="sm:col-span-2 flex flex-wrap items-center gap-5">
-        <button type="submit" disabled={status === 'sending'} className="bg-[var(--dv-ink)] text-[var(--dv-bg)] px-6 py-3.5 text-[15px] font-medium hover:bg-[var(--dv-accent)] transition-colors active:translate-y-px disabled:opacity-60">
-          {status === 'sending' ? 'Sending…' : 'Send my links →'}
-        </button>
+        <Magnetic>
+          <button type="submit" data-cursor-magnetic disabled={status === 'sending'} className="bg-[var(--dv-ink)] text-[var(--dv-bg)] px-6 py-3.5 text-[15px] font-medium hover:bg-[var(--dv-accent)] transition-colors active:scale-[0.97] disabled:opacity-60">
+            {status === 'sending' ? 'Sending…' : 'Send my links →'}
+          </button>
+        </Magnetic>
         {status === 'error' && <span role="alert" className="text-sm text-red-500">That didn't send. Email me at {EMAIL} instead.</span>}
       </div>
     </form>
@@ -703,9 +726,33 @@ const Swap = () => (
 );
 
 export const DeveloperHome = () => {
+  const root = useRef(null);
   useEffect(() => { window.scrollTo(0, 0); }, []);
+
+  // Floating controls shrink into the gutters once the hero is behind you,
+  // and the page turns dark (light theme) for the terminal and the architecture.
+  useLayoutEffect(() => {
+    const html = document.documentElement;
+    const onScroll = () => {
+      if (scrollY > innerHeight * 0.5) html.dataset.hud = 'compact';
+      else delete html.dataset.hud;
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    const ctx = gsap.context(() => {
+      ScrollTrigger.create({
+        trigger: '#terminal',
+        endTrigger: '#architecture',
+        start: 'top 55%',
+        end: 'bottom 45%',
+        toggleClass: { targets: root.current, className: 'dv-night' },
+      });
+    }, root);
+    return () => { window.removeEventListener('scroll', onScroll); delete html.dataset.hud; ctx.revert(); };
+  }, []);
+
   return (
-    <div className="dv">
+    <div ref={root} className="dv">
       <Hero />
       <Work />
       <Shell />

@@ -233,6 +233,7 @@ export const DevFlows = () => {
   const [step, setStep] = useState({ f: 0, k: 0 });
   const pin = useRef(null);
   const lean = useRef(null);
+  const rise = useRef(null);
 
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 768px)');
@@ -282,14 +283,15 @@ export const DevFlows = () => {
       boards.forEach((B, i) => {
         const f = FLOWS[i];
         const q = p * n - i;
-        const r = ease(clamp(q / 0.1));
+        const IN = i === 0 ? 0 : 0.1; // the first board rises before the pin (see below)
+        const r = IN ? ease(clamp(q / IN)) : 1;
         const fl = i < n - 1 ? ease(clamp((q - 0.92) / 0.08)) : 0;
         B.el.style.transform = `translate3d(0, ${(1 - r) * 24 - fl * 16}%, ${-fl * 320}px) rotateX(${(1 - r) * 58 + fl * 46}deg)`;
         B.el.style.opacity = String(Math.min(r, 1 - fl));
         B.el.style.visibility = r < 0.002 || fl > 0.998 ? 'hidden' : 'visible';
 
         const T = f.trips;
-        const tq = clamp((q - 0.1) / (i < n - 1 ? 0.8 : 0.86));
+        const tq = clamp((q - IN) / (i < n - 1 ? 0.92 - IN : 0.96 - IN));
         const x = tq * T.length;
         const k = Math.min(T.length - 1, Math.floor(x));
         const tt = tq >= 1 ? 1 : easeIO(clamp((x - k) / 0.7));
@@ -359,6 +361,11 @@ export const DevFlows = () => {
     const total = FLOWS.reduce((s, f) => s + f.trips.length, 0);
     const proxy = { p: 0 };
     const ctx = gsap.context(() => {
+      // the board lifts off the floor while the heading is still on screen
+      gsap.fromTo(rise.current, { rotateX: 52, yPercent: 26, opacity: 0 }, {
+        rotateX: 0, yPercent: 0, opacity: 1, ease: 'none',
+        scrollTrigger: { trigger: root, start: 'top 90%', end: 'top top', scrub: 0.6 },
+      });
       gsap.to(proxy, {
         p: 1,
         ease: 'none',
@@ -409,6 +416,7 @@ export const DevFlows = () => {
 
         {/* the boards */}
         <div className="md:col-span-8 relative flex-1 min-h-0 w-full md:h-[min(68svh,560px)] [perspective:1600px]">
+          <div ref={rise} className="absolute inset-0 origin-bottom [transform-style:preserve-3d]">
           <div ref={lean} className="absolute inset-0 [transform-style:preserve-3d]">
             {FLOWS.map((fl, i) => (
               <div
@@ -420,6 +428,7 @@ export const DevFlows = () => {
                 <Board flow={fl} L={wide ? fl.wide : fl.tall} wide={wide} />
               </div>
             ))}
+          </div>
           </div>
         </div>
       </div>

@@ -6,7 +6,7 @@ export const SoundToggle = () => {
   const { soundEnabled, toggleSound } = useSound();
 
   return (
-    <div className="hidden md:block fixed md:bottom-8 md:left-8 z-[9000]">
+    <div data-hud="sound" className="hidden md:block fixed md:bottom-8 md:left-8 z-[9000]">
       <Magnetic>
         <button
           onClick={toggleSound}

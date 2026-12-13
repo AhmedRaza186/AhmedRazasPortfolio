@@ -222,7 +222,10 @@ export const CommitCity = ({ onHover, onFail, weeks = 53, shift = 0 }) => {
       inside = false;
       target.x = 0;
       target.y = 0;
-      if (hovered >= 0) { mesh.setColorAt(hovered, color.set(pal.levels[level(cells[hovered].n)])); mesh.instanceColor.needsUpdate = true; }
+      if (hovered >= 0) {
+        mesh.setColorAt(hovered, color.set(pal.levels[level(cells[hovered].n)])); mesh.instanceColor.needsUpdate = true;
+        place(hovered, heightOf(cells[hovered].n)); mesh.instanceMatrix.needsUpdate = true;
+      }
       hovered = -1;
       hoverRef.current?.(null);
     };
@@ -246,6 +249,7 @@ export const CommitCity = ({ onHover, onFail, weeks = 53, shift = 0 }) => {
     let raf = 0;
     let t0 = -1;
     let rx = 0, ry = 0, k = 0;
+    let lift = 0, liftV = 0;
     const loop = (now) => {
       raf = requestAnimationFrame(loop);
       if (!visible) return;
@@ -272,7 +276,7 @@ export const CommitCity = ({ onHover, onFail, weeks = 53, shift = 0 }) => {
       const idle = still ? 0 : Math.sin(t * 0.25) * 0.05;
       group.rotation.y = ry + idle;
       const tilt = THREE.MathUtils.lerp(0.62 + rx, 1.5, k); // radians above the horizon
-      const dist = d * THREE.MathUtils.lerp(0.95, 1.08, k);
+      const dist = d * THREE.MathUtils.lerp(0.95, 0.78, k); // dolly in as it turns top-down
       camera.position.set(0, Math.sin(tilt) * dist, Math.cos(tilt) * dist);
       scene.fog.near = dist * 0.85;
       scene.fog.far = dist * 2.2;
@@ -284,12 +288,25 @@ export const CommitCity = ({ onHover, onFail, weeks = 53, shift = 0 }) => {
         const hit = ray.intersectObject(mesh)[0];
         const id = hit ? hit.instanceId : -1;
         if (id !== hovered) {
-          if (hovered >= 0) mesh.setColorAt(hovered, color.set(pal.levels[level(cells[hovered].n)]));
+          if (hovered >= 0) {
+            mesh.setColorAt(hovered, color.set(pal.levels[level(cells[hovered].n)]));
+            if (!growing) { place(hovered, heightOf(cells[hovered].n)); mesh.instanceMatrix.needsUpdate = true; }
+          }
+          lift = 0; liftV = 0;
           if (id >= 0) mesh.setColorAt(id, color.set('#ffffff'));
           mesh.instanceColor.needsUpdate = true;
           hovered = id;
           hoverRef.current?.(id >= 0 ? cells[id] : null);
         }
+      }
+      // the hovered bar lifts a little, with a spring
+      if (hovered >= 0 && !growing && (Math.abs(1 - lift) > 0.002 || Math.abs(liftV) > 0.002)) {
+        liftV += (1 - lift) * 0.16;
+        liftV *= 0.72;
+        lift += liftV;
+        const h = heightOf(cells[hovered].n);
+        place(hovered, h + (0.35 + h * 0.12) * lift);
+        mesh.instanceMatrix.needsUpdate = true;
       }
       renderer.render(scene, camera);
       group.updateMatrixWorld();
