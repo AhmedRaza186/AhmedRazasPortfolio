@@ -545,11 +545,17 @@ const Work = () => {
 /* ---------------- Terminal ---------------- */
 const Shell = () => (
   <section id="terminal" data-jarvis-explain="A live terminal: run commands like help, ls, cat, git log and swap-links." className="jarvis-section pt-20 md:pt-28 border-t border-[var(--dv-line)]">
-    <Wrap className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-      <Kinetic text="Try the terminal." className="text-[clamp(2.6rem,7vw,6.5rem)]" />
-      <span className={`${MONO} text-[12px] text-[var(--dv-muted)]`}>It's live. Type help to start.</span>
-    </Wrap>
-    <DevTerminal work={WORK} links={{ github: GITHUB, linkedin: LINKEDIN, instagram: INSTAGRAM, email: EMAIL }} repos={REPOS.length} />
+    <DevTerminal
+      work={WORK}
+      links={{ github: GITHUB, linkedin: LINKEDIN, instagram: INSTAGRAM, email: EMAIL }}
+      repos={REPOS.length}
+      aside={(
+        <>
+          <Kinetic text="Ask the repos." className="text-[clamp(2.8rem,5.6vw,5.4rem)]" />
+          <p className="mt-5 max-w-sm text-[16px] leading-relaxed text-[var(--dv-muted)]">A real shell over my projects and commits. Type help, or pick a command below.</p>
+        </>
+      )}
+    />
   </section>
 );
 

@@ -7,13 +7,22 @@ import { ACTIVITY } from '../../data/devActivity';
 gsap.registerPlugin(ScrollTrigger);
 
 /*
- * A terminal the visitor can use. It tilts into place as it scrolls in and
- * opens with a hint to type help. Every answer comes from real data.
- * props: work [{ slug, title, line, stack, code_url, live }], links { github, linkedin, instagram, email }, repos (count)
+ * A terminal the visitor can use. As it scrolls in, it opens out of a dot (the
+ * HEAD node the city ends on) and opens with a hint to type help. The commands
+ * on the left type themselves in only when clicked. Every answer comes from real data.
+ * props: work [{ slug, title, line, stack, code_url, live }], links { github, linkedin, instagram, email }, repos (count),
+ *        aside: node shown left of the window
  */
 
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const PROMPT = 'ahmed@karachi ~ %';
+const TRY = [
+  ['whoami', 'who this is'],
+  ['ls', 'the projects'],
+  ['cat auto-qa', 'one project in detail'],
+  ['git log', 'my latest commits'],
+  ['swap-links', 'send me yours'],
+];
 
 // The latest commits, newest first, from the activity log
 const recentCommits = (n) => Object.entries(ACTIVITY.log)
@@ -97,7 +106,7 @@ const useCommands = ({ work, links, repos, navigate }) => useMemo(() => {
   return cmds;
 }, [work, links, repos, navigate]);
 
-export const DevTerminal = ({ work, links, repos }) => {
+export const DevTerminal = ({ work, links, repos, aside }) => {
   const navigate = useNavigate();
   const commands = useCommands({ work, links, repos, navigate });
   const run = (raw) => {
@@ -116,18 +125,57 @@ export const DevTerminal = ({ work, links, repos }) => {
   const win = useRef(null);
   const body = useRef(null);
   const field = useRef(null);
+  const ring = useRef(null);
 
   useLayoutEffect(() => {
     if (reduced()) return undefined;
     const ctx = gsap.context(() => {
-      // the window tilts up into place as it scrolls in
-      gsap.fromTo(win.current, { rotateX: 28, scale: 0.84, y: 80, opacity: 0.3 }, {
-        rotateX: 0, scale: 1, y: 0, opacity: 1, ease: 'none',
-        scrollTrigger: { trigger: win.current, start: 'top bottom', end: 'center 60%', scrub: true },
-      });
+      // the window opens out of a dot and settles flat
+      // a white HEAD dot grows into a ring; the window is cut to the same circle
+      const w = win.current;
+      const r = ring.current;
+      const o = { k: 0 };
+      const draw = () => {
+        const full = Math.hypot(w.offsetWidth, w.offsetHeight) / 2 + 4;
+        const rad = 7 + (full - 7) * o.k;
+        w.style.clipPath = o.k >= 1 ? 'none' : `circle(${rad}px at 50% 50%)`;
+        r.style.width = `${rad * 2}px`;
+        r.style.height = `${rad * 2}px`;
+        r.style.opacity = String(o.k >= 1 ? 0 : 1 - Math.max(0, (o.k - 0.75) / 0.25));
+        r.style.background = `rgba(255,255,255,${Math.max(0, 1 - o.k * 6)})`;
+      };
+      draw();
+      const tl = gsap.timeline({ scrollTrigger: { trigger: pin.current, start: 'top 80%', end: 'top 15%', scrub: 0.6 } });
+      tl.to(o, { k: 1, ease: 'power2.in', duration: 1, onUpdate: draw }, 0)
+        .fromTo(w, { rotateX: 18, scale: 0.9 }, { rotateX: 0, scale: 1, ease: 'power2.out', duration: 1 }, 0)
+        .fromTo(pin.current.querySelectorAll('.dv-try'), { opacity: 0, x: -24 }, { opacity: 1, x: 0, stagger: 0.08, duration: 0.5, ease: 'power2.out' }, 0.45);
     }, pin);
     return () => ctx.revert();
   }, []);
+
+  // a clicked suggestion types itself into the prompt, then runs
+  const typing = useRef(0);
+  useEffect(() => () => clearInterval(typing.current), []);
+  const runNow = (cmd) => {
+    if (cmd === 'clear') { setHistory([]); return; }
+    setPast((p) => [cmd, ...p].slice(0, 30));
+    setHistory((h) => [...h, { cmd, out: run(cmd) }]);
+  };
+  const typeOut = (cmd) => {
+    clearInterval(typing.current);
+    field.current?.focus({ preventScroll: true });
+    if (reduced()) { setInput(''); runNow(cmd); return; }
+    let n = 0;
+    typing.current = setInterval(() => {
+      n += 1;
+      setInput(cmd.slice(0, n));
+      if (n >= cmd.length) {
+        clearInterval(typing.current);
+        setTimeout(() => { setInput(''); runNow(cmd); }, 220);
+      }
+    }, 45);
+  };
+  const head = recentCommits(1)[0];
 
   useEffect(() => {
     const el = body.current;
@@ -139,9 +187,8 @@ export const DevTerminal = ({ work, links, repos }) => {
     const cmd = input;
     setInput('');
     setCursor(-1);
-    if (cmd.trim()) setPast((p) => [cmd, ...p].slice(0, 30));
-    if (cmd.trim() === 'clear') { setHistory([]); return; }
-    setHistory((h) => [...h, { cmd, out: run(cmd) }]);
+    if (!cmd.trim()) return;
+    runNow(cmd.trim());
   };
 
   const onKey = (e) => {
@@ -164,14 +211,31 @@ export const DevTerminal = ({ work, links, repos }) => {
 
   return (
     <div ref={pin} className="relative py-12 md:py-16 [perspective:1400px]">
-      <div className="w-full max-w-[1320px] mx-auto px-5 md:px-10">
+      <div className="w-full max-w-[1320px] mx-auto px-5 md:px-10 grid lg:grid-cols-12 gap-x-10 gap-y-10 items-end">
+        <div className="lg:col-span-4 min-w-0">
+          {aside}
+          <div className="mt-8 font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--dv-muted)]">Try</div>
+          <ul className="mt-3 flex lg:flex-col gap-2 lg:gap-0 overflow-x-auto lg:overflow-visible -mx-5 px-5 lg:mx-0 lg:px-0 pb-1 lg:border-t border-[var(--dv-line)]">
+            {TRY.map(([cmd, what]) => (
+              <li key={cmd} className="dv-try shrink-0 lg:border-b border-[var(--dv-line)]">
+                <button type="button" onClick={() => typeOut(cmd)}
+                  className="group w-full flex items-baseline justify-between gap-4 min-h-11 px-3 lg:px-0 border lg:border-0 border-[var(--dv-line)] font-mono text-[13px] text-left text-[var(--dv-ink)] hover:text-[var(--dv-accent)] transition-colors">
+                  <span className="whitespace-nowrap"><span className="text-[var(--dv-muted)] group-hover:text-[var(--dv-accent)] transition-colors">$ </span>{cmd}</span>
+                  <span className="hidden lg:inline text-[12px] text-[var(--dv-muted)] transition-transform duration-300 group-hover:-translate-x-1">{what}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="lg:col-span-8 min-w-0 relative">
+        <span ref={ring} aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[var(--dv-accent)] opacity-0 motion-reduce:hidden" />
         <div ref={win} onClick={() => field.current?.focus()} className="[transform-style:preserve-3d] origin-bottom border border-white/12 bg-[#0d0e11] text-white shadow-[0_60px_140px_-50px_rgba(0,0,0,0.7)]">
           <div className="flex items-center gap-2 px-4 h-10 border-b border-white/10">
             <span className="w-2.5 h-2.5 rounded-full bg-white/20" /><span className="w-2.5 h-2.5 rounded-full bg-white/20" /><span className="w-2.5 h-2.5 rounded-full bg-white/20" />
             <span className="ml-3 font-mono text-[11.5px] text-white/45">ahmed — zsh</span>
             <span className="ml-auto font-mono text-[11px] text-[#7ee2a8]">● live</span>
           </div>
-          <div ref={body} className="h-[340px] md:h-[400px] overflow-y-auto px-4 md:px-6 py-4 font-mono text-[12px] md:text-[13.5px] leading-[1.75]" aria-live="polite">
+          <div ref={body} className="h-[340px] md:h-[440px] overflow-y-auto px-4 md:px-6 py-4 font-mono text-[12px] md:text-[13.5px] leading-[1.75]" aria-live="polite">
             <div className="mb-3">
               <div className="text-white/85">Hi, I'm Ahmed. This terminal answers from my real projects and commits.</div>
               <div className="text-white/40">Type <span className="text-[#7ee2a8]">help</span> and press Enter to see what it can do. Tab completes, ↑ brings back the last command.</div>
@@ -196,6 +260,13 @@ export const DevTerminal = ({ work, links, repos }) => {
               </form>
             )}
           </div>
+          <div className="flex items-center gap-4 px-4 h-8 border-t border-white/10 font-mono text-[10.5px] text-white/40 overflow-hidden whitespace-nowrap">
+            <span className="px-1.5 bg-[#9fb2ff] text-[#0d0e11]">main</span>
+            {head && <span>HEAD <span className="text-[#e8c48a]">{head.hash}</span></span>}
+            <span className="hidden sm:inline">{ACTIVITY.total} commits · {ACTIVITY.repos} repos · 12 months</span>
+            <span className="ml-auto">{history.length} run</span>
+          </div>
+        </div>
         </div>
       </div>
     </div>
