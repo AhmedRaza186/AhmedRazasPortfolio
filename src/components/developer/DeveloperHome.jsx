@@ -16,6 +16,7 @@ import { DevFlows } from './DevFlows';
 import { Magnetic } from '../ui/Magnetic';
 import { createWorkGL } from './workGL';
 import { CityJourney } from './CityJourney';
+import { DevRepos } from './DevRepos';
 
 const GITHUB = siteConfig.sameAs.find((u) => u.includes('github'));
 const LINKEDIN = siteConfig.sameAs.find((u) => u.includes('linkedin'));
@@ -570,78 +571,6 @@ const Flows = () => (
   </section>
 );
 
-/* ---------------- Repos ---------------- */
-// A thumbnail that follows the cursor over the repo table (mouse only)
-const Preview = ({ src }) => {
-  const ref = useRef(null);
-  useEffect(() => {
-    if (!window.matchMedia('(pointer: fine)').matches || reduced()) return undefined;
-    const pos = { x: 0, y: 0, tx: 0, ty: 0 };
-    let raf = 0;
-    const move = (e) => { pos.tx = e.clientX; pos.ty = e.clientY; };
-    const tick = () => {
-      raf = requestAnimationFrame(tick);
-      pos.x += (pos.tx - pos.x) * 0.18;
-      pos.y += (pos.ty - pos.y) * 0.18;
-      if (ref.current) ref.current.style.transform = `translate3d(${pos.x + 24}px, ${pos.y - 90}px, 0)`;
-    };
-    window.addEventListener('pointermove', move);
-    raf = requestAnimationFrame(tick);
-    return () => { window.removeEventListener('pointermove', move); cancelAnimationFrame(raf); };
-  }, []);
-  return (
-    <div ref={ref} aria-hidden="true" className="hidden md:block fixed left-0 top-0 z-40 pointer-events-none">
-      <div className={`w-64 aspect-[16/10] overflow-hidden border border-[var(--dv-line-strong)] bg-[var(--dv-surface)] shadow-2xl transition-[opacity,transform] duration-300 ${src ? 'opacity-100 scale-100' : 'opacity-0 scale-90'}`}>
-        {src && <img src={src} alt="" className="w-full h-full object-cover object-top" />}
-      </div>
-    </div>
-  );
-};
-
-const Repos = () => {
-  const [all, setAll] = useState(false);
-  const [hover, setHover] = useState(null);
-  const list = all ? REPOS : REPOS.slice(0, 8);
-  return (
-    <section id="repos" data-jarvis-explain={`Ahmed's ${REPOS.length} public repositories that appear on this site.`} className="jarvis-section py-20 md:py-28 border-t border-[var(--dv-line)]">
-      <Wrap>
-        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-          <Kinetic text="Repos" className="text-[clamp(4rem,13vw,12rem)]" />
-          <span className={`${MONO} text-[12px] text-[var(--dv-muted)]`}>{REPOS.length} public</span>
-        </div>
-        <table className="mt-10 w-full text-left">
-          <thead className={`${MONO} text-[11px] uppercase tracking-[0.12em] text-[var(--dv-muted)]`}>
-            <tr className="border-b border-[var(--dv-line-strong)]">
-              <th className="py-3 font-normal">Name</th>
-              <th className="py-3 font-normal hidden md:table-cell">Stack</th>
-              <th className="py-3 font-normal hidden sm:table-cell text-right">Year</th>
-            </tr>
-          </thead>
-          <tbody>
-            {list.map((p) => (
-              <tr key={p.slug} onMouseEnter={() => setHover(p.uiScreenshots?.[0] || p.thumbnail || null)} onMouseLeave={() => setHover(null)} className="group border-b border-[var(--dv-line)]">
-                <td className="py-4">
-                  <a href={p.githubUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-baseline gap-2 text-[17px] text-[var(--dv-ink)] group-hover:text-[var(--dv-accent)] group-hover:translate-x-2 transition-[color,translate] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]">
-                    {p.title}<span className={`${MONO} text-[12px] text-[var(--dv-muted)]`}>{p.githubUrl.split('/').pop()} ↗</span>
-                  </a>
-                </td>
-                <td className={`py-4 hidden md:table-cell ${MONO} text-[12px] text-[var(--dv-muted)]`}>{(p.technologies || []).slice(0, 3).join(' / ')}</td>
-                <td className={`py-4 hidden sm:table-cell text-right ${MONO} text-[12px] text-[var(--dv-muted)] tabular-nums`}>{p.year}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <Preview src={hover} />
-        {REPOS.length > 8 && (
-          <button type="button" onClick={() => setAll((v) => !v)} className="mt-6 text-[15px] text-[var(--dv-ink)] underline decoration-[var(--dv-line-strong)] underline-offset-[5px] hover:decoration-[var(--dv-accent)] hover:text-[var(--dv-accent)] transition-colors">
-            {all ? 'Show fewer' : `Show all ${REPOS.length}`}
-          </button>
-        )}
-      </Wrap>
-    </section>
-  );
-};
-
 /* ---------------- Swap links ---------------- */
 const isUrlOn = (v, host) => !v.trim() || new RegExp(`^(https?://)?(www\\.)?${host}/`, 'i').test(v.trim());
 
@@ -775,7 +704,7 @@ export const DeveloperHome = () => {
       )}
       <Shell />
       <Flows />
-      <Repos />
+      <DevRepos repos={REPOS} Kinetic={Kinetic} />
       <Swap />
       <Footer />
     </div>

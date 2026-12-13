@@ -391,6 +391,10 @@ html.theme-fade *::after {
 @keyframes dv-pulse { from { transform: scale(.5); opacity: .35; } to { transform: scale(1.5); opacity: 0; } }
 .dv-cap > * { animation: dv-cap-in .55s cubic-bezier(.2,.7,.2,1) both; }
 .dv-cap > *:nth-child(2) { animation-delay: .06s; }
+/* repo screen: a channel switch when the selection changes */
+.dv-switch { animation: dv-switch .5s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes dv-switch { from { clip-path: inset(0 0 100% 0); filter: brightness(1.8); } to { clip-path: inset(0 0 0 0); filter: none; } }
+@media (prefers-reduced-motion: reduce) { .dv-switch { animation: none; } }
 @keyframes dv-cap-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .dv-head-pulse, .dv-cap > * { animation: none; } }
 
