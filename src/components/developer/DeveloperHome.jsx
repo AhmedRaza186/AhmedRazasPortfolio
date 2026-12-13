@@ -5,18 +5,17 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 gsap.registerPlugin(ScrollTrigger);
 import { TransitionLink } from '../ui/TransitionLink';
 import { Footer } from '../layout/Footer';
-import { EMAIL_RE, sendMail, EMAIL } from '../client/ClientContact';
-import { useSound } from '../../context/SoundContext';
+import { EMAIL } from '../client/ClientContact';
 import { projects } from '../../data/projects';
 import { siteConfig } from '../../data/site';
 import { ACTIVITY } from '../../data/devActivity';
 import { CommitCity } from './CommitCity';
 import { DevTerminal } from './DevTerminal';
 import { DevFlows } from './DevFlows';
-import { Magnetic } from '../ui/Magnetic';
 import { createWorkGL } from './workGL';
 import { CityJourney } from './CityJourney';
 import { DevRepos } from './DevRepos';
+import { DevSwap } from './DevSwap';
 
 const GITHUB = siteConfig.sameAs.find((u) => u.includes('github'));
 const LINKEDIN = siteConfig.sameAs.find((u) => u.includes('linkedin'));
@@ -571,96 +570,6 @@ const Flows = () => (
   </section>
 );
 
-/* ---------------- Swap links ---------------- */
-const isUrlOn = (v, host) => !v.trim() || new RegExp(`^(https?://)?(www\\.)?${host}/`, 'i').test(v.trim());
-
-const FieldRow = ({ label, children, error }) => (
-  <label className="block">
-    <span className={`block ${MONO} text-[11px] uppercase tracking-[0.12em] text-[var(--dv-muted)]`}>{label}</span>
-    <span className="dv-field relative block">{children}<span className="dv-uline" aria-hidden="true" /></span>
-    {error && <span className="mt-1.5 block text-[13px] text-red-500">{error}</span>}
-  </label>
-);
-
-const SwapForm = () => {
-  const { playSuccess, playError } = useSound();
-  const [f, setF] = useState({ name: '', email: '', github: '', linkedin: '', instagram: '', idea: '' });
-  const [bad, setBad] = useState([]);
-  const [status, setStatus] = useState('idle');
-  const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value }));
-
-  const submit = async (e) => {
-    e.preventDefault();
-    const b = [];
-    if (!EMAIL_RE.test(f.email.trim())) b.push('email');
-    if (!isUrlOn(f.github, 'github\\.com')) b.push('github');
-    if (!isUrlOn(f.linkedin, 'linkedin\\.com')) b.push('linkedin');
-    setBad(b);
-    if (b.length || status === 'sending') return;
-    setStatus('sending');
-    const message = [
-      'Developer link swap from the portfolio.',
-      `GitHub: ${f.github.trim() || '-'}`,
-      `LinkedIn: ${f.linkedin.trim() || '-'}`,
-      `Instagram: ${f.instagram.trim() || '-'}`,
-      '',
-      f.idea.trim() || '(no idea written, just saying hi)',
-    ].join('\n');
-    const ok = await sendMail({ from_name: f.name.trim() || 'A developer', from_email: f.email.trim(), project_type: 'developer · link swap', message });
-    if (ok) playSuccess(); else playError();
-    setStatus(ok ? 'sent' : 'error');
-  };
-
-  const field = (k) => `w-full border-0 border-b ${bad.includes(k) ? 'border-red-500' : 'border-[var(--dv-line-strong)]'} bg-transparent px-0 py-2.5 text-[17px] text-[var(--dv-ink)] placeholder:text-[var(--dv-muted)]/70 focus:outline-none transition-colors rounded-none`;
-  const err = (k, msg) => (bad.includes(k) ? msg : null);
-
-  if (status === 'sent') {
-    return (
-      <div className="py-10 border-t border-[var(--dv-line-strong)]">
-        <div className="font-display font-medium text-3xl md:text-4xl tracking-[-0.04em] text-[var(--dv-ink)]">Got your links.</div>
-        <p className="mt-3 text-[16px] text-[var(--dv-muted)]">I'll look through your work and reply from {EMAIL}.</p>
-      </div>
-    );
-  }
-
-  return (
-    <form onSubmit={submit} noValidate className="grid sm:grid-cols-2 gap-x-8 gap-y-7">
-      <FieldRow label="Name"><input value={f.name} onChange={set('name')} autoComplete="name" className={field('name')} placeholder="Your name" /></FieldRow>
-      <FieldRow label="Email *" error={err('email', 'Add an email I can reply to.')}><input type="email" value={f.email} onChange={set('email')} autoComplete="email" className={field('email')} placeholder="So I can reply" aria-invalid={bad.includes('email')} /></FieldRow>
-      <FieldRow label="GitHub" error={err('github', 'Use a github.com link.')}><input value={f.github} onChange={set('github')} className={field('github')} placeholder="github.com/you" aria-invalid={bad.includes('github')} /></FieldRow>
-      <FieldRow label="LinkedIn" error={err('linkedin', 'Use a linkedin.com link.')}><input value={f.linkedin} onChange={set('linkedin')} className={field('linkedin')} placeholder="linkedin.com/in/you" aria-invalid={bad.includes('linkedin')} /></FieldRow>
-      <div className="sm:col-span-2"><FieldRow label="Instagram"><input value={f.instagram} onChange={set('instagram')} className={field('instagram')} placeholder="@you" /></FieldRow></div>
-      <div className="sm:col-span-2"><FieldRow label="What should we build?"><textarea value={f.idea} onChange={set('idea')} rows={2} className={`${field('idea')} resize-none`} placeholder="An idea, a repo you want help with, or just hi" /></FieldRow></div>
-      <div className="sm:col-span-2 flex flex-wrap items-center gap-5">
-        <Magnetic>
-          <button type="submit" data-cursor-magnetic disabled={status === 'sending'} className="bg-[var(--dv-ink)] text-[var(--dv-bg)] px-6 py-3.5 text-[15px] font-medium hover:bg-[var(--dv-accent)] transition-colors active:scale-[0.97] disabled:opacity-60">
-            {status === 'sending' ? 'Sending…' : 'Send my links →'}
-          </button>
-        </Magnetic>
-        {status === 'error' && <span role="alert" className="text-sm text-red-500">That didn't send. Email me at {EMAIL} instead.</span>}
-      </div>
-    </form>
-  );
-};
-
-const Swap = () => (
-  <section id="swap" data-jarvis-explain="Developers can send Ahmed their GitHub, LinkedIn and Instagram with an idea, or find him on those sites." className="jarvis-section py-20 md:py-28 border-t border-[var(--dv-line)]">
-    <Wrap className="grid lg:grid-cols-12 gap-12 lg:gap-16">
-      <div className="lg:col-span-5">
-        <Kinetic text="Swap links." className="text-[clamp(3rem,7vw,6.5rem)]" />
-        <p className="mt-5 max-w-sm text-[16px] leading-relaxed text-[var(--dv-muted)]">Send me yours and I'll go through your work. If there's something we can build together, I'll say so.</p>
-        <dl className={`mt-10 grid grid-cols-[6rem_1fr] gap-y-3 ${MONO} text-[13px]`}>
-          <dt className="text-[var(--dv-muted)]">GitHub</dt><dd><TextLink href={GITHUB}>AhmedRaza186</TextLink></dd>
-          <dt className="text-[var(--dv-muted)]">LinkedIn</dt><dd><TextLink href={LINKEDIN}>ahmed-raza-mun</TextLink></dd>
-          <dt className="text-[var(--dv-muted)]">Instagram</dt><dd><TextLink href={INSTAGRAM}>the_ahmed__raza</TextLink></dd>
-          <dt className="text-[var(--dv-muted)]">Email</dt><dd><TextLink href={`mailto:${EMAIL}`}>{EMAIL}</TextLink></dd>
-        </dl>
-      </div>
-      <div className="lg:col-span-7"><SwapForm /></div>
-    </Wrap>
-  </section>
-);
-
 export const DeveloperHome = () => {
   const root = useRef(null);
   useEffect(() => { window.scrollTo(0, 0); }, []);
@@ -705,7 +614,7 @@ export const DeveloperHome = () => {
       <Shell />
       <Flows />
       <DevRepos repos={REPOS} Kinetic={Kinetic} />
-      <Swap />
+      <DevSwap links={{ github: GITHUB, linkedin: LINKEDIN, instagram: INSTAGRAM }} Kinetic={Kinetic} />
       <Footer />
     </div>
   );
