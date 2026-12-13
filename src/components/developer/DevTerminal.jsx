@@ -7,8 +7,8 @@ import { ACTIVITY } from '../../data/devActivity';
 gsap.registerPlugin(ScrollTrigger);
 
 /*
- * A terminal that types itself as you scroll (a short scripted session),
- * then hands the prompt to the visitor. Every answer comes from real data.
+ * A terminal the visitor can use. It tilts into place as it scrolls in and
+ * opens with a hint to type help. Every answer comes from real data.
  * props: work [{ slug, title, line, stack, code_url, live }], links { github, linkedin, instagram, email }, repos (count)
  */
 
@@ -97,8 +97,6 @@ const useCommands = ({ work, links, repos, navigate }) => useMemo(() => {
   return cmds;
 }, [work, links, repos, navigate]);
 
-const SCRIPT = (work) => ['whoami', 'ls', `cat ${work.find((w) => w.code)?.slug || work[0].slug}`, 'git log'];
-
 export const DevTerminal = ({ work, links, repos }) => {
   const navigate = useNavigate();
   const commands = useCommands({ work, links, repos, navigate });
@@ -110,15 +108,7 @@ export const DevTerminal = ({ work, links, repos }) => {
     return fn ? fn(arg) : [[`command not found: ${name}. Type "help".`, 'err']];
   };
 
-  // The scripted session, typed by scroll
-  const scripted = useMemo(() => SCRIPT(work).map((cmd) => ({ cmd, out: run(cmd) })), [work]); // eslint-disable-line react-hooks/exhaustive-deps
-  const units = useMemo(() => scripted.map((s) => s.cmd.length + s.out.length * 4 + 6), [scripted]);
-  const total = units.reduce((a, b) => a + b, 0);
-
-  const [budget, setBudget] = useState(() => (reduced() ? total : 0));
-  const [live, setLive] = useState(() => reduced());
   const [history, setHistory] = useState([]);
-  const [wiped, setWiped] = useState(false);
   const [input, setInput] = useState('');
   const [past, setPast] = useState([]);
   const [cursor, setCursor] = useState(-1);
@@ -130,26 +120,19 @@ export const DevTerminal = ({ work, links, repos }) => {
   useLayoutEffect(() => {
     if (reduced()) return undefined;
     const ctx = gsap.context(() => {
-      // the window tilts up into place as it arrives
-      gsap.fromTo(win.current, { rotateX: 24, scale: 0.86, y: 60, opacity: 0.4 }, {
+      // the window tilts up into place as it scrolls in
+      gsap.fromTo(win.current, { rotateX: 28, scale: 0.84, y: 80, opacity: 0.3 }, {
         rotateX: 0, scale: 1, y: 0, opacity: 1, ease: 'none',
-        scrollTrigger: { trigger: pin.current, start: 'top bottom', end: 'top top', scrub: true },
-      });
-      ScrollTrigger.create({
-        trigger: pin.current, start: 'top top', end: '+=170%', pin: true, scrub: true,
-        onUpdate: (self) => {
-          setBudget(Math.min(total, Math.round(self.progress * 1.12 * total)));
-          if (self.progress > 0.97) setLive(true);
-        },
+        scrollTrigger: { trigger: win.current, start: 'top bottom', end: 'center 60%', scrub: true },
       });
     }, pin);
     return () => ctx.revert();
-  }, [total]);
+  }, []);
 
   useEffect(() => {
     const el = body.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [budget, history]);
+  }, [history]);
 
   const submit = (e) => {
     e.preventDefault();
@@ -157,7 +140,7 @@ export const DevTerminal = ({ work, links, repos }) => {
     setInput('');
     setCursor(-1);
     if (cmd.trim()) setPast((p) => [cmd, ...p].slice(0, 30));
-    if (cmd.trim() === 'clear') { setHistory([]); setWiped(true); return; }
+    if (cmd.trim() === 'clear') { setHistory([]); return; }
     setHistory((h) => [...h, { cmd, out: run(cmd) }]);
   };
 
@@ -177,29 +160,22 @@ export const DevTerminal = ({ work, links, repos }) => {
     }
   };
 
-  // what the scroll has typed so far
-  let left = budget;
-  const shown = [];
-  for (let i = 0; i < scripted.length && left > 0; i++) {
-    const s = scripted[i];
-    const typed = s.cmd.slice(0, Math.min(s.cmd.length, left));
-    left -= s.cmd.length + 6;
-    const outCount = typed.length === s.cmd.length ? Math.max(0, Math.min(s.out.length, Math.floor(left / 4) + 1)) : 0;
-    left -= s.out.length * 4;
-    shown.push({ cmd: typed, done: typed.length === s.cmd.length, out: s.out.slice(0, outCount) });
-  }
-  const lines = [...(wiped ? [] : shown), ...history.map((h) => ({ ...h, done: true }))];
+  const lines = history.map((h) => ({ ...h, done: true }));
 
   return (
-    <div ref={pin} className="relative h-[100svh] flex items-center [perspective:1400px]">
+    <div ref={pin} className="relative py-12 md:py-16 [perspective:1400px]">
       <div className="w-full max-w-[1320px] mx-auto px-5 md:px-10">
-        <div ref={win} onClick={() => live && field.current?.focus()} className="[transform-style:preserve-3d] origin-bottom border border-white/12 bg-[#0d0e11] text-white shadow-[0_60px_140px_-50px_rgba(0,0,0,0.7)]">
+        <div ref={win} onClick={() => field.current?.focus()} className="[transform-style:preserve-3d] origin-bottom border border-white/12 bg-[#0d0e11] text-white shadow-[0_60px_140px_-50px_rgba(0,0,0,0.7)]">
           <div className="flex items-center gap-2 px-4 h-10 border-b border-white/10">
             <span className="w-2.5 h-2.5 rounded-full bg-white/20" /><span className="w-2.5 h-2.5 rounded-full bg-white/20" /><span className="w-2.5 h-2.5 rounded-full bg-white/20" />
             <span className="ml-3 font-mono text-[11.5px] text-white/45">ahmed — zsh</span>
-            <span className={`ml-auto font-mono text-[11px] transition-colors ${live ? 'text-[#7ee2a8]' : 'text-white/35'}`}>{live ? '● your turn: type help' : 'scroll to run ↓'}</span>
+            <span className="ml-auto font-mono text-[11px] text-[#7ee2a8]">● live</span>
           </div>
-          <div ref={body} className="h-[58svh] md:h-[62svh] overflow-y-auto px-4 md:px-6 py-4 font-mono text-[12px] md:text-[13.5px] leading-[1.75]" aria-live="polite">
+          <div ref={body} className="h-[52svh] md:h-[56svh] overflow-y-auto px-4 md:px-6 py-4 font-mono text-[12px] md:text-[13.5px] leading-[1.75]" aria-live="polite">
+            <div className="mb-3">
+              <div className="text-white/85">Hi, I'm Ahmed. This terminal answers from my real projects and commits.</div>
+              <div className="text-white/40">Type <span className="text-[#7ee2a8]">help</span> and press Enter to see what it can do. Tab completes, ↑ brings back the last command.</div>
+            </div>
             {lines.map((l, i) => (
               <div key={i} className="mb-2">
                 <div className="flex gap-2 flex-wrap">
@@ -209,7 +185,7 @@ export const DevTerminal = ({ work, links, repos }) => {
                 {l.out.map(([text, tone], k) => <div key={k} className={`whitespace-pre-wrap break-words ${T[tone]}`}>{text}</div>)}
               </div>
             ))}
-            {live && (
+            {(
               <form onSubmit={submit} className="flex gap-2 items-center">
                 <label htmlFor="dv-term" className="text-[#7ee2a8] shrink-0">{PROMPT}</label>
                 <input id="dv-term" ref={field} value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={onKey}
