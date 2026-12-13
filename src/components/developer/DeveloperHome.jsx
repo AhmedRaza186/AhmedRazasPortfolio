@@ -11,6 +11,7 @@ import { projects } from '../../data/projects';
 import { siteConfig } from '../../data/site';
 import { ACTIVITY } from '../../data/devActivity';
 import { CommitCity } from './CommitCity';
+import { DevTerminal } from './DevTerminal';
 
 const GITHUB = siteConfig.sameAs.find((u) => u.includes('github'));
 const LINKEDIN = siteConfig.sameAs.find((u) => u.includes('linkedin'));
@@ -60,7 +61,6 @@ const Kinetic = ({ text, className = '' }) => {
   );
 };
 
-const Label = ({ children }) => <div className={`${MONO} text-[11px] uppercase tracking-[0.12em] text-[var(--dv-muted)]`}>{children}</div>;
 
 /* ---------------- Contribution graph, from the real commits ---------------- */
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -519,49 +519,14 @@ const Work = () => {
   );
 };
 
-/* ---------------- Commit messages, a year apart ---------------- */
-const THEN = [
-  ['27 Oct 2025', 'Luxurs.', 'done'],
-  ['28 Oct 2025', 'Luxurs.', 'toggle issue fixed'],
-  ['18 Nov 2025', 'Roll-Clash', 'backbutton fixed'],
-  ['18 Nov 2025', 'Roll-Clash', 'Hold limit added'],
-  ['18 Nov 2025', 'Roll-Clash', 'clear All adeed in leaderboard'],
-];
-const NOW = [
-  ['19 Sep 2026', 'Auto-QA', 'Harden API security, sandbox test execution, add tests and CI'],
-  ['12 Nov 2026', 'TandemBridge', 'status says whether the orchestrator is running, readable from a sandbox'],
-  ['12 Nov 2026', 'TandemBridge', 'Installer: Esc cancels instead of picking the default folder'],
-  ['03 Dec 2026', 'picthroughcode', 'automation: broader keywords (code/link variants, Roman Urdu, Hindi, Urdu), tolerate repeated letters'],
-  ['04 Dec 2026', 'picthroughcode', 'webhook: when the private DM is refused, reply publicly asking them to DM "link"'],
-];
-
-const Log = ({ title, rows, from }) => {
-  const [ref, on] = useInView(0.3);
-  return (
-  <div ref={ref}>
-    <Label>{title}</Label>
-    <ul className="mt-4 border-t border-[var(--dv-line)]">
-      {rows.map(([d, r, m], i) => (
-        <li key={d + m} style={{ transitionDelay: `${i * 0.09}s`, '--from': from }} className={`dv-slide ${on ? 'in' : ''} grid grid-cols-[6.5rem_1fr] gap-4 py-3.5 border-b border-[var(--dv-line)] ${MONO} text-[12.5px]`}>
-          <span className="text-[var(--dv-muted)]">{d}</span>
-          <span><span className="text-[var(--dv-muted)]">{r}</span> <span className="text-[var(--dv-ink)]">{m}</span></span>
-        </li>
-      ))}
-    </ul>
-  </div>
-  );
-};
-
-const Growth = () => (
-  <section data-jarvis-explain="Real commit messages from Ahmed's public repos: late 2025 next to late 2026." className="jarvis-section py-20 md:py-28 border-t border-[var(--dv-line)]">
-    <Wrap>
-      <Kinetic text="Same person, one year apart." className="max-w-5xl text-[clamp(2.6rem,6.4vw,6rem)]" />
-      <p className="mt-5 max-w-xl text-[16px] leading-relaxed text-[var(--dv-muted)]">Unedited commit messages from my public repos. The code got better the same way.</p>
-      <div className="mt-12 grid md:grid-cols-2 gap-10 md:gap-14">
-        <Log title="Late 2025" rows={THEN} from="-40px" />
-        <Log title="Late 2026" rows={NOW} from="40px" />
-      </div>
+/* ---------------- Terminal: types itself on scroll, then it's yours ---------------- */
+const Shell = () => (
+  <section id="terminal" data-jarvis-explain="A terminal that types a short session as you scroll, then lets you run commands like help, ls, cat, git log and swap-links." className="jarvis-section pt-20 md:pt-28 border-t border-[var(--dv-line)]">
+    <Wrap className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+      <Kinetic text="Try the terminal." className="text-[clamp(2.6rem,7vw,6.5rem)]" />
+      <span className={`${MONO} text-[12px] text-[var(--dv-muted)]`}>Scroll and it runs. At the end, it's your keyboard.</span>
     </Wrap>
+    <DevTerminal work={WORK} links={{ github: GITHUB, linkedin: LINKEDIN, instagram: INSTAGRAM, email: EMAIL }} repos={REPOS.length} />
   </section>
 );
 
@@ -731,7 +696,7 @@ export const DeveloperHome = () => {
     <div className="dv">
       <Hero />
       <Work />
-      <Growth />
+      <Shell />
       <Repos />
       <Swap />
       <Footer />
