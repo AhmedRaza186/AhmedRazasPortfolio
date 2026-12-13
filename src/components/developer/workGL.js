@@ -10,11 +10,11 @@ import * as THREE from 'three';
  * items: [{ img?, note?, code?: { file, start, code, commit: { hash, msg, date } } }]
  */
 
-const TEX_W = 1600;
-const TEX_H = 1000;
+export const TEX_W = 1600;
+export const TEX_H = 1000;
 const KW = /\b(const|let|return|if|for|of|export|function|true|false|new)\b/g;
 
-const monoFamily = () => {
+export const monoFamily = () => {
   const s = document.createElement('span');
   s.className = 'font-mono';
   s.style.position = 'absolute';
@@ -101,6 +101,24 @@ const drawShot = (ctx, img, note, mono) => {
     ctx.fillStyle = 'rgba(255,255,255,0.8)';
     ctx.fillText(note, x + 8 * s, y + h / 2);
   }
+};
+
+// A panel (screenshot or real code) painted on a canvas; done() runs once it is drawn
+export const paintPanel = (it, mono, done) => {
+  const c = document.createElement('canvas');
+  c.width = TEX_W;
+  c.height = TEX_H;
+  const ctx = c.getContext('2d');
+  const run = () => {
+    if (it.code) { drawCode(ctx, it.code, mono); done(c); return; }
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = () => { drawShot(ctx, img, it.note, mono); done(c); };
+    img.onerror = () => { ctx.fillStyle = '#e9e5dc'; ctx.fillRect(0, 0, TEX_W, TEX_H); done(c); };
+    img.src = it.img;
+  };
+  (document.fonts?.ready || Promise.resolve()).then(run);
+  return c;
 };
 
 const shadowTexture = () => {

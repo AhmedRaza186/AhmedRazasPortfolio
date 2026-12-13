@@ -15,6 +15,7 @@ import { DevTerminal } from './DevTerminal';
 import { DevFlows } from './DevFlows';
 import { Magnetic } from '../ui/Magnetic';
 import { createWorkGL } from './workGL';
+import { CityJourney } from './CityJourney';
 
 const GITHUB = siteConfig.sameAs.find((u) => u.includes('github'));
 const LINKEDIN = siteConfig.sameAs.find((u) => u.includes('linkedin'));
@@ -729,6 +730,11 @@ export const DeveloperHome = () => {
   const root = useRef(null);
   useEffect(() => { window.scrollTo(0, 0); }, []);
 
+  // Desktop with motion: hero and work become one flight through the commit city.
+  const [flight, setFlight] = useState(() => typeof window !== 'undefined'
+    && window.matchMedia('(min-width: 1024px) and (pointer: fine)').matches && !reduced());
+  const onFlightFail = useCallback(() => setFlight(false), []);
+
   // Floating controls shrink into the gutters once the hero is behind you,
   // and the page turns dark (light theme) for the terminal and the architecture.
   useLayoutEffect(() => {
@@ -753,8 +759,14 @@ export const DeveloperHome = () => {
 
   return (
     <div ref={root} className="dv">
-      <Hero />
-      <Work />
+      {flight ? (
+        <CityJourney items={WORK} links={{ github: GITHUB, linkedin: LINKEDIN, instagram: INSTAGRAM }} TextLink={TextLink} onFail={onFlightFail} />
+      ) : (
+        <>
+          <Hero />
+          <Work />
+        </>
+      )}
       <Shell />
       <Flows />
       <Repos />
