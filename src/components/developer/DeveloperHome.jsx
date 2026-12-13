@@ -344,9 +344,9 @@ const Shot = ({ w }) => {
 const WORK = [
   { slug: 'graymat', role: 'Full Stack Engineer · Aug 2026 → now', line: 'My day job. A multi-tenant operations platform for COD brands: per-client job pipelines, ad attribution, couriers, warehouse and MCP.', img: '/assets/projects/Graymat/screen-1.webp', note: 'Private codebase' },
   { slug: 'auto-qa', role: 'Solo · 2026', line: 'Connect a GitHub repo and get Playwright tests, sandboxed runs and a report people can read. AI-written scripts run in an isolated process that cannot reach private networks.', code: AUTOQA_CODE },
-  { slug: 'chota-boss-os', role: 'Solo · 2026', line: 'An internal OS for a trading company: sales, stock, cash, roles, Shopify and a WhatsApp agent. 393 automated tests on a real Postgres.', img: '/assets/projects/ChotaBoss/screen-1.webp', note: 'Client codebase' },
+  { slug: 'chota-boss-os', role: 'Solo · 2026', line: 'An internal OS for a trading company: sales, stock, cash, roles, Shopify and a WhatsApp agent. 393 automated tests on a real Postgres.', img: '/assets/projects/ChotaBoss/screen-1.webp', note: 'Client codebase', shots: [1, 2, 3, 4, 5, 6].map((n) => `/assets/projects/ChotaBoss/screen-${n}.webp`) },
   { slug: 'tandembridge', role: 'Solo · 2026', line: 'A local orchestrator for a team of AI coding agents. A planner writes a spec, and every step is checked before any agent touches the code.', code: TANDEM_CODE },
-  { slug: 'tradesift', role: '2026', line: 'Trade compliance: pulls the facts out of trade documents and cross-checks them before anyone types them into a system.', img: '/assets/projects/TradeSift/Dashboard.jpeg', note: 'Private codebase' },
+  { slug: 'tradesift', role: '2026', line: 'Trade compliance: pulls the facts out of trade documents and cross-checks them before anyone types them into a system.', img: '/assets/projects/TradeSift/Dashboard.jpeg', note: 'Private codebase', shots: ['Dashboard', 'ImportGateIn', 'ReviewExtraction', 'humanReview'].map((n) => `/assets/projects/TradeSift/${n}.jpeg`) },
 ].map((w) => {
   const p = bySlug(w.slug);
   return { ...w, title: p.title, stack: (p.technologies || []).slice(0, 5), code_url: p.githubUrl, live: p.liveUrl };

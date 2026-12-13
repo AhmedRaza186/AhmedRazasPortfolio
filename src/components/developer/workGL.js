@@ -38,7 +38,7 @@ const runs = (line) => {
   return out;
 };
 
-const drawCode = (ctx, c, mono) => {
+export const drawCode = (ctx, c, mono, shown = Infinity) => {
   const s = TEX_W / 700; // the CSS panel is about 700px wide
   ctx.fillStyle = '#0d0e11';
   ctx.fillRect(0, 0, TEX_W, TEX_H);
@@ -59,7 +59,7 @@ const drawCode = (ctx, c, mono) => {
   ctx.font = `${11.5 * s}px ${mono}`;
   c.code.split('\n').forEach((l, i) => {
     const y = head + 12 * s + lh * (i + 0.5);
-    if (y > TEX_H - foot - lh * 0.3) return;
+    if (y > TEX_H - foot - lh * 0.3 || i >= shown) return;
     ctx.textAlign = 'right';
     ctx.fillStyle = 'rgba(255,255,255,0.25)';
     ctx.fillText(String(c.start + i), 30 * s, y);
@@ -70,6 +70,10 @@ const drawCode = (ctx, c, mono) => {
       ctx.fillText(t, x, y);
       x += ctx.measureText(t).width;
     });
+    if (i === shown - 1) {
+      ctx.fillStyle = '#9fb2ff';
+      ctx.fillRect(x + 3 * s, y - lh * 0.36, 6.5 * s, lh * 0.72);
+    }
   });
 
   ctx.font = `${11 * s}px ${mono}`;
@@ -82,7 +86,7 @@ const drawCode = (ctx, c, mono) => {
   });
 };
 
-const drawShot = (ctx, img, note, mono) => {
+export const drawShot = (ctx, img, note, mono) => {
   const s = TEX_W / 700;
   ctx.fillStyle = '#e9e5dc';
   ctx.fillRect(0, 0, TEX_W, TEX_H);

@@ -146,7 +146,7 @@ export const CityJourney = ({ items, links, TextLink, onFail }) => {
                   <span className="h-px w-16 bg-[var(--dv-line-strong)]" />
                   <span>{w.role}</span>
                 </div>
-                <h2 className="mt-4 font-display font-medium text-[clamp(3rem,6vw,6rem)] leading-[0.92] tracking-[-0.05em] text-[var(--dv-ink)]">{w.title}</h2>
+                <h2 className="mt-4 font-display font-medium text-[clamp(3rem,5.2vw,5.2rem)] leading-[0.92] tracking-[-0.05em] text-[var(--dv-ink)]">{w.title}</h2>
                 <p className="mt-5 text-[16px] leading-relaxed text-[var(--dv-muted)]">{w.line}</p>
                 <div className={`mt-4 ${MONO} text-[12px] text-[var(--dv-muted)]`}>{w.stack.join(' / ')}</div>
                 <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[15px]">

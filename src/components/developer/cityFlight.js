@@ -1,11 +1,13 @@
 import * as THREE from 'three';
 import { ACTIVITY } from '../../data/devActivity';
-import { paintPanel, monoFamily } from './workGL';
+import { paintPanel, monoFamily, drawCode, drawShot, TEX_W, TEX_H } from './workGL';
+import { demoFor } from '../../data/demos';
 
 /*
  * The developer home as one scene: a city built from a year of real commits.
  * Scroll flies a camera from the overview down to the branch line, along it to
- * a tower per project (its screen shows the real screenshot or code), and up to
+ * a tower per project (its screen plays the real walkthrough video, cycles its
+ * real screenshots or types out its real code), and up to
  * HEAD at the end. Pure three.js; the page passes progress in and reads back
  * how present each stop is (to fade its HTML).
  *
@@ -116,13 +118,85 @@ export const createCityJourney = ({ host, labels: labelLayer, items }) => {
   const screenGeo = new THREE.PlaneGeometry(SW, SH);
   const mono = monoFamily();
   let painted = 0;
+  const videos = [];
+  // what keeps a tower's screen moving: its walkthrough video, its screenshots in turn, or its code typed out
+  const liveScreen = (it, canvas, tex, mat) => {
+    const demo = demoFor(it.slug);
+    if (demo) {
+      const v = document.createElement('video');
+      Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'auto', crossOrigin: 'anonymous' });
+      v.setAttribute('muted', '');
+      v.src = demo.src;
+      const vt = new THREE.VideoTexture(v);
+      vt.colorSpace = THREE.SRGBColorSpace;
+      // keep the painted panel until the first frame is there
+      v.addEventListener('loadeddata', () => { mat.map = vt; mat.needsUpdate = true; }, { once: true });
+      videos.push(v);
+      return { kind: 'video', v, vt };
+    }
+    const ctx = canvas.getContext('2d');
+    if (it.shots?.length > 1) {
+      const imgs = it.shots.map((src) => Object.assign(new Image(), { decoding: 'async', src }));
+      const prev = document.createElement('canvas');
+      prev.width = TEX_W;
+      prev.height = TEX_H;
+      let i = 0;
+      let since = 0;
+      let fading = -1;
+      const HOLD = 3.2;
+      const FADE = 0.7;
+      return {
+        kind: 'shots',
+        tick: (dt) => {
+          since += dt;
+          if (fading < 0 && since > HOLD) {
+            const next = imgs[(i + 1) % imgs.length];
+            if (!next.complete || !next.naturalWidth) return;
+            prev.getContext('2d').drawImage(canvas, 0, 0);
+            i = (i + 1) % imgs.length;
+            fading = 0;
+          }
+          if (fading < 0) return;
+          fading = Math.min(1, fading + dt / FADE);
+          const k = fading * fading * (3 - 2 * fading);
+          ctx.globalAlpha = 1;
+          ctx.drawImage(prev, 0, 0);
+          ctx.globalAlpha = k;
+          drawShot(ctx, imgs[i], it.note, mono);
+          ctx.globalAlpha = 1;
+          tex.needsUpdate = true;
+          if (fading >= 1) { fading = -1; since = 0; }
+        },
+      };
+    }
+    if (it.code) {
+      const lines = it.code.code.split('\n').length;
+      let shown = -1;
+      let t = 0;
+      return {
+        kind: 'code',
+        tick: (dt) => {
+          t += dt;
+          // type a line every 0.16 s, hold the full file for 3 s, start again
+          const n = Math.min(lines, Math.floor(t / 0.16) + 1);
+          if (t > lines * 0.16 + 3) t = 0;
+          if (n === shown) return;
+          shown = n;
+          drawCode(ctx, it.code, mono, n);
+          tex.needsUpdate = true;
+        },
+      };
+    }
+    return { kind: 'still' };
+  };
   const towers = items.map((it, i) => {
     const g = new THREE.Group();
     g.position.set(towerX[i], 0, towerZ);
     const body = new THREE.Mesh(towerGeo, towerMat);
     const edges = new THREE.LineSegments(edgeGeo, edgeMat);
     // the texture takes the final-size canvas now; a later size change would need a re-upload
-    const tex = new THREE.CanvasTexture(paintPanel(it, mono, () => { tex.needsUpdate = true; painted += 1; }));
+    const canvas = paintPanel(it, mono, () => { tex.needsUpdate = true; painted += 1; });
+    const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
     const screenMat = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, fog: false });
@@ -130,7 +204,7 @@ export const createCityJourney = ({ host, labels: labelLayer, items }) => {
     screen.position.set(0, screenY, 0.81);
     g.add(body, edges, screen);
     world.add(g);
-    return { g, screenMat, tex, x: towerX[i] };
+    return { g, screenMat, tex, x: towerX[i], live: liveScreen(it, canvas, tex, screenMat) };
   });
   // clear the bars a tower stands on
   const hidden = new Set();
@@ -297,7 +371,10 @@ export const createCityJourney = ({ host, labels: labelLayer, items }) => {
 
   /* ---------- loop ---------- */
   let visible = true;
-  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
+  const io = new IntersectionObserver(([e]) => {
+    visible = e.isIntersecting;
+    videos.forEach((v) => (visible ? v.play().catch(() => {}) : v.pause()));
+  });
   io.observe(host);
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let raf = 0;
@@ -328,6 +405,7 @@ export const createCityJourney = ({ host, labels: labelLayer, items }) => {
       if (still || t > end + 1.2) grown = true;
     }
 
+    towers.forEach((tw) => tw.live.tick?.(dt));
     st.k += (st.p * total() - st.k) * ease(5.5); // smooth the scroll, same feel at any frame rate
     st.px += (st.tx - st.px) * ease(3);
     st.py += (st.ty - st.py) * ease(3);
@@ -356,7 +434,8 @@ export const createCityJourney = ({ host, labels: labelLayer, items }) => {
       io.disconnect();
       themeObs.disconnect();
       tags.forEach(({ n }) => n.remove());
-      towers.forEach((tw) => { tw.tex.dispose(); tw.screenMat.dispose(); });
+      towers.forEach((tw) => { tw.tex.dispose(); tw.live.vt?.dispose(); tw.screenMat.dispose(); });
+      videos.forEach((v) => { v.pause(); v.removeAttribute('src'); v.load(); });
       [boxGeo, towerGeo, edgeGeo, screenGeo].forEach((g) => g.dispose());
       renderer.dispose();
       cv.remove();
