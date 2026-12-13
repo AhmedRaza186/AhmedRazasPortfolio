@@ -373,3 +373,27 @@ html.theme-fade *::after {
 @media (prefers-reduced-motion: reduce) {
   .dv-ch, .dv-wipe, .dv-wipe img, .dv-slide { transition: none; transform: none; clip-path: none; scale: 1; opacity: 1; }
 }
+
+/* Developer: architecture boards */
+.dv-flow .fbox { fill: color-mix(in srgb, var(--dv-accent) 5%, transparent); stroke: var(--dv-accent); stroke-opacity: .55; stroke-dasharray: 6 5; }
+.dv-flow .fchip { fill: var(--dv-bg); stroke: var(--dv-line-strong); }
+.dv-flow .eg { fill: none; stroke: var(--dv-line-strong); stroke-dasharray: 2 5; }
+.dv-flow .ed { fill: none; stroke: var(--dv-ink); stroke-opacity: .5; stroke-width: 1.5; }
+.dv-flow .ed.fix { stroke: #e5484d; stroke-opacity: .85; }
+.dv-flow .comet { fill: none; stroke: var(--dv-accent); stroke-linecap: round; }
+.dv-flow .comet.red { stroke: #e5484d; }
+.dv-flow .fdot { fill: var(--dv-accent); }
+.dv-flow .fdot.red { fill: #e5484d; }
+.dv-flow .fn { opacity: .4; transition: opacity .35s; }
+.dv-flow .fn.on, .dv-flow .fn.deny { opacity: 1; }
+.dv-flow .fn .nb { fill: var(--dv-bg); stroke: var(--dv-line-strong); transition: stroke .3s; }
+.dv-flow .fn.cur .nb { stroke: var(--dv-accent); stroke-width: 1.8; }
+.dv-flow .fn.deny .nb { stroke: #e5484d; stroke-width: 1.6; }
+.dv-flow .fn .ring { fill: none; stroke: var(--dv-accent); opacity: 0; transform-box: fill-box; transform-origin: center; }
+.dv-flow .fn.cur .ring { animation: dv-ring 1.6s ease-out infinite; }
+.dv-flow .ft { fill: var(--dv-ink); }
+.dv-flow .fs { fill: var(--dv-muted); }
+.dv-flow .fc { fill: none; stroke: var(--dv-line-strong); transition: fill .3s, stroke .3s; }
+.dv-flow .fc.on { fill: var(--dv-accent); stroke: var(--dv-accent); }
+@keyframes dv-ring { from { opacity: .7; transform: scale(1); } to { opacity: 0; transform: scale(1.12, 1.45); } }
+@media (prefers-reduced-motion: reduce) { .dv-flow .fn.cur .ring { animation: none; } }

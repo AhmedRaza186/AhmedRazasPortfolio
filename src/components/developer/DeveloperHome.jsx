@@ -12,6 +12,7 @@ import { siteConfig } from '../../data/site';
 import { ACTIVITY } from '../../data/devActivity';
 import { CommitCity } from './CommitCity';
 import { DevTerminal } from './DevTerminal';
+import { DevFlows } from './DevFlows';
 
 const GITHUB = siteConfig.sameAs.find((u) => u.includes('github'));
 const LINKEDIN = siteConfig.sameAs.find((u) => u.includes('linkedin'));
@@ -519,14 +520,25 @@ const Work = () => {
   );
 };
 
-/* ---------------- Terminal: types itself on scroll, then it's yours ---------------- */
+/* ---------------- Terminal ---------------- */
 const Shell = () => (
-  <section id="terminal" data-jarvis-explain="A terminal that types a short session as you scroll, then lets you run commands like help, ls, cat, git log and swap-links." className="jarvis-section pt-20 md:pt-28 border-t border-[var(--dv-line)]">
+  <section id="terminal" data-jarvis-explain="A live terminal: run commands like help, ls, cat, git log and swap-links." className="jarvis-section pt-20 md:pt-28 border-t border-[var(--dv-line)]">
     <Wrap className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
       <Kinetic text="Try the terminal." className="text-[clamp(2.6rem,7vw,6.5rem)]" />
       <span className={`${MONO} text-[12px] text-[var(--dv-muted)]`}>It's live. Type help to start.</span>
     </Wrap>
     <DevTerminal work={WORK} links={{ github: GITHUB, linkedin: LINKEDIN, instagram: INSTAGRAM, email: EMAIL }} repos={REPOS.length} />
+  </section>
+);
+
+/* ---------------- Architecture: two systems traced on a board ---------------- */
+const Flows = () => (
+  <section id="architecture" data-jarvis-explain="How TandemBridge and Auto-QA work inside, traced step by step as you scroll." className="jarvis-section pt-20 md:pt-28 border-t border-[var(--dv-line)]">
+    <Wrap className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+      <Kinetic text="How it runs." className="text-[clamp(2.6rem,7vw,6.5rem)]" />
+      <span className={`${MONO} text-[12px] text-[var(--dv-muted)]`}>Traced from each repo's own docs and code.</span>
+    </Wrap>
+    <DevFlows />
   </section>
 );
 
@@ -697,6 +709,7 @@ export const DeveloperHome = () => {
       <Hero />
       <Work />
       <Shell />
+      <Flows />
       <Repos />
       <Swap />
       <Footer />
