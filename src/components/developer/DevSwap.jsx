@@ -401,7 +401,7 @@ export const DevSwap = ({ links, Kinetic }) => {
             </div>
 
             <input ref={photoInput} type="file" accept="image/*" onChange={pickPhoto} className="sr-only" tabIndex={-1} aria-hidden="true" />
-            <p className="mt-3 text-[12px] leading-snug text-[var(--dv-muted)]">Your photo goes to Google Gemini once to draw you, and isn't kept. Only the drawing is saved.</p>
+            <p className="mt-3 text-[12px] leading-snug text-[var(--dv-muted)]">Your photo goes to Google's Gemini once to draw you, and isn't kept. Only the drawing is saved.</p>
             {pic.error && <p role="alert" className="mt-2 text-[12.5px] text-red-500">{pic.error}</p>}
             {bad.includes('portrait') && <p className="mt-3 text-[12.5px] text-red-500">Make your 2D model to go on the wall.</p>}
 
