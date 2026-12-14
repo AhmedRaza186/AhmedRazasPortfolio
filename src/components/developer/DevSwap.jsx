@@ -4,21 +4,23 @@ import { EMAIL_RE, sendMail, EMAIL } from '../client/ClientContact';
 import { useSound } from '../../context/SoundContext';
 import { ACTIVITY } from '../../data/devActivity';
 import { Magnetic } from '../ui/Magnetic';
-import { BGS, BEARD, GLASSES, HAIR, HAIR_COLORS, MY_AVATAR, DEFAULT_AVATAR, SHAPE, SHIRT, SHIRT_COLORS, SKIN } from '../../lib/avatar';
+import { MY_AVATAR } from '../../lib/avatar';
 import { Avatar2D } from './Avatar2D';
+import { LivePortrait } from './LivePortrait';
 
 /*
- * Swap cards. Mine carries my 2D character; yours is the form, with a builder
- * for your own character (hair, beard, glasses, shirt, colours, or colours
- * tapped from a photo that never leaves the browser). You can add your GitHub
- * year and ask to go on the wall, where a card shows only after approval.
- * Sending emails your links as before.
+ * Swap cards. Mine carries my 2D portrait; yours is the form. Upload a photo
+ * and Gemini draws you in the same flat style (the backend keeps only the
+ * drawing). You can add your GitHub year and ask to go on the wall, where a
+ * card shows only after approval. Sending emails your links as before.
  * props: links { github, linkedin, instagram }, Kinetic (heading component)
  */
 
 const API = import.meta.env.VITE_API_URL || '';
 const MONO = 'font-mono';
 const STORE = 'dv-card';
+// Drawn by scripts/make-my-portrait.mjs; until it exists my card shows the SVG character
+const MY_PORTRAIT = '/assets/personal/ahmed-portrait.webp';
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isUrlOn = (v, host) => !v.trim() || new RegExp(`^(https?://)?(www\\.)?${host}/`, 'i').test(v.trim());
 const handle = {
@@ -69,7 +71,8 @@ const MyCard = ({ links }) => {
         <span>2d model</span>
       </div>
       <div className="mt-5 grid grid-cols-[minmax(0,9.5rem)_1fr] sm:grid-cols-[14rem_1fr] lg:grid-cols-[minmax(0,15rem)_1fr] gap-5 items-end">
-        <Avatar2D config={MY_AVATAR} label="Ahmed Raza as a 2D character" className="w-full aspect-square" />
+        <LivePortrait src={MY_PORTRAIT} alt="Ahmed Raza, drawn as a 2D portrait" className="w-full aspect-square"
+          fallback={<Avatar2D config={MY_AVATAR} label="Ahmed Raza as a 2D character" className="w-full aspect-square" />} />
         <div className="min-w-0 pb-1">
           <div className="font-display font-medium text-[clamp(1.7rem,2.8vw,2.5rem)] leading-[0.95] tracking-[-0.04em]">Ahmed Raza</div>
           <div className="mt-2 text-[14px] opacity-70">Full Stack Engineer at Graymat · Karachi</div>
@@ -89,79 +92,26 @@ const MyCard = ({ links }) => {
   );
 };
 
-const loadImage = (file) =>
+// The photo, shrunk to at most 768 px as a JPEG data URL (fast upload, under the 1 MB cap)
+const shrinkPhoto = (file) =>
   new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const img = new Image();
-    img.onload = () => resolve({ img, url });
+    img.onload = () => {
+      const k = Math.min(1, 768 / Math.max(img.naturalWidth, img.naturalHeight));
+      const cv = document.createElement('canvas');
+      cv.width = Math.round(img.naturalWidth * k);
+      cv.height = Math.round(img.naturalHeight * k);
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+      URL.revokeObjectURL(url);
+      resolve(cv.toDataURL('image/jpeg', 0.86));
+    };
     img.onerror = () => {
       URL.revokeObjectURL(url);
-      reject(new Error('Could not read that image'));
+      reject(new Error('Could not read that image.'));
     };
     img.src = url;
   });
-
-const rand = (a) => a[Math.floor(Math.random() * a.length)];
-const randomAvatar = () => ({
-  skin: rand(SKIN), hair: rand(HAIR).id, hairColor: rand(HAIR_COLORS), beard: rand(BEARD).id,
-  glasses: rand(GLASSES).id, shirt: rand(SHIRT).id, shirtColor: rand(SHIRT_COLORS), bg: rand(BGS),
-});
-const chipCls = (on) => `px-2.5 py-1 border ${MONO} text-[11px] transition-colors ${on ? 'bg-[var(--dv-ink)] text-[var(--dv-bg)] border-transparent' : 'border-[var(--dv-line-strong)] text-[var(--dv-muted)] hover:text-[var(--dv-ink)]'}`;
-
-// Options for your character; the photo scan fills them in first
-const Builder = ({ av, change, onPhoto, scan }) => {
-  const chips = (k, list, label) => (
-    <div role="group" aria-label={label} className="flex flex-wrap gap-1.5">
-      {list.map((o) => <button key={o.id} type="button" aria-pressed={av[k] === o.id} onClick={() => change({ [k]: o.id })} className={chipCls(av[k] === o.id)}>{o.label}</button>)}
-    </div>
-  );
-  const swatches = (k, list, label) => {
-    const all = list.includes(av[k]) ? list : [...list, av[k]];
-    return (
-      <div role="group" aria-label={label} className="flex flex-wrap gap-1.5">
-        {all.map((c) => (
-          <button key={c} type="button" aria-label={`${label} ${c}`} aria-pressed={av[k] === c} onClick={() => change({ [k]: c })}
-            className={`w-6 h-6 rounded-full border transition-transform hover:scale-110 ${av[k] === c ? 'ring-2 ring-offset-2 ring-[var(--dv-accent)] ring-offset-[var(--dv-bg)] border-transparent' : 'border-[var(--dv-line-strong)]'}`}
-            style={{ background: c }} />
-        ))}
-      </div>
-    );
-  };
-  const line = (label, body) => (
-    <div className="grid grid-cols-[5.5rem_1fr] items-start gap-x-3">
-      <span className={`${MONO} text-[11px] text-[var(--dv-muted)] pt-1`}>{label}</span>
-      {body}
-    </div>
-  );
-
-  return (
-    <div className="mt-4 grid gap-3 border-t border-[var(--dv-line)] pt-4">
-      {line('Photo', (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <button type="button" onClick={onPhoto} disabled={scan.state === 'loading'} className={chipCls(false)}>{scan.state === 'loading' ? 'Reading your face…' : 'Make it from my photo'}</button>
-          <button type="button" onClick={() => change(randomAvatar())} className={chipCls(false)}>Shuffle</button>
-        </div>
-      ))}
-      {line('Hair', chips('hair', HAIR, 'Hair'))}
-      {line('Hair / scarf', swatches('hairColor', HAIR_COLORS, 'Hair colour'))}
-      {line('Skin', swatches('skin', SKIN, 'Skin tone'))}
-      {line('Beard', chips('beard', BEARD, 'Beard'))}
-      {line('Glasses', chips('glasses', GLASSES, 'Glasses'))}
-      {line('Shirt', <div className="grid gap-2">{chips('shirt', SHIRT, 'Shirt')}{swatches('shirtColor', SHIRT_COLORS, 'Shirt colour')}</div>)}
-      {line('Backdrop', swatches('bg', BGS, 'Backdrop'))}
-      {line('Face', (
-        <div className="grid gap-1.5">
-          {Object.entries(SHAPE).map(([k, r]) => (
-            <label key={k} className={`grid grid-cols-[6.5rem_1fr] items-center gap-2 ${MONO} text-[11px] text-[var(--dv-muted)]`}>
-              {r.label}
-              <input type="range" min={r.min} max={r.max} step="0.01" value={av[k] ?? r.def ?? 1} onChange={(e) => change({ [k]: Number(e.target.value) })} className="w-full accent-[var(--dv-accent)]" />
-            </label>
-          ))}
-        </div>
-      ))}
-    </div>
-  );
-};
 
 const Wall = ({ cards, mine }) => {
   if (!cards) return null;
@@ -177,7 +127,7 @@ const Wall = ({ cards, mine }) => {
             const gh = c.github && handle.github(c.github);
             return (
               <li key={c.id} className={`group p-3 border ${c.id === mine ? 'border-[var(--dv-accent)]' : 'border-[var(--dv-line)]'} bg-[var(--dv-bg)] transition-transform duration-300 hover:-translate-y-0.5`}>
-                <Avatar2D config={c.avatar} label={`${c.name} as a 2D character`} className="w-full aspect-square overflow-hidden" />
+                <LivePortrait src={c.avatarUrl} alt={`${c.name}, 2D portrait`} className="w-full aspect-square" />
                 <div className="mt-3 font-display font-medium text-[17px] leading-tight tracking-[-0.02em] text-[var(--dv-ink)] truncate">{c.name}</div>
                 <div className={`mt-1 flex flex-wrap gap-x-3 ${MONO} text-[11px] text-[var(--dv-muted)]`}>
                   {gh && <a className={`${linkCls} hover:text-[var(--dv-ink)]`} href={c.github} target="_blank" rel="noopener noreferrer nofollow">@{gh}</a>}
@@ -211,9 +161,7 @@ export const DevSwap = ({ links, Kinetic }) => {
   const [f, setF] = useState({ name: '', email: '', github: '', linkedin: '', instagram: '', idea: '' });
   const [bad, setBad] = useState([]);
   const [status, setStatus] = useState('idle');
-  const [av, setAv] = useState(DEFAULT_AVATAR);
-  const [made, setMade] = useState(false);
-  const [building, setBuilding] = useState(false);
+  const [pic, setPic] = useState({ state: 'idle' }); // idle | loading | done { url, portrait } | error
   const [hist, setHist] = useState({ state: 'idle' });
   const [wall, setWall] = useState(false);
   const [own, setOwn] = useState(null); // { id, token, status }
@@ -222,36 +170,28 @@ export const DevSwap = ({ links, Kinetic }) => {
   const mine = useRef(null);
   const yours = useRef(null);
   const photoInput = useRef(null);
-  const [scan, setScan] = useState({ state: 'idle' });
   const onPhoto = () => photoInput.current?.click();
   const pickPhoto = async (e) => {
     const fl = e.target.files?.[0];
     e.target.value = '';
     if (!fl) return;
-    if (!/^image\//.test(fl.type) || fl.size > 15 * 1024 * 1024) {
-      setScan({ state: 'error', error: 'Pick an image under 15 MB.' });
+    if (!/^image\//.test(fl.type) || fl.size > 20 * 1024 * 1024) {
+      setPic((p) => ({ ...p, state: p.url ? 'done' : 'error', error: 'Pick an image under 20 MB.' }));
       return;
     }
-    setScan({ state: 'loading' });
-    setBuilding(true);
-    let url;
+    setPic((p) => ({ ...p, state: 'loading', error: '' }));
     try {
-      const loaded = await loadImage(fl);
-      url = loaded.url;
-      const { scanFace } = await import('../../lib/faceScan');
-      changeAv(await scanFace(loaded.img));
-      setScan({ state: 'done' });
+      const photo = await shrinkPhoto(fl);
+      const r = await fetch(`${API}/api/cards/portrait`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ photo }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.success) throw new Error(j.error || 'The drawing did not come back. Try again.');
+      setPic({ state: 'done', url: j.url, portrait: j.portrait });
+      setBad((b) => b.filter((x) => x !== 'portrait'));
     } catch (x) {
-      setScan({ state: 'error', error: x.message || 'Could not read that photo.' });
-    } finally {
-      if (url) URL.revokeObjectURL(url);
+      setPic((p) => ({ ...p, state: p.url ? 'done' : 'error', error: x.message }));
     }
   };
-  const changeAv = (patch) => {
-    setAv((a) => ({ ...a, ...patch }));
-    setMade(true);
-    setBad((b) => b.filter((x) => x !== 'portrait'));
-  };
+  const made = pic.state === 'done' || (pic.state === 'loading' && !!pic.url) || !!pic.url;
 
   const set = (k) => (e) => {
     setF((s) => ({ ...s, [k]: e.target.value }));
@@ -312,7 +252,7 @@ export const DevSwap = ({ links, Kinetic }) => {
       github: fullLink.github(f.github) || null,
       linkedin: fullLink.linkedin(f.linkedin) || null,
       instagram: fullLink.instagram(f.instagram) || null,
-      avatar: av,
+      portrait: pic.portrait,
       ...(histFor.state === 'done' ? { weeks: histFor.weeks, total: histFor.total } : {}),
     };
     try {
@@ -397,11 +337,11 @@ export const DevSwap = ({ links, Kinetic }) => {
   );
 
   return (
-    <section id="swap" data-jarvis-explain="Developers swap cards with Ahmed: his card with his 2D character, and theirs, which they can give their own character and GitHub year and put on a public wall after approval." className="jarvis-section py-20 md:py-28 border-t border-[var(--dv-line)]">
+    <section id="swap" data-jarvis-explain="Developers swap cards with Ahmed: his card with his 2D portrait, and theirs, which they can give an AI-drawn portrait and GitHub year and put on a public wall after approval." className="jarvis-section py-20 md:py-28 border-t border-[var(--dv-line)]">
       <div className="max-w-[1320px] mx-auto px-5 md:px-10">
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
           <Kinetic text="Swap cards." className="text-[clamp(3rem,7vw,6.5rem)]" />
-          <p className="max-w-md text-[15.5px] leading-relaxed text-[var(--dv-muted)]">Here's my card. Fill in yours, build a 2D character like mine, and send it. I'll go through your work, and if there's something to build together, I'll say so.</p>
+          <p className="max-w-md text-[15.5px] leading-relaxed text-[var(--dv-muted)]">Here's my card. Fill in yours, turn a photo into a 2D portrait like mine, and send it. I'll go through your work, and if there's something to build together, I'll say so.</p>
         </div>
 
         <form onSubmit={submit} noValidate className="mt-12 grid lg:grid-cols-[1fr_auto_1fr] gap-6 lg:gap-8 items-stretch">
@@ -428,7 +368,20 @@ export const DevSwap = ({ links, Kinetic }) => {
               <span className="tabular-nums">{filled}/6 filled</span>
             </div>
             <div className="mt-5 grid grid-cols-[minmax(0,9.5rem)_1fr] sm:grid-cols-[14rem_1fr] lg:grid-cols-[minmax(0,15rem)_1fr] gap-5 items-end">
-              <Avatar2D config={av} label="Your 2D character" className={`w-full aspect-square transition-opacity ${made ? '' : 'opacity-60'}`} />
+              <div className="relative">
+                {pic.url ? (
+                  <LivePortrait src={pic.url} alt="You, drawn as a 2D portrait" className={`w-full aspect-square transition-opacity ${pic.state === 'loading' ? 'opacity-50' : ''}`} />
+                ) : (
+                  <button type="button" onClick={onPhoto} disabled={sent || pic.state === 'loading'}
+                    className="group w-full aspect-square grid place-items-center border border-dashed border-[var(--dv-line-strong)] text-[var(--dv-muted)] hover:border-[var(--dv-accent)] hover:text-[var(--dv-accent)] transition-colors disabled:cursor-wait">
+                    <span className="grid justify-items-center gap-1.5 px-3 text-center">
+                      <span aria-hidden="true" className={`text-[26px] leading-none transition-transform duration-300 group-hover:scale-110 ${pic.state === 'loading' ? 'animate-pulse' : ''}`}>{pic.state === 'loading' ? '✎' : '+'}</span>
+                      <span className="text-[13px] leading-snug">{pic.state === 'loading' ? <>Drawing you…<br />10 to 20 seconds</> : <>Make my<br />2D model</>}</span>
+                    </span>
+                  </button>
+                )}
+                {pic.url && pic.state === 'loading' && <span className={`absolute inset-0 grid place-items-center ${MONO} text-[11.5px] text-[var(--dv-ink)]`}>Drawing you…</span>}
+              </div>
               <div className="min-w-0 pb-1">
                 <label className="block">
                   <span className="sr-only">Your name</span>
@@ -439,25 +392,18 @@ export const DevSwap = ({ links, Kinetic }) => {
                   </span>
                 </label>
                 {bad.includes('name') && <span className="mt-1 block text-[12.5px] text-red-500">The wall needs a name.</span>}
-                {!sent && (
-                  <div className={`mt-3 flex flex-wrap gap-x-4 gap-y-1 ${MONO} text-[11.5px] text-[var(--dv-accent)]`}>
-                    <button type="button" onClick={onPhoto} disabled={scan.state === 'loading'} className="underline underline-offset-4 decoration-current/40 hover:decoration-current disabled:opacity-60">
-                      {scan.state === 'loading' ? 'Reading…' : 'Make it from my photo'}
-                    </button>
-                    <button type="button" aria-expanded={building} onClick={() => setBuilding((v) => !v)} className="underline underline-offset-4 decoration-current/40 hover:decoration-current">
-                      {building ? 'Done editing' : made ? 'Edit by hand' : 'Build by hand'}
-                    </button>
-                  </div>
+                {!sent && pic.url && (
+                  <button type="button" onClick={onPhoto} disabled={pic.state === 'loading'} className={`mt-3 ${MONO} text-[11.5px] text-[var(--dv-accent)] underline underline-offset-4 decoration-current/40 hover:decoration-current disabled:opacity-60`}>
+                    Draw me again
+                  </button>
                 )}
               </div>
             </div>
 
             <input ref={photoInput} type="file" accept="image/*" onChange={pickPhoto} className="sr-only" tabIndex={-1} aria-hidden="true" />
-            {scan.state === 'loading' && <p role="status" className={`mt-3 ${MONO} text-[11.5px] text-[var(--dv-accent)]`}>Reading your face in this browser…</p>}
-            {scan.state === 'done' && <p role="status" className={`mt-3 ${MONO} text-[11.5px] text-[var(--dv-accent)]`}>Made from your photo. The photo was not uploaded; adjust anything below.</p>}
-            {scan.state === 'error' && <p role="alert" className="mt-3 text-[12.5px] text-red-500">{scan.error}</p>}
-            {building && !sent && <Builder av={av} change={changeAv} onPhoto={onPhoto} scan={scan} />}
-            {bad.includes('portrait') && <p className="mt-3 text-[12.5px] text-red-500">Build your 2D model to go on the wall.</p>}
+            <p className="mt-3 text-[12px] leading-snug text-[var(--dv-muted)]">Your photo goes to Google Gemini once to draw you, and isn't kept. Only the drawing is saved.</p>
+            {pic.error && <p role="alert" className="mt-2 text-[12.5px] text-red-500">{pic.error}</p>}
+            {bad.includes('portrait') && <p className="mt-3 text-[12.5px] text-red-500">Make your 2D model to go on the wall.</p>}
 
             <div className="mt-6 grid gap-y-3">
               {row('email', 'Email *', { type: 'email', autoComplete: 'email', placeholder: 'So I can reply' }, 'Add an email I can reply to.')}

@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { Avatar2D } from '../../components/developer/Avatar2D';
 
 /*
  * Private page to approve developer swap cards before they show on the wall.
@@ -88,7 +87,7 @@ export const CardsDashboard = () => {
   };
 
   const remove = async (id, name) => {
-    if (!window.confirm(`Delete ${name}'s card ? This cannot be undone.`)) return;
+    if (!window.confirm(`Delete ${name}'s card and its drawing? This cannot be undone.`)) return;
     setBusy(id);
     try {
       await call(`/admin/${encodeURIComponent(id)}`, token, { method: 'DELETE' });
@@ -112,7 +111,7 @@ export const CardsDashboard = () => {
         <ul className="grid gap-4">
           {items.map((c) => (
             <li key={c.id} className="grid grid-cols-[96px_1fr] gap-4 items-center border-t border-[var(--color-border-subtle)] pt-4 first:border-0 first:pt-0">
-              <Avatar2D config={c.avatar} label={`${c.name} as a 2D character`} still className="w-24 h-24 rounded-lg overflow-hidden" />
+              <img src={c.avatarUrl} alt="" width="96" height="96" className="w-24 h-24 object-cover rounded-lg bg-[#efe9dc]" />
               <div className="min-w-0">
                 <p className="font-body text-[17px] text-[var(--color-text-primary)] truncate">{c.name}</p>
                 <p className="mt-1 text-xs text-[var(--color-text-secondary)] break-all">
