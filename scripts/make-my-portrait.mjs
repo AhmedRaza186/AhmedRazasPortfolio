@@ -15,7 +15,8 @@ if (!key) {
   console.error('Set GEMINI_API_KEY first.');
   process.exit(1);
 }
-const model = process.env.GEMINI_IMAGE_MODEL || 'gemini-2.5-flash-image';
+// Same model as the backend (Gemini 3.1 Flash Image); set GEMINI_IMAGE_MODEL=gemini-3.1-flash-image-preview if this id is refused
+const model = process.env.GEMINI_IMAGE_MODEL || 'gemini-3.1-flash-image';
 const photoPath = process.argv[2] || join(root, 'public/assets/personal/ahmedRazaPhoto-clean.jpg');
 const out = join(root, 'public/assets/personal/ahmed-portrait.webp');
 
@@ -34,7 +35,7 @@ const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/$
   headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
   body: JSON.stringify({
     contents: [{ parts: [{ text: PROMPT }, { inlineData: { mimeType: mime, data: readFileSync(photoPath).toString('base64') } }] }],
-    generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: '1:1' } },
+    generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: '1:1', imageSize: '1K' } },
   }),
 });
 const json = await r.json();
