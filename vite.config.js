@@ -16,7 +16,7 @@ export default defineConfig({
       includeAssets: ['apple-touch-icon.jpg'],
       injectManifest: {
         globPatterns: ['**/*.{js,css,html,ico,webmanifest}'],
-        globIgnores: ['**/vendor-three-*.js'], // only the museum needs it
+        globIgnores: ['**/vendor-three-*.js', '**/mediapipe/**'], // museum-only three.js; the face scan loads on demand
         maximumFileSizeToCacheInBytes: 5000000
       },
       manifest: {

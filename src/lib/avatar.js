@@ -38,7 +38,8 @@ export const SHIRT = [
 ];
 
 export const DEFAULT_AVATAR = { skin: '#d9a07a', hair: 'short', hairColor: '#3b2a20', beard: 'none', glasses: 'none', shirt: 'tee', shirtColor: '#3157ff', bg: '#dfe6ff' };
-export const MY_AVATAR = { skin: '#d9a07a', hair: 'messy', hairColor: '#1b1714', beard: 'full', glasses: 'none', shirt: 'polo', shirtColor: '#1f2c4a', bg: '#efe9dc' };
+// From the face scan of my own photo, plus my navy polo
+export const MY_AVATAR = { skin: '#d7a68d', hair: 'messy', hairColor: '#352c2d', beard: 'full', glasses: 'none', shirt: 'polo', shirtColor: '#1f2c4a', bg: '#efe9dc', faceW: 1, faceH: 0.99, jaw: 0.67, eyeGap: 1.02, eyeSize: 0.95, nose: 0.95, mouth: 1 };
 
 const HEX = /^#[0-9a-f]{6}$/i;
 const ids = (list) => list.map((o) => o.id);
@@ -48,7 +49,8 @@ export const normalizeAvatar = (a) => {
   const o = a && typeof a === 'object' ? a : {};
   const pick = (k, list) => (ids(list).includes(o[k]) ? o[k] : DEFAULT_AVATAR[k]);
   const col = (k) => (typeof o[k] === 'string' && HEX.test(o[k]) ? o[k].toLowerCase() : DEFAULT_AVATAR[k]);
-  return { skin: col('skin'), hair: pick('hair', HAIR), hairColor: col('hairColor'), beard: pick('beard', BEARD), glasses: pick('glasses', GLASSES), shirt: pick('shirt', SHIRT), shirtColor: col('shirtColor'), bg: col('bg') };
+  const shape = Object.fromEntries(Object.keys(SHAPE).map((k) => [k, num(o[k], k)]));
+  return { skin: col('skin'), hair: pick('hair', HAIR), hairColor: col('hairColor'), beard: pick('beard', BEARD), glasses: pick('glasses', GLASSES), shirt: pick('shirt', SHIRT), shirtColor: col('shirtColor'), bg: col('bg'), ...shape };
 };
 
 // Darken (f > 0) or lighten (f < 0) a #rrggbb colour
@@ -59,6 +61,22 @@ export const shade = (hex, f) => {
   return `#${n.map((v) => Math.round(v + (t - v) * k).toString(16).padStart(2, '0')).join('')}`;
 };
 
+// Face proportions, 1 = the drawn default. Ranges are mirrored on the backend.
+export const SHAPE = {
+  faceW: { min: 0.86, max: 1.14, label: 'Face width' },
+  faceH: { min: 0.9, max: 1.12, label: 'Face length' },
+  jaw: { min: 0.35, max: 0.85, label: 'Jaw', def: 0.61 },
+  eyeGap: { min: 0.86, max: 1.14, label: 'Eye spacing' },
+  eyeSize: { min: 0.8, max: 1.25, label: 'Eye size' },
+  nose: { min: 0.8, max: 1.3, label: 'Nose' },
+  mouth: { min: 0.8, max: 1.25, label: 'Mouth' },
+};
+const num = (v, k) => {
+  const r = SHAPE[k];
+  const n = typeof v === 'number' && Number.isFinite(v) ? v : r.def ?? 1;
+  return Math.round(Math.min(r.max, Math.max(r.min, n)) * 100) / 100;
+};
+
 const HAIR_FRONT = {
   short: 'M62 96 C58 60 76 40 100 40 C126 40 142 60 138 96 C136 84 132 74 126 68 C112 73 88 73 74 68 C68 74 64 84 62 96 Z',
   messy: 'M60 96 C53 72 58 44 80 34 C86 23 104 20 115 27 C130 24 144 37 141 54 C147 67 143 84 140 96 C138 85 134 77 128 71 C124 77 116 75 112 67 C104 75 90 73 86 65 C80 73 72 77 67 75 C64 81 62 88 60 96 Z',
@@ -67,8 +85,7 @@ const HAIR_FRONT = {
   buzz: 'M64 88 C62 60 78 44 100 44 C122 44 138 60 136 88 C130 73 118 65 100 65 C82 65 70 73 64 88 Z',
 };
 const CURLS = [[66, 74, 10], [72, 58, 11], [85, 47, 12], [100, 43, 12], [115, 47, 12], [128, 58, 11], [134, 74, 10], [92, 58, 9], [110, 58, 9]];
-const FULL_BEARD = 'M64 100 C63 130 80 150 100 150 C120 150 137 130 136 100 C133 113 127 120 117 121 C110 115 90 115 83 121 C73 120 67 113 64 100 Z';
-const MOUSTACHE = 'M85 121 C90 113 110 113 115 121 C109 118 91 118 85 121 Z';
+const f1 = (n) => Math.round(n * 10) / 10;
 
 /** The character as an SVG string. Classes av-head, av-eyes, av-pupils and av-body are animated by Avatar2D. */
 export const avatarSvg = (config, label = '2D character') => {
@@ -78,11 +95,25 @@ export const avatarSvg = (config, label = '2D character') => {
   const brow = c.hair === 'hijab' || c.hair === 'none' ? '#2a1d17' : shade(c.hairColor, 0.15);
   const shirtDark = shade(c.shirtColor, 0.22);
   const shirtLight = shade(c.shirtColor, -0.14);
+
+  // geometry from the face proportions
+  const hw = 36 * c.faceW; // half face width
+  const L = f1(100 - hw);
+  const R = f1(100 + hw);
+  const bottom = f1(92 + 51 * c.faceH);
+  const jx = hw * c.jaw;
+  const ex = 15 * c.eyeGap; // eye offset from the centre line
+  const es = c.eyeSize;
+  const ey = 97;
+  const mouthY = f1(126 + (c.faceH - 1) * 30);
+  const mw = 9 * c.mouth;
+  const noseEnd = f1(98 + 15 * c.nose);
+  const sx = (cx) => `translate(${cx} 0) scale(${c.faceW} 1) translate(${-cx} 0)`;
   const p = [];
 
   p.push(`<rect width="200" height="200" fill="${c.bg}"/>`);
   p.push('<g class="av-body">');
-  if (c.hair === 'long') p.push(`<path d="M55 96 C53 56 76 36 100 36 C124 36 147 56 145 96 L151 170 Q128 178 116 160 L114 132 L86 132 L84 160 Q72 178 49 170 Z" fill="${shade(c.hairColor, 0.12)}"/>`);
+  if (c.hair === 'long') p.push(`<path transform="${sx(100)}" d="M55 96 C53 56 76 36 100 36 C124 36 147 56 145 96 L151 170 Q128 178 116 160 L114 132 L86 132 L84 160 Q72 178 49 170 Z" fill="${shade(c.hairColor, 0.12)}"/>`);
   if (c.shirt === 'hoodie') p.push(`<path d="M58 156 C58 128 78 116 100 116 C122 116 142 128 142 156 Z" fill="${shirtDark}"/>`);
   p.push(`<path d="M86 114 L86 146 Q100 156 114 146 L114 114 Z" fill="${skinShade}"/>`);
   p.push(`<path d="M22 200 C24 168 50 150 86 144 Q100 153 114 144 C150 150 176 168 178 200 Z" fill="${c.shirtColor}"/>`);
@@ -90,39 +121,44 @@ export const avatarSvg = (config, label = '2D character') => {
   if (c.shirt === 'polo') {
     p.push(`<path d="M84 141 L100 160 L91 168 L77 150 Z" fill="${shirtLight}"/><path d="M116 141 L100 160 L109 168 L123 150 Z" fill="${shirtLight}"/>`);
     p.push(`<path d="M100 160 L100 186" stroke="${shirtDark}" stroke-width="2"/><circle cx="100" cy="171" r="1.6" fill="${shirtLight}"/><circle cx="100" cy="180" r="1.6" fill="${shirtLight}"/>`);
-    p.push(`<path d="M34 184 L50 166 M40 190 L56 172 M166 184 L150 166 M160 190 L144 172" stroke="#d9a441" stroke-width="3.5"/>`);
+    p.push('<path d="M34 184 L50 166 M40 190 L56 172 M166 184 L150 166 M160 190 L144 172" stroke="#d9a441" stroke-width="3.5"/>');
   }
   if (c.shirt === 'hoodie') p.push(`<path d="M76 147 Q100 174 124 147" fill="none" stroke="${shirtDark}" stroke-width="4" stroke-linecap="round"/><path d="M93 160 L91 184 M107 160 L109 184" stroke="${shirtLight}" stroke-width="2.4" stroke-linecap="round"/>`);
 
   p.push('<g class="av-head">');
-  if (c.hair === 'hijab') p.push(`<path d="M50 104 C46 56 72 32 100 32 C128 32 154 56 150 104 C150 134 160 162 184 200 L16 200 C40 162 50 134 50 104 Z" fill="${c.hairColor}"/>`);
-  else p.push(`<ellipse cx="64" cy="100" rx="7" ry="10" fill="${skinShade}"/><ellipse cx="136" cy="100" rx="7" ry="10" fill="${skinShade}"/>`);
+  if (c.hair === 'hijab') p.push(`<path transform="${sx(100)}" d="M50 104 C46 56 72 32 100 32 C128 32 154 56 150 104 C150 134 160 162 184 200 L16 200 C40 162 50 134 50 104 Z" fill="${c.hairColor}"/>`);
+  else p.push(`<ellipse cx="${L}" cy="100" rx="7" ry="10" fill="${skinShade}"/><ellipse cx="${R}" cy="100" rx="7" ry="10" fill="${skinShade}"/>`);
   if (c.hair === 'bun') p.push(`<circle cx="100" cy="30" r="15" fill="${c.hairColor}"/>`);
-  p.push(`<path d="M64 92 C64 60 80 46 100 46 C120 46 136 60 136 92 C136 123 122 143 100 143 C78 143 64 123 64 92 Z" fill="${c.skin}"/>`);
-  p.push('<circle cx="76" cy="113" r="6" fill="#e0806a" opacity="0.18"/><circle cx="124" cy="113" r="6" fill="#e0806a" opacity="0.18"/>');
+  p.push(`<path d="M${L} 92 C${L} 60 ${f1(100 - hw * 0.44)} 46 100 46 C${f1(100 + hw * 0.44)} 46 ${R} 60 ${R} 92 C${R} 123 ${f1(100 + jx)} ${bottom} 100 ${bottom} C${f1(100 - jx)} ${bottom} ${L} 123 ${L} 92 Z" fill="${c.skin}"/>`);
+  p.push(`<circle cx="${f1(100 - 24 * c.faceW)}" cy="113" r="6" fill="#e0806a" opacity="0.18"/><circle cx="${f1(100 + 24 * c.faceW)}" cy="113" r="6" fill="#e0806a" opacity="0.18"/>`);
 
-  // beard sits under the mouth
-  if (c.beard === 'full') p.push(`<path d="${FULL_BEARD}" fill="${c.hairColor}"/>`);
-  if (c.beard === 'stubble') p.push(`<path d="M64 100 C64 124 78 143 100 143 C122 143 136 124 136 100 C132 112 126 119 117 120 C110 115 90 115 83 120 C74 119 68 112 64 100 Z" fill="${c.hairColor}" opacity="0.3"/>`);
-  if (c.beard === 'goatee') p.push(`<path d="M90 129 Q100 124 110 129 L108 143 Q100 150 92 143 Z" fill="${c.hairColor}"/>`);
-  if (c.beard === 'full' || c.beard === 'goatee' || c.beard === 'moustache') p.push(`<path d="${MOUSTACHE}" fill="${c.hairColor}"/>`);
+  // beard sits under the mouth; it follows the jaw
+  const beardBottom = f1(bottom + 7);
+  if (c.beard === 'full') p.push(`<path d="M${L} 100 C${f1(L - 1)} 130 ${f1(100 - jx - 4)} ${beardBottom} 100 ${beardBottom} C${f1(100 + jx + 4)} ${beardBottom} ${f1(R + 1)} 130 ${R} 100 C${f1(R - 3)} 113 ${f1(R - 9)} ${f1(mouthY - 6)} ${f1(100 + 17)} ${f1(mouthY - 5)} C110 ${f1(mouthY - 11)} 90 ${f1(mouthY - 11)} 83 ${f1(mouthY - 5)} C${f1(L + 9)} ${f1(mouthY - 6)} ${f1(L + 3)} 113 ${L} 100 Z" fill="${c.hairColor}"/>`);
+  if (c.beard === 'stubble') p.push(`<path d="M${L} 100 C${L} 124 ${f1(100 - jx)} ${bottom} 100 ${bottom} C${f1(100 + jx)} ${bottom} ${R} 124 ${R} 100 C${f1(R - 4)} 112 ${f1(R - 10)} ${f1(mouthY - 7)} 117 ${f1(mouthY - 6)} C110 ${f1(mouthY - 11)} 90 ${f1(mouthY - 11)} 83 ${f1(mouthY - 6)} C${f1(L + 10)} ${f1(mouthY - 7)} ${f1(L + 4)} 112 ${L} 100 Z" fill="${c.hairColor}" opacity="0.3"/>`);
+  if (c.beard === 'goatee') p.push(`<path d="M90 ${f1(mouthY + 3)} Q100 ${f1(mouthY - 2)} 110 ${f1(mouthY + 3)} L108 ${f1(bottom)} Q100 ${f1(bottom + 7)} 92 ${f1(bottom)} Z" fill="${c.hairColor}"/>`);
+  if (c.beard === 'full' || c.beard === 'goatee' || c.beard === 'moustache') p.push(`<path d="M${f1(100 - mw - 6)} ${f1(mouthY - 5)} C${f1(100 - mw)} ${f1(mouthY - 13)} ${f1(100 + mw)} ${f1(mouthY - 13)} ${f1(100 + mw + 6)} ${f1(mouthY - 5)} C${f1(100 + mw)} ${f1(mouthY - 8)} ${f1(100 - mw)} ${f1(mouthY - 8)} ${f1(100 - mw - 6)} ${f1(mouthY - 5)} Z" fill="${c.hairColor}"/>`);
   p.push(c.beard === 'full'
-    ? '<path d="M92 126 Q100 133 108 126 Q100 129 92 126 Z" fill="#c9776a"/>'
-    : `<path d="M91 126 Q100 133 109 126" fill="none" stroke="${shade(c.skin, 0.5)}" stroke-width="2.6" stroke-linecap="round"/>`);
-  p.push(`<path d="M100 98 Q95 110 99 113 Q102 114 104 112" fill="none" stroke="${line}" stroke-width="2" stroke-linecap="round"/>`);
+    ? `<path d="M${f1(100 - mw + 1)} ${mouthY} Q100 ${f1(mouthY + 7)} ${f1(100 + mw - 1)} ${mouthY} Q100 ${f1(mouthY + 3)} ${f1(100 - mw + 1)} ${mouthY} Z" fill="#c9776a"/>`
+    : `<path d="M${f1(100 - mw)} ${mouthY} Q100 ${f1(mouthY + 7)} ${f1(100 + mw)} ${mouthY}" fill="none" stroke="${shade(c.skin, 0.5)}" stroke-width="2.6" stroke-linecap="round"/>`);
+  p.push(`<path d="M100 98 Q95 ${f1(noseEnd - 3)} 99 ${noseEnd} Q102 ${f1(noseEnd + 1)} 104 ${f1(noseEnd - 1)}" fill="none" stroke="${line}" stroke-width="2" stroke-linecap="round"/>`);
 
+  const lx = f1(100 - ex);
+  const rx = f1(100 + ex);
   p.push('<g class="av-eyes" style="transform-box:fill-box;transform-origin:center">');
-  p.push('<ellipse cx="85" cy="97" rx="6.6" ry="5.6" fill="#fff"/><ellipse cx="115" cy="97" rx="6.6" ry="5.6" fill="#fff"/>');
-  p.push('<g class="av-pupils"><circle cx="85" cy="97" r="3.5" fill="#2a1d17"/><circle cx="115" cy="97" r="3.5" fill="#2a1d17"/><circle cx="86.3" cy="95.7" r="1.1" fill="#fff"/><circle cx="116.3" cy="95.7" r="1.1" fill="#fff"/></g>');
+  p.push(`<ellipse cx="${lx}" cy="${ey}" rx="${f1(6.6 * es)}" ry="${f1(5.6 * es)}" fill="#fff"/><ellipse cx="${rx}" cy="${ey}" rx="${f1(6.6 * es)}" ry="${f1(5.6 * es)}" fill="#fff"/>`);
+  p.push(`<g class="av-pupils"><circle cx="${lx}" cy="${ey}" r="${f1(3.5 * es)}" fill="#2a1d17"/><circle cx="${rx}" cy="${ey}" r="${f1(3.5 * es)}" fill="#2a1d17"/><circle cx="${f1(lx + 1.3)}" cy="95.7" r="1.1" fill="#fff"/><circle cx="${f1(rx + 1.3)}" cy="95.7" r="1.1" fill="#fff"/></g>`);
   p.push('</g>');
 
-  if (HAIR_FRONT[c.hair]) p.push(`<path d="${HAIR_FRONT[c.hair]}" fill="${c.hairColor}"${c.hair === 'buzz' ? ' opacity="0.85"' : ''}/>`);
-  if (c.hair === 'curly') p.push(`<path d="${HAIR_FRONT.short}" fill="${c.hairColor}"/>` + CURLS.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c.hairColor}"/>`).join(''));
-  if (c.hair === 'hijab') p.push(`<path d="M63 102 C60 66 78 49 100 49 C122 49 140 66 137 102" fill="none" stroke="${shade(c.hairColor, 0.2)}" stroke-width="5" stroke-linecap="round"/>`);
-  p.push(`<path d="M77 86 Q85 81 93 85 M107 85 Q115 81 123 86" fill="none" stroke="${brow}" stroke-width="3.2" stroke-linecap="round"/>`);
+  if (HAIR_FRONT[c.hair]) p.push(`<path transform="${sx(100)}" d="${HAIR_FRONT[c.hair]}" fill="${c.hairColor}"${c.hair === 'buzz' ? ' opacity="0.85"' : ''}/>`);
+  if (c.hair === 'curly') p.push(`<g transform="${sx(100)}"><path d="${HAIR_FRONT.short}" fill="${c.hairColor}"/>${CURLS.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c.hairColor}"/>`).join('')}</g>`);
+  if (c.hair === 'hijab') p.push(`<path transform="${sx(100)}" d="M63 102 C60 66 78 49 100 49 C122 49 140 66 137 102" fill="none" stroke="${shade(c.hairColor, 0.2)}" stroke-width="5" stroke-linecap="round"/>`);
+  const by = f1(ey - 11 - 2 * (es - 1));
+  p.push(`<path d="M${f1(lx - 8)} ${f1(by + 1)} Q${lx} ${f1(by - 4)} ${f1(lx + 8)} ${by} M${f1(rx - 8)} ${by} Q${rx} ${f1(by - 4)} ${f1(rx + 8)} ${f1(by + 1)}" fill="none" stroke="${brow}" stroke-width="3.2" stroke-linecap="round"/>`);
 
-  if (c.glasses === 'round') p.push('<g fill="none" stroke="#1b1714" stroke-width="2.4"><circle cx="85" cy="97" r="10.5"/><circle cx="115" cy="97" r="10.5"/><path d="M95.5 96 Q100 93 104.5 96 M74.5 95 L65 92 M125.5 95 L135 92"/></g>');
-  if (c.glasses === 'square') p.push('<g fill="none" stroke="#1b1714" stroke-width="2.4"><rect x="73" y="88" width="24" height="17" rx="4"/><rect x="103" y="88" width="24" height="17" rx="4"/><path d="M97 95 Q100 93 103 95 M73 94 L65 92 M127 94 L135 92"/></g>');
+  const gr = 10.5 * Math.max(1, es * 0.95);
+  if (c.glasses === 'round') p.push(`<g fill="none" stroke="#1b1714" stroke-width="2.4"><circle cx="${lx}" cy="${ey}" r="${f1(gr)}"/><circle cx="${rx}" cy="${ey}" r="${f1(gr)}"/><path d="M${f1(lx + gr)} 96 Q100 93 ${f1(rx - gr)} 96 M${f1(lx - gr)} 95 L${f1(L + 1)} 92 M${f1(rx + gr)} 95 L${f1(R - 1)} 92"/></g>`);
+  if (c.glasses === 'square') p.push(`<g fill="none" stroke="#1b1714" stroke-width="2.4"><rect x="${f1(lx - 12)}" y="88" width="24" height="17" rx="4"/><rect x="${f1(rx - 12)}" y="88" width="24" height="17" rx="4"/><path d="M${f1(lx + 12)} 95 Q100 93 ${f1(rx - 12)} 95 M${f1(lx - 12)} 94 L${f1(L + 1)} 92 M${f1(rx + 12)} 94 L${f1(R - 1)} 92"/></g>`);
   p.push('</g></g>');
 
   const safe = String(label).replace(/[<>&"]/g, '');

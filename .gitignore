@@ -27,3 +27,6 @@ dist-ssr
 
 # Local-only media (not used by the site)
 /demo.mp4
+
+# copied from node_modules by scripts/copy-mediapipe.mjs
+public/mediapipe/wasm/

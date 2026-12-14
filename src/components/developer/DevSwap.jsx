@@ -4,7 +4,7 @@ import { EMAIL_RE, sendMail, EMAIL } from '../client/ClientContact';
 import { useSound } from '../../context/SoundContext';
 import { ACTIVITY } from '../../data/devActivity';
 import { Magnetic } from '../ui/Magnetic';
-import { BGS, BEARD, GLASSES, HAIR, HAIR_COLORS, MY_AVATAR, DEFAULT_AVATAR, SHIRT, SHIRT_COLORS, SKIN, sampleColor } from '../../lib/avatar';
+import { BGS, BEARD, GLASSES, HAIR, HAIR_COLORS, MY_AVATAR, DEFAULT_AVATAR, SHAPE, SHIRT, SHIRT_COLORS, SKIN } from '../../lib/avatar';
 import { Avatar2D } from './Avatar2D';
 
 /*
@@ -108,13 +108,8 @@ const randomAvatar = () => ({
 });
 const chipCls = (on) => `px-2.5 py-1 border ${MONO} text-[11px] transition-colors ${on ? 'bg-[var(--dv-ink)] text-[var(--dv-bg)] border-transparent' : 'border-[var(--dv-line-strong)] text-[var(--dv-muted)] hover:text-[var(--dv-ink)]'}`;
 
-// Options for your character, plus colours tapped from a photo
-const Builder = ({ av, change }) => {
-  const [photo, setPhoto] = useState(null); // { img, url, step }
-  const [err, setErr] = useState('');
-  const file = useRef(null);
-  useEffect(() => () => photo && URL.revokeObjectURL(photo.url), [photo]);
-
+// Options for your character; the photo scan fills them in first
+const Builder = ({ av, change, onPhoto, scan }) => {
   const chips = (k, list, label) => (
     <div role="group" aria-label={label} className="flex flex-wrap gap-1.5">
       {list.map((o) => <button key={o.id} type="button" aria-pressed={av[k] === o.id} onClick={() => change({ [k]: o.id })} className={chipCls(av[k] === o.id)}>{o.label}</button>)}
@@ -139,36 +134,14 @@ const Builder = ({ av, change }) => {
     </div>
   );
 
-  const pickPhoto = async (e) => {
-    const fl = e.target.files?.[0];
-    e.target.value = '';
-    if (!fl) return;
-    if (!/^image\//.test(fl.type) || fl.size > 15 * 1024 * 1024) {
-      setErr('Pick an image under 15 MB.');
-      return;
-    }
-    try {
-      const { img, url } = await loadImage(fl);
-      setErr('');
-      setPhoto({ img, url, step: 'skin' });
-    } catch (x) {
-      setErr(x.message);
-    }
-  };
-  const tap = (e) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    const col = sampleColor(photo.img, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
-    if (photo.step === 'skin') {
-      change({ skin: col });
-      setPhoto({ ...photo, step: 'hair' });
-    } else {
-      change({ hairColor: col });
-      setPhoto(null);
-    }
-  };
-
   return (
     <div className="mt-4 grid gap-3 border-t border-[var(--dv-line)] pt-4">
+      {line('Photo', (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <button type="button" onClick={onPhoto} disabled={scan.state === 'loading'} className={chipCls(false)}>{scan.state === 'loading' ? 'Reading your face…' : 'Make it from my photo'}</button>
+          <button type="button" onClick={() => change(randomAvatar())} className={chipCls(false)}>Shuffle</button>
+        </div>
+      ))}
       {line('Hair', chips('hair', HAIR, 'Hair'))}
       {line('Hair / scarf', swatches('hairColor', HAIR_COLORS, 'Hair colour'))}
       {line('Skin', swatches('skin', SKIN, 'Skin tone'))}
@@ -176,23 +149,14 @@ const Builder = ({ av, change }) => {
       {line('Glasses', chips('glasses', GLASSES, 'Glasses'))}
       {line('Shirt', <div className="grid gap-2">{chips('shirt', SHIRT, 'Shirt')}{swatches('shirtColor', SHIRT_COLORS, 'Shirt colour')}</div>)}
       {line('Backdrop', swatches('bg', BGS, 'Backdrop'))}
-      {line('Photo', (
-        <div className="grid gap-2">
-          {!photo ? (
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-              <button type="button" onClick={() => file.current?.click()} className={chipCls(false)}>Colours from a photo</button>
-              <button type="button" onClick={() => change(randomAvatar())} className={chipCls(false)}>Shuffle</button>
-              <span className="basis-full text-[12px] text-[var(--dv-muted)]">Tap your skin, then your hair. The photo stays in this browser and is dropped after.</span>
-            </div>
-          ) : (
-            <div className="grid gap-2">
-              <span className={`${MONO} text-[11.5px] text-[var(--dv-accent)]`} role="status">{photo.step === 'skin' ? '1/2 · tap your skin' : '2/2 · tap your hair'}</span>
-              <img src={photo.url} alt="Your photo. Tap it to pick a colour." onClick={tap} className="max-h-56 w-auto max-w-full object-contain cursor-crosshair border border-[var(--dv-line)] justify-self-start" />
-              <button type="button" onClick={() => setPhoto(null)} className={`${MONO} text-[11px] text-[var(--dv-muted)] underline underline-offset-4 justify-self-start`}>cancel</button>
-            </div>
-          )}
-          <input ref={file} type="file" accept="image/*" onChange={pickPhoto} className="sr-only" tabIndex={-1} aria-hidden="true" />
-          {err && <span className="text-[12.5px] text-red-500">{err}</span>}
+      {line('Face', (
+        <div className="grid gap-1.5">
+          {Object.entries(SHAPE).map(([k, r]) => (
+            <label key={k} className={`grid grid-cols-[6.5rem_1fr] items-center gap-2 ${MONO} text-[11px] text-[var(--dv-muted)]`}>
+              {r.label}
+              <input type="range" min={r.min} max={r.max} step="0.01" value={av[k] ?? r.def ?? 1} onChange={(e) => change({ [k]: Number(e.target.value) })} className="w-full accent-[var(--dv-accent)]" />
+            </label>
+          ))}
         </div>
       ))}
     </div>
@@ -257,6 +221,32 @@ export const DevSwap = ({ links, Kinetic }) => {
   const [cards, setCards] = useState(null);
   const mine = useRef(null);
   const yours = useRef(null);
+  const photoInput = useRef(null);
+  const [scan, setScan] = useState({ state: 'idle' });
+  const onPhoto = () => photoInput.current?.click();
+  const pickPhoto = async (e) => {
+    const fl = e.target.files?.[0];
+    e.target.value = '';
+    if (!fl) return;
+    if (!/^image\//.test(fl.type) || fl.size > 15 * 1024 * 1024) {
+      setScan({ state: 'error', error: 'Pick an image under 15 MB.' });
+      return;
+    }
+    setScan({ state: 'loading' });
+    setBuilding(true);
+    let url;
+    try {
+      const loaded = await loadImage(fl);
+      url = loaded.url;
+      const { scanFace } = await import('../../lib/faceScan');
+      changeAv(await scanFace(loaded.img));
+      setScan({ state: 'done' });
+    } catch (x) {
+      setScan({ state: 'error', error: x.message || 'Could not read that photo.' });
+    } finally {
+      if (url) URL.revokeObjectURL(url);
+    }
+  };
   const changeAv = (patch) => {
     setAv((a) => ({ ...a, ...patch }));
     setMade(true);
@@ -450,15 +440,23 @@ export const DevSwap = ({ links, Kinetic }) => {
                 </label>
                 {bad.includes('name') && <span className="mt-1 block text-[12.5px] text-red-500">The wall needs a name.</span>}
                 {!sent && (
-                  <button type="button" aria-expanded={building} onClick={() => setBuilding((v) => !v)}
-                    className={`mt-3 ${MONO} text-[11.5px] text-[var(--dv-accent)] underline underline-offset-4 decoration-current/40 hover:decoration-current`}>
-                    {building ? 'Done building' : made ? 'Edit your 2D model' : 'Build your 2D model'}
-                  </button>
+                  <div className={`mt-3 flex flex-wrap gap-x-4 gap-y-1 ${MONO} text-[11.5px] text-[var(--dv-accent)]`}>
+                    <button type="button" onClick={onPhoto} disabled={scan.state === 'loading'} className="underline underline-offset-4 decoration-current/40 hover:decoration-current disabled:opacity-60">
+                      {scan.state === 'loading' ? 'Reading…' : 'Make it from my photo'}
+                    </button>
+                    <button type="button" aria-expanded={building} onClick={() => setBuilding((v) => !v)} className="underline underline-offset-4 decoration-current/40 hover:decoration-current">
+                      {building ? 'Done editing' : made ? 'Edit by hand' : 'Build by hand'}
+                    </button>
+                  </div>
                 )}
               </div>
             </div>
 
-            {building && !sent && <Builder av={av} change={changeAv} />}
+            <input ref={photoInput} type="file" accept="image/*" onChange={pickPhoto} className="sr-only" tabIndex={-1} aria-hidden="true" />
+            {scan.state === 'loading' && <p role="status" className={`mt-3 ${MONO} text-[11.5px] text-[var(--dv-accent)]`}>Reading your face in this browser…</p>}
+            {scan.state === 'done' && <p role="status" className={`mt-3 ${MONO} text-[11.5px] text-[var(--dv-accent)]`}>Made from your photo. The photo was not uploaded; adjust anything below.</p>}
+            {scan.state === 'error' && <p role="alert" className="mt-3 text-[12.5px] text-red-500">{scan.error}</p>}
+            {building && !sent && <Builder av={av} change={changeAv} onPhoto={onPhoto} scan={scan} />}
             {bad.includes('portrait') && <p className="mt-3 text-[12.5px] text-red-500">Build your 2D model to go on the wall.</p>}
 
             <div className="mt-6 grid gap-y-3">
