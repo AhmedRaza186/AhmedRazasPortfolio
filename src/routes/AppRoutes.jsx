@@ -21,6 +21,7 @@ const Contact = safeLazy(() => import('../pages/Contact').then(module => ({ defa
 const ProjectDetail = safeLazy(() => import('../pages/ProjectDetail').then(module => ({ default: module.ProjectDetail })));
 const Writing = safeLazy(() => import('../pages/Writing').then(module => ({ default: module.Writing })));
 const FeedbackDashboard = safeLazy(() => import('../pages/admin/FeedbackDashboard').then(module => ({ default: module.FeedbackDashboard })));
+const CardsDashboard = safeLazy(() => import('../pages/admin/CardsDashboard').then(module => ({ default: module.CardsDashboard })));
 const NotFound = safeLazy(() => import('../pages/NotFound').then(module => ({ default: module.NotFound })));
 const WritingDetail = safeLazy(() => import('../pages/WritingDetail').then(module => ({ default: module.WritingDetail })));
 
@@ -48,6 +49,7 @@ export const AppRoutes = () => {
           <Route path="/writing" element={<Writing />} />
           <Route path="/writing/:slug" element={<WritingDetail />} />
           <Route path="/admin/feedback" element={<FeedbackDashboard />} />
+          <Route path="/admin/cards" element={<CardsDashboard />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>

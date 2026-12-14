@@ -95,7 +95,7 @@ const useCommands = ({ work, links, repos, navigate }) => useMemo(() => {
     'swap-links': () => {
       setTimeout(() => {
         document.getElementById('swap')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        setTimeout(() => document.querySelector('#swap input')?.focus({ preventScroll: true }), 900);
+        setTimeout(() => document.querySelector('#swap input[autocomplete="name"]')?.focus({ preventScroll: true }), 900);
       }, 300);
       return [['taking you to the form …', 'ok']];
     },
