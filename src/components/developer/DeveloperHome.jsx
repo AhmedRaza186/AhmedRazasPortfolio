@@ -162,15 +162,16 @@ const City = () => {
   const [weeks] = useState(() => (window.innerWidth < 768 ? 22 : 53));
   const onFail = useCallback(() => setFailed(true), []);
   const fmt = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-  if (failed) return <Wrap className="absolute inset-x-0 bottom-8"><Graph /></Wrap>;
+  if (failed) return <Wrap className="order-2 mt-8 mb-8 w-full md:m-auto md:absolute md:inset-x-0 md:bottom-8"><Graph /></Wrap>;
   return (
-    <figure className="absolute inset-0 m-0">
-      <div className="absolute inset-0 cursor-crosshair">
+    // phones: its own block under the copy. Wider: the whole hero, behind the copy.
+    <figure className="order-2 relative m-0 md:absolute md:inset-0">
+      <div className="relative h-[300px] md:absolute md:inset-0 md:h-auto cursor-crosshair">
         <Suspense fallback={null}>
-          <CommitCity weeks={weeks} onHover={setTip} onFail={onFail} shift={weeks < 53 ? 0.3 : 0.27} />
+          <CommitCity weeks={weeks} onHover={setTip} onFail={onFail} shift={weeks < 53 ? 0.14 : 0.27} />
         </Suspense>
       </div>
-      <Wrap className="absolute inset-x-0 bottom-5 pointer-events-none">
+      <Wrap className="pt-3 pb-10 md:py-0 md:absolute md:inset-x-0 md:bottom-5 pointer-events-none">
         <figcaption className={`flex flex-wrap items-center justify-between gap-x-8 gap-y-2 ${MONO} text-[12px] text-[var(--dv-muted)]`}>
           <span aria-live="polite">
             {tip ? <><span className="text-[var(--dv-ink)]">{fmt(tip.d)} · {tip.n} {tip.n === 1 ? 'commit' : 'commits'}</span>{tip.log && <> in {tip.log.repos.join(', ')} · last: <span className="text-[var(--dv-accent)]">{tip.log.hash}</span> <span className="text-[var(--dv-ink)]">{tip.log.msg}</span></>}</> : <><span className="text-[var(--dv-ink)]">{ACTIVITY.total} commits</span> across {ACTIVITY.repos} public repos in the last 12 months{weeks < 53 ? ' (last 5 months shown)' : ''}. One column per day. Graymat is private, so it isn't counted.</>}
@@ -209,9 +210,9 @@ const Hero = () => {
   }, []);
 
   return (
-    <section ref={ref} data-jarvis-explain={`Ahmed Raza, full-stack engineer at Graymat. The grid shows his real commits: ${ACTIVITY.total} across ${ACTIVITY.repos} public repos in the last year.`} className="jarvis-section relative -mt-24 md:-mt-32 h-[100svh] min-h-[680px] overflow-hidden border-b border-[var(--dv-line)]">
+    <section ref={ref} data-jarvis-explain={`Ahmed Raza, full-stack engineer at Graymat. The grid shows his real commits: ${ACTIVITY.total} across ${ACTIVITY.repos} public repos in the last year.`} className="jarvis-section relative -mt-24 md:-mt-32 flex flex-col md:block md:h-[100svh] md:min-h-[680px] overflow-hidden border-b border-[var(--dv-line)]">
       <City />
-      <Wrap className="dv-hero-copy relative z-10 pt-32 md:pt-40 pointer-events-none">
+      <Wrap className="dv-hero-copy order-1 w-full relative z-10 pt-28 md:pt-40 pointer-events-none">
         <div className="flex flex-wrap items-baseline justify-between gap-4 overflow-hidden">
           <div className={`dv-rise ${MONO} text-[12px] text-[var(--dv-muted)]`}>Ahmed Raza · @AhmedRaza186 · Full Stack Engineer at Graymat · Karachi</div>
           <div className="dv-rise flex flex-wrap gap-x-5 gap-y-1 text-[15px] pointer-events-auto">
@@ -226,7 +227,7 @@ const Hero = () => {
           <span className="block overflow-hidden pb-[0.08em]"><span className="dv-rise block text-[var(--dv-accent)]">that holds up in production.</span></span>
         </h1>
         <div className="mt-8 grid md:grid-cols-12 gap-6 items-end overflow-hidden">
-          <p className="dv-rise md:col-span-6 text-base md:text-lg leading-relaxed text-[var(--dv-muted)] max-w-lg">Job pipelines, AI dev tools and the tests that keep them honest. This page shows the real thing: my commits, my code, my repos.</p>
+          <p className="dv-rise pr-14 md:pr-0 md:col-span-6 text-base md:text-lg leading-relaxed text-[var(--dv-muted)] max-w-lg">Job pipelines, AI dev tools and the tests that keep them honest. This page shows the real thing: my commits, my code, my repos.</p>
         </div>
       </Wrap>
     </section>

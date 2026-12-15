@@ -128,7 +128,8 @@ const sizes = () => {
   const h = window.innerHeight;
   return {
     phone,
-    LH: Math.round(Math.min(46, Math.max(26, (h - (phone ? 580 : 530)) / 9))),
+    // phones: whatever the header and the step text (about 490px) leave over
+    LH: Math.round(phone ? Math.min(38, Math.max(17, (h - 490) / 9)) : Math.min(46, Math.max(26, (h - 530) / 9))),
     STEP: phone ? 150 : 236,
   };
 };
@@ -273,14 +274,14 @@ const Trace = ({ f, index, total, still }) => {
   );
 
   return (
-    <div ref={root} className={`relative ${still ? 'py-14' : 'h-[100svh] pt-24 md:pt-28 pb-6 flex flex-col'}`}>
+    <div ref={root} className={`relative ${still ? 'py-14' : 'h-[100svh] pt-[92px] md:pt-28 pb-4 md:pb-6 flex flex-col'}`}>
       <div className="max-w-[1320px] w-full mx-auto px-5 md:px-10 flex flex-col min-h-0 flex-1">
         {/* header */}
-        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-0 md:gap-y-3">
           <div>
             <div className="font-mono text-[11.5px] text-[var(--dv-muted)]">{pad2(index + 1)} / {pad2(total)} · system</div>
             <h3 className="mt-1 font-display font-medium text-[clamp(2.2rem,4.6vw,4.4rem)] leading-[0.95] tracking-[-0.045em] text-[var(--dv-ink)]">{f.name}</h3>
-            <p className="mt-2 max-w-lg text-[14.5px] md:text-[15.5px] leading-relaxed text-[var(--dv-muted)]">{f.blurb}</p>
+            <p className={`mt-2 max-w-lg ${still ? '' : 'max-md:[@media(max-height:780px)]:hidden'} text-[14.5px] md:text-[15.5px] leading-relaxed text-[var(--dv-muted)]`}>{f.blurb}</p>
           </div>
           <div className="flex items-center gap-5 font-mono text-[11px] text-[var(--dv-muted)]">
             <span className="flex items-center gap-1.5"><i className="w-3 h-[2px]" style={{ background: TONE.run }} />run</span>
@@ -289,10 +290,10 @@ const Trace = ({ f, index, total, still }) => {
             <a href={f.code} target="_blank" rel="noopener noreferrer" className="dv-link text-[var(--dv-ink)] min-h-11 inline-flex items-center">code ↗</a>
           </div>
         </div>
-        {!still && <div className="mt-4 h-px bg-[var(--dv-line)]"><div ref={bar} className="h-px origin-left bg-[var(--dv-accent)]" style={{ transform: 'scaleX(0)' }} /></div>}
+        {!still && <div className="mt-1 md:mt-4 h-px bg-[var(--dv-line)]"><div ref={bar} className="h-px origin-left bg-[var(--dv-accent)]" style={{ transform: 'scaleX(0)' }} /></div>}
 
         {/* the trace */}
-        <div className="mt-8 md:mt-9 flex">
+        <div className="mt-7 md:mt-9 flex">
           {lanesCol}
           <div ref={view} className={`relative flex-1 min-w-0 -mt-[26px] ${still ? 'overflow-x-auto' : 'overflow-hidden'}`}>
             <div ref={track} className="will-change-transform pt-0">{svg}</div>
@@ -316,13 +317,13 @@ const Trace = ({ f, index, total, still }) => {
           </ol>
         ) : (
           <>
-            <div key={cur} className="dv-cap mt-auto pt-6 grid grid-cols-[auto_1fr] gap-x-5 md:gap-x-8 items-start" aria-live="polite">
+            <div key={cur} className="dv-cap mt-2 md:mt-auto pt-3 md:pt-6 grid grid-cols-[auto_1fr] gap-x-5 md:gap-x-8 items-start" aria-live="polite">
               <div className="font-display font-medium text-[clamp(3.2rem,7vw,6.4rem)] leading-[0.85] tracking-[-0.05em] tabular-nums" style={{ color: TONE[s.kind] }}>{pad2(cur + 1)}</div>
               <div className="min-w-0 max-w-2xl">
-                <div className="font-mono text-[11px] text-[var(--dv-muted)]">{f.nodes[s.from][0]} → {f.nodes[s.to][0]}{s.kind === 'deny' ? ' · refused' : s.kind === 'fix' ? ' · fix round' : ''}</div>
-                <div className="mt-1 font-display font-medium text-[clamp(1.4rem,2.4vw,2.2rem)] leading-tight tracking-[-0.03em] text-[var(--dv-ink)]">{s.t}</div>
-                <p className="mt-2 text-[14.5px] md:text-[15.5px] leading-relaxed text-[var(--dv-muted)]">{s.d}</p>
-                {s.a && <div className="mt-2 inline-block font-mono text-[11.5px] px-2 py-1 border border-[var(--dv-line)] text-[var(--dv-ink)]">{s.a}</div>}
+                <div className="max-md:[@media(max-height:620px)]:hidden font-mono text-[11px] text-[var(--dv-muted)]">{f.nodes[s.from][0]} → {f.nodes[s.to][0]}{s.kind === 'deny' ? ' · refused' : s.kind === 'fix' ? ' · fix round' : ''}</div>
+                <div className="mt-1 font-display font-medium text-[clamp(1.4rem,2.4vw,2.2rem)] max-md:[@media(max-height:620px)]:text-[1.15rem] leading-tight tracking-[-0.03em] text-[var(--dv-ink)]">{s.t}</div>
+                <p className="mt-2 text-[14.5px] md:text-[15.5px] leading-relaxed max-md:[@media(max-height:620px)]:mt-1 max-md:[@media(max-height:620px)]:text-[13px] max-md:[@media(max-height:620px)]:leading-snug text-[var(--dv-muted)]">{s.d}</p>
+                {s.a && <div className="mt-2 inline-block max-md:[@media(max-height:620px)]:hidden font-mono text-[11.5px] px-2 py-1 border border-[var(--dv-line)] text-[var(--dv-ink)]">{s.a}</div>}
               </div>
             </div>
             <ol className="sr-only">{segs.map((sg) => <li key={sg.i}>{sg.t}. {sg.d}</li>)}</ol>
