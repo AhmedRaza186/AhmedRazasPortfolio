@@ -341,10 +341,15 @@ html.theme-fade *::after {
   --dv-accent: #3157ff;
   --dv-accent-on-dark: #a9b9ff;
   --dv-cell: rgba(20, 20, 22, 0.07);
-  background: var(--dv-bg);
+  background-color: #f3f0e9;
   color: var(--dv-ink);
+  transition: background-color .45s ease;
 }
-/* Registered so the palette can fade when a section turns the page dark */
+/* Turning dark or light mid-page: only this one background fades (.dv-dusk), and the palette
+   switches once halfway through (.dv-night). Fading the palette itself restyled every
+   element on every frame. */
+.dark .dv, .dv.dv-dusk { background-color: #0f1012; }
+/* Typed, with a fallback for use outside .dv */
 @property --dv-bg { syntax: '<color>'; inherits: true; initial-value: #f3f0e9; }
 @property --dv-surface { syntax: '<color>'; inherits: true; initial-value: #e9e5dc; }
 @property --dv-ink { syntax: '<color>'; inherits: true; initial-value: #141416; }
@@ -353,7 +358,6 @@ html.theme-fade *::after {
 @property --dv-line-strong { syntax: '<color>'; inherits: true; initial-value: rgba(20, 20, 22, 0.22); }
 @property --dv-accent { syntax: '<color>'; inherits: true; initial-value: #3157ff; }
 @property --dv-cell { syntax: '<color>'; inherits: true; initial-value: rgba(20, 20, 22, 0.07); }
-.dv { transition: --dv-bg .8s ease, --dv-surface .8s ease, --dv-ink .8s ease, --dv-muted .8s ease, --dv-line .8s ease, --dv-line-strong .8s ease, --dv-accent .8s ease, --dv-cell .8s ease; }
 .dark .dv, .dv.dv-night {
   --dv-bg: #0f1012;
   --dv-surface: #18191c;

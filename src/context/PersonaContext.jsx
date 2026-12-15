@@ -30,6 +30,9 @@ const fromStorage = () => {
   }
 };
 
+// The persona this visit opens with, readable before React runs
+export const savedPersona = () => fromUrl() || fromStorage();
+
 const PersonaContext = createContext(null);
 
 export const PersonaProvider = ({ children }) => {

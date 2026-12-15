@@ -1,14 +1,17 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ACTIVITY } from '../../data/devActivity';
-import { createCityJourney } from './cityFlight';
+import { routeOf } from './cityRoute';
+
+// three.js arrives in its own file, so the text never waits for it
+const flight = () => import('./cityFlight');
 
 gsap.registerPlugin(ScrollTrigger);
 
 /*
  * Desktop developer home, hero + work in one scene: scroll flies through the
- * commit city to a tower per project. The 3D lives in cityJourney.js; this file
+ * commit city to a tower per project. The 3D lives in cityFlight.js; this file
  * is the scroll wiring and the HTML that fades in at each stop.
  * If WebGL fails, onFail() lets the page fall back to the plain hero and work stack.
  */
@@ -21,24 +24,23 @@ export const CityJourney = ({ items, links, TextLink, onFail }) => {
   const stick = useRef(null);
   const labels = useRef(null);
   const rail = useRef(null);
-  const [height, setHeight] = useState(1100);
-  const [stops, setStops] = useState([]);
+  const route = useMemo(() => routeOf(items.length), [items]);
+  const stops = route.marks;
+  const height = Math.round(route.total * UNIT_VH + 100); // total scroll = route length
 
   useLayoutEffect(() => {
-    const j = createCityJourney({ host: stick.current, labels: labels.current, items });
-    if (!j) { onFail?.(); return undefined; }
-    const list = j.stops;
-    setStops(list);
-    // total scroll = route length
-    setHeight(Math.round(j.units * UNIT_VH + 100));
-
+    let j = null;
+    let gone = false;
+    let progress = 0;
     // fade each stop's HTML with how present the camera is there
     let active = -1;
     const overlays = [...stick.current.querySelectorAll('[data-k]')].sort((a, b) => a.dataset.k - b.dataset.k);
-    j.onStops((pr) => {
+    const shown = [];
+    const show = (pr) => {
       overlays.forEach((el, i) => {
-        if (!el) return;
         const p = pr[i] ?? 0;
+        if (shown[i] === p) return;
+        shown[i] = p;
         el.style.opacity = String(p);
         el.style.transform = `translate3d(0, ${(1 - p) * 26}px, 0)`;
         el.style.filter = p < 0.98 ? `blur(${(1 - p) * 6}px)` : 'none';
@@ -51,15 +53,24 @@ export const CityJourney = ({ items, links, TextLink, onFail }) => {
         active = best;
         rail.current.querySelectorAll('[data-stop]').forEach((b, i) => b.toggleAttribute('data-on', i === best));
       }
-    });
+    };
+    show([1]);
+
+    flight().then(({ createCityJourney }) => {
+      if (gone) return;
+      j = createCityJourney({ host: stick.current, labels: labels.current, items });
+      if (!j) { onFail?.(); return; }
+      j.onStops(show);
+      j.setProgress(progress);
+    }, () => { if (!gone) onFail?.(); });
 
     const ctx = gsap.context(() => {
       ScrollTrigger.create({
         trigger: sec.current,
         start: 'top top',
         end: 'bottom bottom',
-        onUpdate: (self) => j.setProgress(self.progress),
-        snap: { snapTo: list.map((s) => s.at), duration: { min: 0.3, max: 0.9 }, delay: 0.12, ease: 'power2.inOut' },
+        onUpdate: (self) => { progress = self.progress; j?.setProgress(progress); },
+        snap: { snapTo: stops.map((s) => s.at), duration: { min: 0.3, max: 0.9 }, delay: 0.12, ease: 'power2.inOut' },
       });
       // hero copy rises in once the curtain opens
       const rise = stick.current.querySelectorAll('.dv-rise');
@@ -75,13 +86,10 @@ export const CityJourney = ({ items, links, TextLink, onFail }) => {
       setTimeout(play, 1600);
     }, sec);
 
-    const move = (e) => j.setPointer((e.clientX / innerWidth - 0.5) * 2, (e.clientY / innerHeight - 0.5) * -2);
+    const move = (e) => j?.setPointer((e.clientX / innerWidth - 0.5) * 2, (e.clientY / innerHeight - 0.5) * -2);
     window.addEventListener('pointermove', move);
-    return () => { window.removeEventListener('pointermove', move); ctx.revert(); j.dispose(); };
-  }, [items, onFail]);
-
-  // new height -> recompute trigger positions
-  useLayoutEffect(() => { ScrollTrigger.refresh(); }, [height]);
+    return () => { gone = true; window.removeEventListener('pointermove', move); ctx.revert(); j?.dispose(); };
+  }, [items, stops, onFail]);
 
   const jump = (at) => {
     const st = ScrollTrigger.getAll().find((t) => t.trigger === sec.current);

@@ -290,10 +290,10 @@ const tradeSift = {
   // Dark lettering: keep it on a light panel in dark mode
   thumbOnLight: true,
   uiScreenshots: [
-    "/assets/projects/TradeSift/Dashboard.jpeg",
-    "/assets/projects/TradeSift/humanReview.jpeg",
-    "/assets/projects/TradeSift/ImportGateIn.jpeg",
-    "/assets/projects/TradeSift/ReviewExtraction.jpeg"
+    "/assets/projects/TradeSift/Dashboard.webp",
+    "/assets/projects/TradeSift/humanReview.webp",
+    "/assets/projects/TradeSift/ImportGateIn.webp",
+    "/assets/projects/TradeSift/ReviewExtraction.webp"
   ],
   demo: {
     type: "linkedin",

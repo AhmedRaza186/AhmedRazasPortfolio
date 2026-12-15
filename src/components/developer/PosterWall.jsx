@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { brickTile, handle, hashOf, seeded } from './cardLinks';
+import { handle, hashOf, seeded } from './cardLinks';
 
 /*
  * The brick wall. Every approved card is a paper poster hung from one pin, and
@@ -12,6 +12,7 @@ import { brickTile, handle, hashOf, seeded } from './cardLinks';
  */
 
 const MONO = 'font-mono';
+const BRICK = '/assets/developer/brick.webp'; // one seamless 1024x576 tile
 const FIRST = 13; // posters shown before "Show all"
 const PAPERS = ['#f4efe3', '#ece5d4', '#f7f4ec', '#e6e3da'];
 const PINS = ['#e23b2e', '#3157ff', '#f0b323', '#f2f0ea', '#1f9d61'];
@@ -180,32 +181,23 @@ export const CardPoster = ({ c, note, fresh, children }) => {
 // layoutKey: changes whenever a poster is added or removed
 export const BrickWall = ({ layoutKey, title, side, className = '', children, after }) => {
   const wall = useRef(null);
-  const [tile, setTile] = useState('');
+  const [tile, setTile] = useState(false);
   useWind(wall, layoutKey);
   useSlide(wall, layoutKey);
 
   // Paint the bricks shortly before the wall comes into view
   useEffect(() => {
-    let url = '';
-    let off = false;
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
       io.disconnect();
-      brickTile().then((u) => {
-        if (off) URL.revokeObjectURL(u);
-        else setTile((url = u));
-      });
+      setTile(true);
     }, { rootMargin: '900px' });
     io.observe(wall.current);
-    return () => {
-      off = true;
-      io.disconnect();
-      if (url) URL.revokeObjectURL(url);
-    };
+    return () => io.disconnect();
   }, []);
 
   return (
-    <div ref={wall} data-wall className={`relative isolate overflow-hidden bg-[#6b4034] ${className}`} style={tile ? { backgroundImage: `url(${tile})`, backgroundSize: '768px 432px' } : undefined}>
+    <div ref={wall} data-wall className={`relative isolate overflow-hidden bg-[#6b4034] ${className}`} style={tile ? { backgroundImage: `url(${BRICK})`, backgroundSize: '768px 432px' } : undefined}>
       {/* light from the upper left; night in the dark theme */}
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(120%_90%_at_25%_0%,rgba(255,214,170,.16),rgba(0,0,0,.12)_45%,rgba(0,0,0,.5))]" />
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[#07080c] opacity-0 dark:opacity-60 transition-opacity duration-700" />

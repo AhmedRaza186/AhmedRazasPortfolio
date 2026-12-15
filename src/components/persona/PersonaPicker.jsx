@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { PERSONAS, usePersona } from '../../context/PersonaContext';
 import { useTheme } from '../../context/ThemeContext';
+import { warmDeveloper } from '../../utils/warmUp';
 
 // What each row previews on hover: a glimpse of the site that persona gets.
 const PREVIEW = {
@@ -27,6 +28,10 @@ export const PersonaPicker = ({ onPick }) => {
   const [hovered, setHovered] = useState(null);
   const [chosen, setChosen] = useState(null);
   const [time, setTime] = useState(karachiTime);
+
+  // pointing at the row is enough of a hint to fetch that home
+  useEffect(() => { if (hovered === 'developer' || chosen === 'developer') warmDeveloper(); }, [hovered, chosen]);
+
   const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   useEffect(() => {
@@ -89,7 +94,7 @@ export const PersonaPicker = ({ onPick }) => {
     <div ref={ref} className="relative min-h-full w-full bg-[var(--color-canvas)] text-[var(--color-text-primary)] flex flex-col px-5 md:px-10 py-6 md:py-8">
       {/* Top: identity */}
       <div className="pp-in flex items-center gap-3 h-10">
-        <img src={theme === 'dark' ? '/assets/personal/AhmedRaza-logo-white.png' : '/assets/personal/AhmedRaza-logo.png'} alt="" className="h-9 w-auto" />
+        <img src={theme === 'dark' ? '/assets/personal/AhmedRaza-logo-white.webp' : '/assets/personal/AhmedRaza-logo.webp'} alt="" className="h-9 w-auto" />
         <span className="font-body text-base font-semibold tracking-[-0.02em]">Ahmed Raza</span>
       </div>
 

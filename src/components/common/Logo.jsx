@@ -9,8 +9,8 @@ export const Logo = ({ variant = 'default', className = '', ...props }) => {
   const isWhite = variant === 'white' || (theme === 'dark' && variant === 'default');
   
   const src = isWhite 
-    ? '/assets/personal/AhmedRaza-logo-white.png' 
-    : '/assets/personal/AhmedRaza-logo.png';
+    ? '/assets/personal/AhmedRaza-logo-white.webp' 
+    : '/assets/personal/AhmedRaza-logo.webp';
 
   return (
     <TransitionLink to="/" className={`inline-flex items-center gap-3 ${className}`} {...props}>

@@ -201,7 +201,7 @@ export const IntroSection = ({ facts = FACTS, wa = WHATSAPP, blurb = "A full-sta
                   {/* boot card */}
                   <div aria-hidden="true" className="in-boot absolute inset-0 grid place-items-center pointer-events-none opacity-0">
                     <div className="flex flex-col items-center gap-3">
-                      <img src="/assets/personal/AhmedRaza-logo-white.png" alt="" className="h-8 md:h-12 w-auto opacity-90" />
+                      <img src="/assets/personal/AhmedRaza-logo-white.webp" alt="" className="h-8 md:h-12 w-auto opacity-90" />
                       <span className="font-meta text-[10px] md:text-xs tracking-[0.35em] text-white/50">AHMED RAZA</span>
                     </div>
                   </div>

@@ -100,7 +100,7 @@ export const CommitCity = ({ onHover, onFail, weeks = 53, shift = 0 }) => {
       n.className = `absolute left-0 top-0 whitespace-nowrap ${cls}`;
       n.innerHTML = html;
       layer.appendChild(n);
-      labels.push({ n, pos, anchor });
+      labels.push({ n, pos, anchor, half: 0 });
     };
     const esc = (t) => t.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
     const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -132,15 +132,16 @@ export const CommitCity = ({ onHover, onFail, weeks = 53, shift = 0 }) => {
     });
     const v = new THREE.Vector3();
     const placeLabels = () => {
-      labels.forEach(({ n, pos, anchor }) => {
+      labels.forEach((l) => {
+        const { n, pos, anchor } = l;
         v.copy(pos).applyMatrix4(group.matrixWorld).project(camera);
         if (v.z > 1) { n.style.visibility = 'hidden'; return; }
         n.style.visibility = '';
         let x = (v.x * 0.5 + 0.5) * W;
         // keep the commit tags inside the frame
         if (anchor === 'bottom') {
-          const half = n.offsetWidth / 2 + 12;
-          x = Math.min(W - half, Math.max(half, x));
+          l.half ||= n.offsetWidth / 2 + 12; // measured once: reading it every frame forces a layout
+          x = Math.min(W - l.half, Math.max(l.half, x));
         }
         const y = (-v.y * 0.5 + 0.5) * H;
         n.style.transform = `translate(${x}px, ${y}px) translate(-50%, ${anchor === 'bottom' ? '-100%' : '-50%'})`;
@@ -183,6 +184,7 @@ export const CommitCity = ({ onHover, onFail, weeks = 53, shift = 0 }) => {
     // Size and camera framing
     let W = 1, H = 1;
     const resize = () => {
+      labels.forEach((l) => { l.half = 0; });
       W = el.clientWidth || 1;
       H = el.clientHeight || 1;
       renderer.setSize(W, H, false);
@@ -241,20 +243,18 @@ export const CommitCity = ({ onHover, onFail, weeks = 53, shift = 0 }) => {
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
 
-    // Only draw while on screen
     let visible = true;
-    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
-    io.observe(el);
-
+    let ready = false;
+    let gone = false;
     let raf = 0;
-    let t0 = -1;
+    let last = -1;
+    let t = 0;
     let rx = 0, ry = 0, k = 0;
     let lift = 0, liftV = 0;
     const loop = (now) => {
       raf = requestAnimationFrame(loop);
-      if (!visible) return;
-      if (t0 < 0) t0 = now;
-      const t = (now - t0) / 1000;
+      if (last >= 0) t += Math.min(0.1, (now - last) / 1000);
+      last = now;
 
       // Bars grow in a wave from the oldest week to today
       const growing = !still && t < 0.6 + cols * 0.028 + 1.2;
@@ -313,9 +313,18 @@ export const CommitCity = ({ onHover, onFail, weeks = 53, shift = 0 }) => {
       placeLabels();
       if (layer.style.opacity === '0' && (still || t > 0.6 + cols * 0.028)) layer.style.opacity = '1';
     };
-    raf = requestAnimationFrame(loop);
+    // Only runs while on screen, and only once the shaders are built (they compile off the main thread)
+    const run = () => {
+      cancelAnimationFrame(raf);
+      if (ready && visible && !gone) { last = -1; raf = requestAnimationFrame(loop); }
+    };
+    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); });
+    io.observe(el);
+    const begin = () => { ready = true; run(); };
+    renderer.compileAsync(scene, camera).then(begin, begin);
 
     return () => {
+      gone = true;
       cancelAnimationFrame(raf);
       ro.disconnect();
       io.disconnect();

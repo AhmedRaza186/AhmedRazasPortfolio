@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { ACTIVITY } from '../../data/devActivity';
-import { paintPanel, monoFamily, drawCode, drawShot, TEX_W, TEX_H } from './workGL';
+import { paintPanel, monoFamily, codeLines, drawShot, TEX_W, TEX_H } from './workGL';
 import { demoFor } from '../../data/demos';
+import { routeOf } from './cityRoute';
 
 /*
  * The developer home as one scene: a city built from a year of real commits.
@@ -12,7 +13,11 @@ import { demoFor } from '../../data/demos';
  * how present each stop is (to fade its HTML).
  *
  * createCityJourney({ host, labels, items }) ->
- *   { stops, setProgress(p), setPointer(x, y), onStops(fn), dispose() } | null
+ *   { setProgress(p), setPointer(x, y), onStops(fn), dispose() } | null
+ *
+ * Speed: shaders compile in parallel before the first frame, a video or a set of
+ * screenshots loads only when the camera heads for its tower, and a frame is drawn
+ * only when something in it changed.
  */
 
 const level = (n) => (n === 0 ? 0 : n <= 2 ? 1 : n <= 5 ? 2 : n <= 10 ? 3 : 4);
@@ -35,7 +40,7 @@ export const createCityJourney = ({ host, labels: labelLayer, items }) => {
   if (!renderer.getContext()) return null;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
   const cv = renderer.domElement;
-  cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block';
+  cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .5s';
   cv.setAttribute('aria-hidden', 'true');
   host.prepend(cv);
 
@@ -53,6 +58,7 @@ export const createCityJourney = ({ host, labels: labelLayer, items }) => {
   const oz = (6 * STEP) / 2;
   const frontZ = oz + 1.7;
 
+  let dirty = true; // something changed since the last drawn frame
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 600);
   const world = new THREE.Group();
@@ -117,95 +123,168 @@ export const createCityJourney = ({ host, labels: labelLayer, items }) => {
   const edgeGeo = new THREE.EdgesGeometry(towerGeo);
   const screenGeo = new THREE.PlaneGeometry(SW, SH);
   const mono = monoFamily();
-  let painted = 0;
   const videos = [];
-  // what keeps a tower's screen moving: its walkthrough video, its screenshots in turn, or its code typed out
-  const liveScreen = (it, canvas, tex, mat) => {
+  // Screens show a 1px stand-in until their panel is painted, so each big texture uploads once.
+  const blank = new THREE.DataTexture(new Uint8Array([13, 14, 17, 255]), 1, 1);
+  blank.colorSpace = THREE.SRGBColorSpace;
+  blank.needsUpdate = true;
+  const screenTexture = (canvas) => {
+    const t = new THREE.CanvasTexture(canvas);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    return t;
+  };
+  const uploads = []; // painted textures waiting for their turn on the GPU, one per frame
+  const hasFrameCb = 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
+
+  // what keeps a tower's screen moving: its walkthrough video, its screenshots in turn, or its code typed out.
+  // near(dt) runs only while the camera is around that tower and returns true when the picture changed.
+  const liveScreen = (it, canvas, tex, mat, g) => {
     const demo = demoFor(it.slug);
     if (demo) {
       const v = document.createElement('video');
       Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'auto', crossOrigin: 'anonymous' });
       v.setAttribute('muted', '');
-      v.src = demo.src;
       const vt = new THREE.VideoTexture(v);
       vt.colorSpace = THREE.SRGBColorSpace;
       // keep the painted panel until the first frame is there
-      v.addEventListener('loadeddata', () => { mat.map = vt; mat.needsUpdate = true; }, { once: true });
+      v.addEventListener('loadeddata', () => { mat.map = vt; mat.needsUpdate = true; dirty = true; }, { once: true });
       videos.push(v);
-      return { kind: 'video', v, vt };
+      let seen = -1;
+      return {
+        vt,
+        load: () => { if (!v.src) v.src = demo.src; },
+        near: () => {
+          if (v.paused) v.play().catch(() => {});
+          if (hasFrameCb && vt.version === seen) return false;
+          seen = vt.version;
+          return true;
+        },
+        far: () => { if (!v.paused) v.pause(); },
+      };
     }
-    const ctx = canvas.getContext('2d');
     if (it.shots?.length > 1) {
-      const imgs = it.shots.map((src) => Object.assign(new Image(), { decoding: 'async', src }));
-      const prev = document.createElement('canvas');
-      prev.width = TEX_W;
-      prev.height = TEX_H;
+      // the next screenshot waits on a second plane and fades in there, so the GPU gets each picture once
+      const c2 = document.createElement('canvas');
+      c2.width = TEX_W;
+      c2.height = TEX_H;
+      let front = { canvas: c2, tex: screenTexture(c2) };
+      let back = { canvas, tex };
+      const fadeMat = new THREE.MeshBasicMaterial({ map: blank, toneMapped: false, fog: false, transparent: true, opacity: 0 });
+      const fade = new THREE.Mesh(screenGeo, fadeMat);
+      fade.position.set(0, screenY, 0.815);
+      fade.visible = false;
+      g.add(fade);
+      let imgs = null;
       let i = 0;
       let since = 0;
       let fading = -1;
       const HOLD = 3.2;
       const FADE = 0.7;
       return {
-        kind: 'shots',
-        tick: (dt) => {
+        fadeMat,
+        extra: front.tex,
+        load: () => {
+          imgs ??= it.shots.map((src) => {
+            const img = Object.assign(new Image(), { decoding: 'async', src });
+            img.decode().then(() => { img.ok = true; }, () => {});
+            return img;
+          });
+        },
+        near: (dt) => {
           since += dt;
-          if (fading < 0 && since > HOLD) {
-            const next = imgs[(i + 1) % imgs.length];
-            if (!next.complete || !next.naturalWidth) return;
-            prev.getContext('2d').drawImage(canvas, 0, 0);
+          if (fading < 0) {
+            if (since < HOLD) return false;
+            const next = imgs?.[(i + 1) % imgs.length];
+            if (!next?.ok) return false;
             i = (i + 1) % imgs.length;
+            drawShot(front.canvas.getContext('2d'), next, it.note, mono);
+            front.tex.needsUpdate = true;
+            fadeMat.map = front.tex;
+            fadeMat.opacity = 0;
+            fade.visible = true;
             fading = 0;
+            return true;
           }
-          if (fading < 0) return;
           fading = Math.min(1, fading + dt / FADE);
-          const k = fading * fading * (3 - 2 * fading);
-          ctx.globalAlpha = 1;
-          ctx.drawImage(prev, 0, 0);
-          ctx.globalAlpha = k;
-          drawShot(ctx, imgs[i], it.note, mono);
-          ctx.globalAlpha = 1;
-          tex.needsUpdate = true;
-          if (fading >= 1) { fading = -1; since = 0; }
+          fadeMat.opacity = smooth(fading);
+          if (fading >= 1) {
+            mat.map = front.tex;
+            fade.visible = false;
+            [front, back] = [back, front];
+            fading = -1;
+            since = 0;
+          }
+          return true;
         },
       };
     }
     if (it.code) {
-      const lines = it.code.code.split('\n').length;
+      // the whole file is on the texture; a plate in the panel's colour hides the lines not typed yet
+      const box = codeLines(it.code, mono);
+      const lines = box.ends.length;
+      const px = SW / TEX_W;
+      const part = (col, z) => {
+        const m = new THREE.Mesh(screenGeo, new THREE.MeshBasicMaterial({ color: col, toneMapped: false, fog: false }));
+        m.position.z = z;
+        m.visible = false;
+        g.add(m);
+        return m;
+      };
+      const put = (m, x, y, w, h) => {
+        m.scale.set((w * px) / SW, (h * px) / SH, 1);
+        m.position.x = (x + w / 2) * px - SW / 2;
+        m.position.y = screenY + SH / 2 - (y + h / 2) * px;
+        m.visible = w > 0 && h > 0;
+      };
+      const plate = part('#0d0e11', 0.814);
+      const cursor = part('#9fb2ff', 0.818);
       let shown = -1;
       let t = 0;
       return {
-        kind: 'code',
-        tick: (dt) => {
+        parts: [plate, cursor],
+        near: (dt) => {
           t += dt;
           // type a line every 0.16 s, hold the full file for 3 s, start again
           const n = Math.min(lines, Math.floor(t / 0.16) + 1);
           if (t > lines * 0.16 + 3) t = 0;
-          if (n === shown) return;
+          if (n === shown) return false;
           shown = n;
-          drawCode(ctx, it.code, mono, n);
-          tex.needsUpdate = true;
+          const y = box.top + box.lh * n;
+          put(plate, 0, y, TEX_W, box.bottom - y);
+          put(cursor, box.ends[n - 1] + box.cursor / 2, y - box.lh * 0.86, box.cursor, y > box.bottom ? 0 : box.lh * 0.72);
+          return true;
         },
       };
     }
-    return { kind: 'still' };
+    return {};
   };
   const towers = items.map((it, i) => {
     const g = new THREE.Group();
     g.position.set(towerX[i], 0, towerZ);
     const body = new THREE.Mesh(towerGeo, towerMat);
     const edges = new THREE.LineSegments(edgeGeo, edgeMat);
+    const screenMat = new THREE.MeshBasicMaterial({ map: blank, toneMapped: false, fog: false });
     // the texture takes the final-size canvas now; a later size change would need a re-upload
-    const canvas = paintPanel(it, mono, () => { tex.needsUpdate = true; painted += 1; });
-    const tex = new THREE.CanvasTexture(canvas);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-    const screenMat = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, fog: false });
+    const canvas = paintPanel(it, mono, () => uploads.push(() => {
+      renderer.initTexture(tex);
+      if (screenMat.map === blank) screenMat.map = tex;
+      dirty = true;
+    }));
+    const tex = screenTexture(canvas);
     const screen = new THREE.Mesh(screenGeo, screenMat);
     screen.position.set(0, screenY, 0.81);
     g.add(body, edges, screen);
     world.add(g);
-    return { g, screenMat, tex, x: towerX[i], live: liveScreen(it, canvas, tex, screenMat) };
+    return { g, screenMat, tex, x: towerX[i], live: liveScreen(it, canvas, tex, screenMat, g) };
   });
+  // a video texture needs its own shader: build it up front with the others, not when the camera arrives
+  const warm = towers.find((tw) => tw.live.vt);
+  if (warm) {
+    const m = new THREE.Mesh(screenGeo, new THREE.MeshBasicMaterial({ map: warm.live.vt, toneMapped: false, fog: false }));
+    m.visible = false;
+    world.add(m);
+  }
   // clear the bars a tower stands on
   const hidden = new Set();
   cells.forEach((c, i) => {
@@ -243,34 +322,24 @@ export const createCityJourney = ({ host, labels: labelLayer, items }) => {
     return (cols * STEP + 6) / 2 / Math.tan(hfov / 2);
   };
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const route = routeOf(items.length);
+  const { tl, total } = route;
   const buildStops = () => {
     const d = fitDistance();
-    const out = [
+    const at = [
       // aimed above the city so it sits in the lower half, under the hero copy
-      { id: 'top', pos: V(0, Math.sin(0.55) * d + 4, Math.cos(0.55) * d + 2), look: V(0, 15, 0), dwell: 0.7, travel: 0 },
-      { id: 'history', pos: V(-ox - 8, 3.2, frontZ + 24), look: V(-ox + 22, 3.2, frontZ - 4), dwell: 0.8, travel: 1.3 },
+      { pos: V(0, Math.sin(0.55) * d + 4, Math.cos(0.55) * d + 2), look: V(0, 15, 0) },
+      { pos: V(-ox - 8, 3.2, frontZ + 24), look: V(-ox + 22, 3.2, frontZ - 4) },
     ];
-    towers.forEach((t, i) => {
+    towers.forEach((t) => {
       const dist = 11.5;
-      out.push({ id: `p${i}`, pos: V(t.x - 4.6, screenY + 0.3, towerZ + 0.8 + dist), look: V(t.x - 2.2, screenY - 0.1, towerZ + 0.8), dwell: 1.1, travel: i === 0 ? 1.1 : 0.9 });
+      at.push({ pos: V(t.x - 4.6, screenY + 0.3, towerZ + 0.8 + dist), look: V(t.x - 2.2, screenY - 0.1, towerZ + 0.8) });
     });
-    out.push({ id: 'head', pos: V(ox - 6, 34, frontZ + 34), look: V(ox - 14, 0, frontZ - 2), dwell: 0.8, travel: 1.2 });
-    return out;
+    at.push({ pos: V(ox - 6, 34, frontZ + 34), look: V(ox - 14, 0, frontZ - 2) });
+    return at.map((s, i) => ({ ...route.stops[i], ...s }));
   };
   let stops = buildStops();
   let curve = new THREE.CatmullRomCurve3(stops.map((s) => s.pos), false, 'centripetal', 0.4);
-  // timeline: [travel_i, dwell_i] per stop, in scroll units
-  const timeline = () => {
-    let t = 0;
-    return stops.map((s) => {
-      const a = t + s.travel;
-      const b = a + s.dwell;
-      t = b;
-      return { arrive: a, leave: b, travelStart: a - s.travel };
-    });
-  };
-  let tl = timeline();
-  const total = () => tl[tl.length - 1].leave;
 
   /* ---------- theme ---------- */
   const color = new THREE.Color();
@@ -288,6 +357,7 @@ export const createCityJourney = ({ host, labels: labelLayer, items }) => {
     nodeMat.color.set(pal.levels[3]);
     towerMat.color.set(pal.tower);
     edgeMat.color.set(pal.edge);
+    dirty = true;
   };
   paint();
   const themeObs = new MutationObserver(paint);
@@ -304,7 +374,7 @@ export const createCityJourney = ({ host, labels: labelLayer, items }) => {
     camera.updateProjectionMatrix();
     stops = buildStops();
     curve = new THREE.CatmullRomCurve3(stops.map((s) => s.pos), false, 'centripetal', 0.4);
-    tl = timeline();
+    dirty = true;
   };
   resize();
   const ro = new ResizeObserver(resize);
@@ -370,24 +440,30 @@ export const createCityJourney = ({ host, labels: labelLayer, items }) => {
   };
 
   /* ---------- loop ---------- */
-  let visible = true;
-  const io = new IntersectionObserver(([e]) => {
-    visible = e.isIntersecting;
-    videos.forEach((v) => (visible ? v.play().catch(() => {}) : v.pause()));
-  });
-  io.observe(host);
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let visible = true;
+  let started = false; // shaders are ready
   let raf = 0;
-  let t0 = -1;
+  let last = -1;
+  let t = 0;
   let grown = false;
+  let slow = 0;
+  // move a value toward its target; true while it is still on the way
+  const chase = (key, to, k, eps) => {
+    const d = to - st[key];
+    if (Math.abs(d) < eps) { if (d) st[key] = to; return d !== 0; }
+    st[key] += d * k;
+    return true;
+  };
   const loop = (now) => {
     raf = requestAnimationFrame(loop);
-    if (!visible) return;
-    if (t0 < 0) t0 = now;
-    const t = (now - t0) / 1000;
-    const dt = Math.min(0.1, Math.max(0, t - (st.last ?? t)));
-    st.last = t;
+    const gap = last < 0 ? 0 : now - last;
+    last = now;
+    const dt = Math.min(0.1, gap / 1000);
+    t += dt;
     const ease = (r) => 1 - Math.exp(-dt * r);
+
+    if (uploads.length) uploads.shift()();
 
     // bars rise in date order, oldest week first
     if (!grown) {
@@ -403,40 +479,76 @@ export const createCityJourney = ({ host, labels: labelLayer, items }) => {
         tw.g.scale.y = Math.max(0.001, 1 - (1 - k) ** 3);
       });
       if (still || t > end + 1.2) grown = true;
+      dirty = true;
     }
 
-    towers.forEach((tw) => tw.live.tick?.(dt));
-    st.k += (st.p * total() - st.k) * ease(5.5); // smooth the scroll, same feel at any frame rate
-    st.px += (st.tx - st.px) * ease(3);
-    st.py += (st.ty - st.py) * ease(3);
+    // smooth the scroll, same feel at any frame rate
+    const moving = chase('k', st.p * total, ease(5.5), 0.0005);
+    if (moving) dirty = true;
+    if (chase('px', st.tx, ease(3), 0.0008)) dirty = true;
+    if (chase('py', st.ty, ease(3), 0.0008)) dirty = true;
+    towers.forEach(({ live }, i) => {
+      const s = tl[2 + i];
+      if (st.k > s.travelStart - 1.2) live.load?.();
+      if (st.k > s.travelStart + 0.1 && st.k < s.leave + 0.6) { if (live.near?.(dt)) dirty = true; } else live.far?.();
+    });
+
+    // a screen too sharp for this GPU: step the resolution down until it keeps up
+    if (moving && grown && gap > 0 && gap < 250) {
+      slow = slow * 0.95 + gap * 0.05;
+      const pr = renderer.getPixelRatio();
+      if (slow > 23 && pr > 1) {
+        renderer.setPixelRatio(Math.max(1, pr - 0.3));
+        slow = 0;
+      }
+    }
+
+    if (!dirty) return;
+    dirty = false;
     sample(st.k);
     const dist = pos.distanceTo(look);
-    camera.position.copy(pos).add(V(st.px * 0.5, st.py * 0.3, 0));
+    camera.position.copy(pos);
+    camera.position.x += st.px * 0.5;
+    camera.position.y += st.py * 0.3;
     camera.lookAt(look);
     scene.fog.near = dist * 0.9;
     scene.fog.far = dist * 2.6 + 30;
     renderer.render(scene, camera);
     placeTags();
     stopsFn?.(presence);
+    if (cv.style.opacity !== '1') cv.style.opacity = '1';
   };
-  raf = requestAnimationFrame(loop);
+  const run = () => {
+    cancelAnimationFrame(raf);
+    raf = 0;
+    if (started && visible) { last = -1; dirty = true; raf = requestAnimationFrame(loop); }
+  };
+  // nothing runs while the city is off screen
+  const io = new IntersectionObserver(([e]) => {
+    visible = e.isIntersecting;
+    if (!visible) towers.forEach((tw) => tw.live.far?.());
+    run();
+  });
+  io.observe(host);
+  let gone = false;
+  const begin = () => { if (!gone && !started) { started = true; run(); } };
+  renderer.compileAsync(scene, camera).then(begin, begin);
 
   return {
-    get stops() { return stops.map((s, i) => ({ id: s.id, at: i === 0 ? 0 : (tl[i].arrive + tl[i].leave) / 2 / total() })); },
-    get units() { return total(); },
-    ready: () => painted === items.length,
     setProgress: (p) => { st.p = p; },
     setPointer: (x, y) => { st.tx = x; st.ty = y; },
     onStops: (fn) => { stopsFn = fn; },
     dispose: () => {
+      gone = true;
       cancelAnimationFrame(raf);
       ro.disconnect();
       io.disconnect();
       themeObs.disconnect();
       tags.forEach(({ n }) => n.remove());
-      towers.forEach((tw) => { tw.tex.dispose(); tw.live.vt?.dispose(); tw.screenMat.dispose(); });
+      towers.forEach((tw) => { tw.tex.dispose(); tw.live.vt?.dispose(); tw.live.extra?.dispose(); tw.live.fadeMat?.dispose(); tw.live.parts?.forEach((m) => m.material.dispose()); tw.screenMat.dispose(); });
       videos.forEach((v) => { v.pause(); v.removeAttribute('src'); v.load(); });
       [boxGeo, towerGeo, edgeGeo, screenGeo].forEach((g) => g.dispose());
+      blank.dispose();
       renderer.dispose();
       cv.remove();
     },

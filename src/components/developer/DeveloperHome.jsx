@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
@@ -9,13 +9,14 @@ import { EMAIL } from '../client/ClientContact';
 import { projects } from '../../data/projects';
 import { siteConfig } from '../../data/site';
 import { ACTIVITY } from '../../data/devActivity';
-import { CommitCity } from './CommitCity';
 import { DevTerminal } from './DevTerminal';
 import { DevFlows } from './DevFlows';
-import { createWorkGL } from './workGL';
 import { CityJourney } from './CityJourney';
 import { DevRepos } from './DevRepos';
 import { DevSwap } from './DevSwap';
+
+// three.js comes in its own file, after the text
+const CommitCity = lazy(() => import('./CommitCity').then((m) => ({ default: m.CommitCity })));
 
 const GITHUB = siteConfig.sameAs.find((u) => u.includes('github'));
 const LINKEDIN = siteConfig.sameAs.find((u) => u.includes('linkedin'));
@@ -165,7 +166,9 @@ const City = () => {
   return (
     <figure className="absolute inset-0 m-0">
       <div className="absolute inset-0 cursor-crosshair">
-        <CommitCity weeks={weeks} onHover={setTip} onFail={onFail} shift={weeks < 53 ? 0.3 : 0.27} />
+        <Suspense fallback={null}>
+          <CommitCity weeks={weeks} onHover={setTip} onFail={onFail} shift={weeks < 53 ? 0.3 : 0.27} />
+        </Suspense>
       </div>
       <Wrap className="absolute inset-x-0 bottom-5 pointer-events-none">
         <figcaption className={`flex flex-wrap items-center justify-between gap-x-8 gap-y-2 ${MONO} text-[12px] text-[var(--dv-muted)]`}>
@@ -346,7 +349,7 @@ const WORK = [
   { slug: 'auto-qa', role: 'Solo · 2026', line: 'Connect a GitHub repo and get Playwright tests, sandboxed runs and a report people can read. AI-written scripts run in an isolated process that cannot reach private networks.', code: AUTOQA_CODE },
   { slug: 'chota-boss-os', role: 'Solo · 2026', line: 'An internal OS for a trading company: sales, stock, cash, roles, Shopify and a WhatsApp agent. 393 automated tests on a real Postgres.', img: '/assets/projects/ChotaBoss/screen-1.webp', note: 'Client codebase', shots: [1, 2, 3, 4, 5, 6].map((n) => `/assets/projects/ChotaBoss/screen-${n}.webp`) },
   { slug: 'tandembridge', role: 'Solo · 2026', line: 'A local orchestrator for a team of AI coding agents. A planner writes a spec, and every step is checked before any agent touches the code.', code: TANDEM_CODE },
-  { slug: 'tradesift', role: '2026', line: 'Trade compliance: pulls the facts out of trade documents and cross-checks them before anyone types them into a system.', img: '/assets/projects/TradeSift/Dashboard.jpeg', note: 'Private codebase', shots: ['Dashboard', 'ImportGateIn', 'ReviewExtraction', 'humanReview'].map((n) => `/assets/projects/TradeSift/${n}.jpeg`) },
+  { slug: 'tradesift', role: '2026', line: 'Trade compliance: pulls the facts out of trade documents and cross-checks them before anyone types them into a system.', img: '/assets/projects/TradeSift/Dashboard.webp', note: 'Private codebase', shots: ['Dashboard', 'ImportGateIn', 'ReviewExtraction', 'humanReview'].map((n) => `/assets/projects/TradeSift/${n}.webp`) },
 ].map((w) => {
   const p = bySlug(w.slug);
   return { ...w, title: p.title, stack: (p.technologies || []).slice(0, 5), code_url: p.githubUrl, live: p.liveUrl };
@@ -438,12 +441,18 @@ const Work = () => {
     };
     // Desktop: the same stack drawn in WebGL, so screens can curl and ripple
     let gl = null;
+    let gone = false;
+    let at = 0;
     const stageEl = stage.current;
     if (window.matchMedia('(min-width: 768px) and (pointer: fine)').matches) {
-      gl = createWorkGL({ host: pin.current, box: stage.current.parentElement, items: WORK });
-      gl?.whenReady(() => { stageEl.style.visibility = 'hidden'; });
+      import('./workGL').then(({ createWorkGL }) => {
+        if (gone) return;
+        gl = createWorkGL({ host: pin.current, box: stageEl.parentElement, items: WORK });
+        gl?.apply(at);
+        gl?.whenReady(() => { stageEl.style.visibility = 'hidden'; });
+      }, () => {});
     }
-    const draw = (p) => { apply(p); gl?.apply(p); };
+    const draw = (p) => { at = p; apply(p); gl?.apply(p); };
     draw(0);
     // the whole stack sits at an angle and leans toward the pointer
     const tilt = { x: 0, y: 0, tx: 0, ty: 0 };
@@ -456,7 +465,11 @@ const Work = () => {
       stage.current.style.transform = `rotateY(${-18 + tilt.x}deg) rotateX(${6 + tilt.y}deg)`;
       gl?.setTilt(tilt.tx, tilt.ty);
     };
-    raf = requestAnimationFrame(tick);
+    const io = new IntersectionObserver(([e]) => {
+      cancelAnimationFrame(raf);
+      if (e.isIntersecting) raf = requestAnimationFrame(tick);
+    }, { rootMargin: '200px' });
+    io.observe(pin.current);
     window.addEventListener('pointermove', onMove);
     let last = 0;
     const ctx = gsap.context(() => {
@@ -478,6 +491,8 @@ const Work = () => {
       });
     }, pin);
     return () => {
+      gone = true;
+      io.disconnect();
       ctx.revert(); cancelAnimationFrame(raf); window.removeEventListener('pointermove', onMove);
       gl?.dispose();
       stageEl.style.visibility = '';
@@ -570,8 +585,41 @@ const Flows = () => (
   </section>
 );
 
+// The page below the fold is built one section at a time once the opening has played,
+// or all at once on the first touch, scroll or key. Building it up front froze phones
+// for over a second, right when the headline should appear.
+const BELOW = 5;
+const WAKE = ['pointerdown', 'wheel', 'touchstart', 'keydown', 'scroll'];
+const useStagedMount = () => {
+  const [step, setStep] = useState(0);
+  useEffect(() => {
+    let id = 0;
+    let n = 0;
+    const idle = window.requestIdleCallback ? (f) => window.requestIdleCallback(f, { timeout: 400 }) : (f) => setTimeout(f, 30);
+    const off = () => WAKE.forEach((e) => window.removeEventListener(e, all, true));
+    const next = () => {
+      if (n >= BELOW) { off(); return; }
+      n += 1;
+      setStep(n);
+      idle(next);
+    };
+    const all = () => { off(); clearTimeout(id); n = BELOW; setStep(BELOW); };
+    const begin = () => { clearTimeout(id); id = setTimeout(next, 1300); }; // after the headline has risen
+    id = setTimeout(next, 4000);
+    if (window.__appReady) begin();
+    else window.addEventListener('app-ready', begin, { once: true });
+    const arm = setTimeout(() => WAKE.forEach((e) => window.addEventListener(e, all, { capture: true, passive: true })), 0);
+    return () => { clearTimeout(id); clearTimeout(arm); n = BELOW; off(); window.removeEventListener('app-ready', begin); };
+  }, []);
+  // the page has its full height now: let every scroll position settle on it
+  useEffect(() => { if (step >= BELOW) ScrollTrigger.refresh(); }, [step]);
+  return step;
+};
+
 export const DeveloperHome = () => {
   const root = useRef(null);
+  const step = useStagedMount();
+  const below = step >= 2;
   useEffect(() => { window.scrollTo(0, 0); }, []);
 
   // Desktop with motion: hero and work become one flight through the commit city.
@@ -589,17 +637,29 @@ export const DeveloperHome = () => {
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
+    return () => { window.removeEventListener('scroll', onScroll); delete html.dataset.hud; };
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!below) return undefined;
+    const el = root.current;
+    let id = 0;
     const ctx = gsap.context(() => {
       ScrollTrigger.create({
         trigger: '#terminal',
         endTrigger: '#architecture',
         start: 'top 55%',
         end: 'bottom 45%',
-        toggleClass: { targets: root.current, className: 'dv-night' },
+        // the background fades; the rest of the palette follows once, halfway through
+        onToggle: ({ isActive }) => {
+          el.classList.toggle('dv-dusk', isActive);
+          clearTimeout(id);
+          id = setTimeout(() => el.classList.toggle('dv-night', isActive), 190);
+        },
       });
     }, root);
-    return () => { window.removeEventListener('scroll', onScroll); delete html.dataset.hud; ctx.revert(); };
-  }, []);
+    return () => { clearTimeout(id); ctx.revert(); el.classList.remove('dv-dusk', 'dv-night'); };
+  }, [below]);
 
   return (
     <div ref={root} className="dv">
@@ -611,11 +671,11 @@ export const DeveloperHome = () => {
           <Work />
         </>
       )}
-      <Shell />
-      <Flows />
-      <DevRepos repos={REPOS} Kinetic={Kinetic} />
-      <DevSwap links={{ github: GITHUB, linkedin: LINKEDIN, instagram: INSTAGRAM }} Kinetic={Kinetic} />
-      <Footer />
+      {step >= 1 && <Shell />}
+      {step >= 2 && <Flows />}
+      {step >= 3 && <DevRepos repos={REPOS} Kinetic={Kinetic} />}
+      {step >= 4 && <DevSwap links={{ github: GITHUB, linkedin: LINKEDIN, instagram: INSTAGRAM }} Kinetic={Kinetic} />}
+      {step >= 5 && <Footer />}
     </div>
   );
 };
