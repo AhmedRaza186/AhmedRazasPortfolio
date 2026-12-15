@@ -1,15 +1,23 @@
 import React from 'react';
 import { useSound } from '../../context/SoundContext';
 import { Magnetic } from './Magnetic';
+import { SoundHint, rememberMuted } from './SoundHint';
 
 export const SoundToggle = () => {
   const { soundEnabled, toggleSound } = useSound();
 
+  const onToggle = () => {
+    if (soundEnabled) rememberMuted();
+    toggleSound();
+  };
+
   return (
+    <>
+    <SoundHint />
     <div data-hud="sound" className="hidden md:block fixed md:bottom-8 md:left-8 z-[9000]">
       <Magnetic>
         <button
-          onClick={toggleSound}
+          onClick={onToggle}
           className="w-12 h-12 rounded-full bg-[var(--color-elevated)] border border-[var(--color-border-strong)] shadow-lg flex items-center justify-center text-[var(--color-text-primary)] hover:border-[var(--color-accent)] transition-colors focus:outline-none group"
           aria-label={soundEnabled ? 'Disable Sound' : 'Enable Sound'}
           data-cursor={soundEnabled ? 'MUTE SOUND' : 'ENABLE SOUND'}
@@ -30,5 +38,6 @@ export const SoundToggle = () => {
         </button>
       </Magnetic>
     </div>
+    </>
   );
 };

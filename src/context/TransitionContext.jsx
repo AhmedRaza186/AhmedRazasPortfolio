@@ -3,10 +3,11 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import gsap from 'gsap';
 import { flushSync } from 'react-dom';
 import { useSound } from './SoundContext';
-import { usePersona } from './PersonaContext';
+import { PERSONAS, usePersona } from './PersonaContext';
 import { PersonaPicker } from '../components/persona/PersonaPicker';
+import { OpeningLabel } from '../components/ui/Loading';
 import { projects } from '../data/projects';
-import { homeFiles, settled } from '../utils/warmUp';
+import { homeFiles, openHome, settled } from '../utils/warmUp';
 
 // Label shown on the curtain while moving to a route.
 const routeLabel = (to) => {
@@ -37,6 +38,7 @@ export const TransitionProvider = ({ children }) => {
   // own intro unseen, then get thrown away for the persona that was picked.
   const [gateUp, setGateUp] = useState(gated);
   const [siteUp, setSiteUp] = useState(!gated);
+  const [opened, setOpened] = useState(false); // the first curtain is gone
 
   // Initialize GSAP positions on mount
   React.useEffect(() => {
@@ -67,6 +69,7 @@ export const TransitionProvider = ({ children }) => {
       ease: 'expo.inOut',
       onComplete: () => {
         setGateUp(false);
+        setOpened(true);
         window.__appReady = true; window.dispatchEvent(new CustomEvent('app-ready'));
       }
     });
@@ -74,12 +77,10 @@ export const TransitionProvider = ({ children }) => {
 
   // The picker has filled the screen with one colour: build the site under it, then lift.
   const handlePick = async (id) => {
-    await homeFiles(id);
-    flushSync(() => {
+    await openHome(id, () => flushSync(() => {
       setPersona(id);
       setSiteUp(true);
-    });
-    await settled(id);
+    }));
     handleInitialEnter();
   };
 
@@ -176,6 +177,14 @@ export const TransitionProvider = ({ children }) => {
             <div className="absolute inset-0 z-20 overflow-y-auto" data-lenis-prevent>
               <PersonaPicker onPick={handlePick} />
             </div>
+          )}
+
+          {!gateUp && !opened && (
+            <OpeningLabel
+              lead={location.pathname === '/' && persona ? 'Opening as' : 'Opening'}
+              name={(location.pathname === '/' && PERSONAS.find((p) => p.id === persona)?.title) || routeLabel(location.pathname)}
+              className="z-10 text-[var(--color-text-primary)]"
+            />
           )}
 
           {/* Kinetic Typography (Used during page transitions) */}

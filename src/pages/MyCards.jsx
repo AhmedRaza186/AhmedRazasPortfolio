@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
-import { BrickWall, CardPoster } from '../components/developer/PosterWall';
+import { BrickWall, CardPoster, PosterSkeletons } from '../components/developer/PosterWall';
 import { flyAway } from '../components/developer/posterFlight';
 
 /*
@@ -86,6 +86,7 @@ export const MyCards = () => {
         {error && cards && <p role="alert" className="mt-3 text-[14px] text-red-500">{error}</p>}
         {(!token || error || cards?.length === 0) && <Link to="/?for=developer" className="mt-5 inline-block text-[15px] underline underline-offset-4">Back to the portfolio</Link>}
       </div>
+      {token && !cards && !error && <BrickWall layoutKey="loading" title="Pick one"><PosterSkeletons count={2} /></BrickWall>}
       {cards?.length > 0 && (
         <BrickWall layoutKey={cards.map((c) => c.id).join()} title="Pick one" side="The link works for 24 hours">
           {cards.map((c) => (

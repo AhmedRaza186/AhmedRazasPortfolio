@@ -11,6 +11,7 @@ import { SEO } from '../components/common/SEO';
 import { ClientHome } from '../components/client/ClientHome';
 import { RecruiterHome } from '../components/recruiter/RecruiterHome';
 const DeveloperHome = lazy(() => import('../components/developer/DeveloperHome').then((m) => ({ default: m.DeveloperHome })));
+import { PageSkeleton } from '../components/ui/Loading';
 import { syncPersonaUrl, usePersona } from '../context/PersonaContext';
 
 export const Home = () => {
@@ -22,7 +23,7 @@ export const Home = () => {
     return (
       <>
         <SEO />
-        <Suspense fallback={<div className="min-h-[100svh]" />}>
+        <Suspense fallback={<PageSkeleton />}>
           <DeveloperHome />
         </Suspense>
       </>

@@ -420,3 +420,22 @@ html.theme-fade *::after {
 .dv-pinned { animation: dv-pin .7s cubic-bezier(.2,.9,.25,1.15) .5s both; }
 @keyframes dv-pin { from { opacity: 0; transform: translateY(-70px) scale(1.18); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .dv-pinned { animation: none; } }
+
+/* Loading: pulsing placeholder blocks, and the "Opening as" line (transform/opacity only, so both stay smooth) */
+.sk { background-color: color-mix(in srgb, currentColor 14%, transparent); animation: sk-pulse 1.5s ease-in-out infinite; }
+img.sk { font-size: 0; }
+@keyframes sk-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+.op-label > span { animation: op-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.op-late > span { animation-delay: 0.4s; }
+@keyframes op-in { from { opacity: 0; transform: translateY(18px); } }
+.op-track { background-color: color-mix(in srgb, currentColor 22%, transparent); }
+.op-bar { animation: op-run 1.1s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+@keyframes op-run { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@media (prefers-reduced-motion: reduce) {
+  .sk, .op-label > span { animation: none; }
+  .op-bar { animation: none; width: 100%; }
+}
+
+/* Ring on the speaker while the 'Sound is off' note (its previous sibling) is up */
+[data-sound-hint] + [data-hud='sound']::before { content: ''; position: absolute; inset: 0; border-radius: 9999px; border: 2px solid var(--color-accent); pointer-events: none; animation: call-ring 2.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite; }
+@media (prefers-reduced-motion: reduce) { [data-sound-hint] + [data-hud='sound']::before { animation: none; } }

@@ -1,6 +1,7 @@
 import React, { Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { ScrollToTop } from '../components/common/ScrollToTop';
+import { PageSkeleton } from '../components/ui/Loading';
 
 // Safe lazy loader that handles chunk loading errors (e.g. after a new deployment)
 const safeLazy = (importFn) => React.lazy(() => 
@@ -26,18 +27,11 @@ const MyCards = safeLazy(() => import('../pages/MyCards').then(module => ({ defa
 const NotFound = safeLazy(() => import('../pages/NotFound').then(module => ({ default: module.NotFound })));
 const WritingDetail = safeLazy(() => import('../pages/WritingDetail').then(module => ({ default: module.WritingDetail })));
 
-// A simple loading fallback
-const LoadingFallback = () => (
-  <div className="min-h-screen bg-[var(--color-canvas)] flex items-center justify-center">
-    <div className="w-8 h-8 border-2 border-[var(--color-accent)] border-t-transparent rounded-full animate-spin"></div>
-  </div>
-);
-
 export const AppRoutes = () => {
   return (
     <>
       <ScrollToTop />
-      <Suspense fallback={<LoadingFallback />}>
+      <Suspense fallback={<PageSkeleton />}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/work" element={<Work />} />

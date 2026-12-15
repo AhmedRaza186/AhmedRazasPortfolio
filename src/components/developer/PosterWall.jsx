@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { handle, hashOf, seeded } from './cardLinks';
+import { SoftImg } from '../ui/Loading';
 
 /*
  * The brick wall. Every approved card is a paper poster hung from one pin, and
@@ -8,7 +9,7 @@ import { handle, hashOf, seeded } from './cardLinks';
  * quickly past a poster pushes it; resting on one holds it still to read.
  * BrickWall is the wall with its wind; PosterWall is the public one.
  * PosterWall props: cards, me (my own poster), pending (the visitor's, not approved yet),
- * ownId, onPin (the blank poster was clicked; omit to hide it)
+ * loading (the cards are still on their way), ownId, onPin (the blank poster was clicked; omit to hide it)
  */
 
 const MONO = 'font-mono';
@@ -160,7 +161,7 @@ export const CardPoster = ({ c, note, fresh, children }) => {
     <Poster id={c.id} fresh={fresh}>
       <div className="p-2.5 pt-6 md:p-3 md:pt-7">
         {c.photoUrl ? (
-          <img src={c.photoUrl} alt={c.name} width="480" height="480" loading="lazy" decoding="async" draggable="false" className="w-full aspect-square object-cover bg-black/10" />
+          <SoftImg src={c.photoUrl} alt={c.name} width="480" height="480" loading="lazy" decoding="async" draggable="false" className="w-full aspect-square object-cover bg-black/10" />
         ) : (
           <div aria-hidden="true" className="w-full aspect-square grid place-items-center bg-[#171614] text-[#f4efe3] font-display font-medium text-[clamp(3.5rem,7vw,6rem)] leading-none tracking-[-0.06em]">{initials(c.name)}</div>
         )}
@@ -177,6 +178,18 @@ export const CardPoster = ({ c, note, fresh, children }) => {
     </Poster>
   );
 };
+
+// Blank sheets holding the places of cards that are still loading
+export const PosterSkeletons = ({ count = 3 }) => Array.from({ length: count }, (_, i) => (
+  <Poster key={`sk${i}`} id={`loading-${i}`}>
+    <div aria-hidden="true" className="p-2.5 pt-6 md:p-3 md:pt-7">
+      <div className="sk w-full aspect-square" />
+      <div className="sk mt-3 h-5 w-3/4" />
+      <div className="sk mt-2.5 h-3 w-1/2" />
+      <div className="sk mt-3 h-5 w-full" />
+    </div>
+  </Poster>
+));
 
 // layoutKey: changes whenever a poster is added or removed
 export const BrickWall = ({ layoutKey, title, side, className = '', children, after }) => {
@@ -215,16 +228,16 @@ export const BrickWall = ({ layoutKey, title, side, className = '', children, af
   );
 };
 
-export const PosterWall = ({ cards, me, pending, ownId, onPin }) => {
+export const PosterWall = ({ cards, me, pending, loading, ownId, onPin }) => {
   const [all, setAll] = useState(false);
   const list = (cards || []).filter((c) => c.id !== pending?.id);
   const shown = all ? list : list.slice(0, FIRST);
   return (
     <BrickWall
       className="mt-16 md:mt-24"
-      layoutKey={`${shown.map((c) => c.id)}|${pending?.id || ''}|${!!onPin}`}
+      layoutKey={`${shown.map((c) => c.id)}|${pending?.id || ''}|${!!onPin}|${!!loading}`}
       title="The wall"
-      side={list.length ? `${list.length} developer${list.length > 1 ? 's' : ''} pinned up so far` : 'Plenty of brick left. Yours could be first.'}
+      side={loading ? 'Getting the posters…' : list.length ? `${list.length} developer${list.length > 1 ? 's' : ''} pinned up so far` : 'Plenty of brick left. Yours could be first.'}
       after={!all && list.length > FIRST && (
           <div className="mt-12 text-center">
             <button type="button" onClick={() => setAll(true)} className="px-6 h-12 bg-[#f4efe3] text-[#171614] text-[15px] font-medium hover:bg-white transition-colors active:scale-[0.97]">Show all {list.length} posters</button>
@@ -233,6 +246,7 @@ export const PosterWall = ({ cards, me, pending, ownId, onPin }) => {
     >
       <CardPoster c={me} />
       {pending && <CardPoster key={pending.id} c={pending} fresh note={pending.status === 'held' ? 'Not public. Only you can see this.' : 'Waiting for approval. Only you can see this.'} />}
+      {loading && <PosterSkeletons />}
       {shown.map((c) => <CardPoster key={c.id} c={c} note={c.id === ownId ? 'This one is yours.' : ''} />)}
       {onPin && (
         <Poster id="blank-poster">

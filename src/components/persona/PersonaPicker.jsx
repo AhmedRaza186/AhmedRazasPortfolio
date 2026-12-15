@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { PERSONAS, usePersona } from '../../context/PersonaContext';
 import { useTheme } from '../../context/ThemeContext';
 import { warmDeveloper } from '../../utils/warmUp';
+import { OpeningLabel } from '../ui/Loading';
 
 // What each row previews on hover: a glimpse of the site that persona gets.
 const PREVIEW = {
@@ -68,7 +69,10 @@ export const PersonaPicker = ({ onPick }) => {
     if (chosen) return;
     setChosen(id);
     setHovered(null);
-    if (reduced) return onPick(id);
+    if (reduced) {
+      gsap.set('.pp-flood', { opacity: 1 });
+      return onPick(id);
+    }
     // The chosen row's accent fills the screen, then the site opens.
     gsap.context(() => {
       gsap.to(`.pp-row:not([data-id="${id}"]), .pp-in, .pp-title`, { opacity: 0, duration: 0.3, ease: 'power2.in' });
@@ -191,6 +195,11 @@ export const PersonaPicker = ({ onPick }) => {
 
       {/* Flood used by the pick transition */}
       <div aria-hidden="true" className="pp-flood pointer-events-none fixed inset-0 z-40 origin-top will-change-transform bg-[var(--color-accent)] opacity-0" />
+      {chosen && (
+        <div className="fixed inset-0 z-50 pointer-events-none text-white">
+          <OpeningLabel lead="Opening as" name={PERSONAS.find((p) => p.id === chosen).title} className="op-late" />
+        </div>
+      )}
     </div>
   );
 };

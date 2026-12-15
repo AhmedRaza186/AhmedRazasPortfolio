@@ -34,3 +34,14 @@ export const settled = async (id, cap = 1200) => {
   await Promise.race([frame().then(frame), wait(cap)]);
   await new Promise((ok) => (window.requestIdleCallback ? requestIdleCallback(ok, { timeout: cap }) : setTimeout(ok, 120)));
 };
+
+// Fetch a home, swap it in behind the cover, and wait until it stands still. `min` keeps the
+// "Opening as" line up long enough to read when everything was already there.
+export const openHome = async (id, swap, min = 900) => {
+  const read = wait(min);
+  await homeFiles(id);
+  if (!document.querySelector('.dv')) cityUp = false;
+  swap();
+  await settled(id);
+  await read;
+};

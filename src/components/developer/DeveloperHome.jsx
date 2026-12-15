@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { SoftImg } from '../ui/Loading';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
@@ -336,7 +337,7 @@ const Shot = ({ w }) => {
     <div ref={ref}>
     <TransitionLink to={`/work/${w.slug}`} className="group block">
       <div className={`dv-wipe relative aspect-[16/10] overflow-hidden border border-[var(--dv-line-strong)] bg-[var(--dv-surface)] ${on ? 'in' : ''}`}>
-        <img src={w.img} alt={`${w.title} screen`} loading="lazy" className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.025]" />
+        <SoftImg src={w.img} alt={`${w.title} screen`} loading="lazy" className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.025]" />
       </div>
       <div className={`mt-2.5 ${MONO} text-[11.5px] text-[var(--dv-muted)]`}>{w.note}</div>
     </TransitionLink>
@@ -402,7 +403,7 @@ const Panel = ({ w }) => (
         </div>
       ) : (
         <>
-          <img src={w.img} alt={`${w.title} screen`} loading="lazy" className="absolute inset-0 w-full h-full object-cover object-top" />
+          <SoftImg src={w.img} alt={`${w.title} screen`} loading="lazy" className="absolute inset-0 w-full h-full object-cover object-top" />
           <span className={`absolute left-3 bottom-3 bg-black/70 text-white/80 px-2 py-1 ${MONO} text-[10.5px]`}>{w.note}</span>
         </>
       )}

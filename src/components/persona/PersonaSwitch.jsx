@@ -5,7 +5,7 @@ import { useLenis } from 'lenis/react';
 import { PERSONAS, usePersona } from '../../context/PersonaContext';
 import { PersonaPicker } from './PersonaPicker';
 import { useSound } from '../../context/SoundContext';
-import { homeFiles, settled } from '../../utils/warmUp';
+import { openHome } from '../../utils/warmUp';
 
 /** Navbar pill: "Viewing as Client ⟲". Opens the picker. */
 export const PersonaChip = ({ className = '' }) => {
@@ -50,10 +50,10 @@ export const PersonaModal = () => {
   // The picker's flood hides the swap; fade it off once the new home is in place.
   const pick = async (id) => {
     playPersona();
-    await homeFiles(id);
-    setPersona(id);
-    window.scrollTo(0, 0);
-    await settled(id);
+    await openHome(id, () => {
+      setPersona(id);
+      window.scrollTo(0, 0);
+    });
     gsap.to(ref.current, { opacity: 0, duration: 0.45, ease: 'power2.out', onComplete: () => setPickerOpen(false) });
   };
 

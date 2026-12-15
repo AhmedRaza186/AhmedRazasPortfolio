@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { SoftImg } from '../ui/Loading';
 import { ACTIVITY } from '../../data/devActivity';
 import { demoFor } from '../../data/demos';
 import { TransitionLink } from '../ui/TransitionLink';
@@ -77,7 +78,7 @@ const Screen = ({ repo, live }) => {
         <video ref={vid} src={live ? demo.src : undefined} poster={demo.poster} muted loop playsInline preload="none"
           className="w-full h-full object-cover" aria-label={`${repo.title} walkthrough, muted`} />
       ) : shot ? (
-        <img src={shot} alt={`${repo.title} screenshot`} className="w-full h-full object-cover object-top" />
+        <SoftImg src={shot} alt={`${repo.title} screenshot`} className="w-full h-full object-cover object-top" />
       ) : null}
       <span className={`absolute left-3 top-3 ${MONO} text-[10.5px] px-1.5 py-0.5 bg-black/70 text-white/80`}>{demo ? 'walkthrough · muted' : 'screenshot'}</span>
     </div>

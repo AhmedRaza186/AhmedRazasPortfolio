@@ -100,6 +100,7 @@ export const DevSwap = ({ links, Kinetic }) => {
   const [link, setLink] = useState({ email: '', state: 'idle' }); // the emailed 'pick one' link
   const [cardErr, setCardErr] = useState('');
   const [cards, setCards] = useState(null);
+  const [fetching, setFetching] = useState(true);
   const mine = useRef(null);
   const yours = useRef(null);
   const [photo, setPhoto] = useState({ url: '', error: '' }); // a data URL, square
@@ -135,7 +136,8 @@ export const DevSwap = ({ links, Kinetic }) => {
     fetch(`${API}/api/cards`, { cache: 'no-cache' })
       .then((r) => (r.ok ? r.json() : null))
       .then((j) => !off && j?.success && setCards(j.cards))
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => !off && setFetching(false));
     const saved = readStore();
     if (saved?.id && saved?.token) {
       fetch(`${API}/api/cards/${encodeURIComponent(saved.id)}/status`, { headers: { 'X-Card-Token': saved.token } })
@@ -452,7 +454,7 @@ export const DevSwap = ({ links, Kinetic }) => {
         )}
 
       </div>
-      <PosterWall cards={cards} me={ME(links)} pending={pending} ownId={own?.id} onPin={sent || own ? undefined : pinMine} />
+      <PosterWall cards={cards} loading={fetching} me={ME(links)} pending={pending} ownId={own?.id} onPin={sent || own ? undefined : pinMine} />
     </section>
   );
 };
