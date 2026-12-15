@@ -4,7 +4,7 @@ import { GREEN } from './studio';
 
 /*
  * SAMPLE. The room next door: scroll (or the button) goes into the green screen and plays his
- * introduction there; scrolling back, Esc or the buttons return. Put the film in public/assets/intro
+ * introduction there; scrolling back only comes out of the film. Esc or the button leaves the room. Put the film in public/assets/intro
  * and its path in VIDEO; until then the green screen says what will be there.
  */
 const VIDEO = '';
@@ -34,7 +34,7 @@ export const IntroStage = ({ mode, green, setMode }) => {
     const go = (d) => {
       if (performance.now() < ready) return;
       const now = modeRef.current;
-      const to = d > 0 ? (now === 'room' ? 'play' : null) : now === 'play' ? 'room' : 'off';
+      const to = d > 0 ? (now === 'room' ? 'play' : null) : now === 'play' ? 'room' : null;
       if (!to) return;
       ready = performance.now() + MOVE;
       setMode(to);
@@ -47,7 +47,7 @@ export const IntroStage = ({ mode, green, setMode }) => {
       if (Math.abs(d) > 45) { go(d); y0 = e.touches[0].clientY; }
     };
     const key = (e) => {
-      if (e.key === 'Escape') { e.preventDefault(); ready = 0; go(-1); return; }
+      if (e.key === 'Escape') { e.preventDefault(); setMode(modeRef.current === 'play' ? 'room' : 'off'); return; }
       if (e.key === ' ' && e.target.closest?.('button, a, input, textarea, video')) return;
       const d = { ArrowDown: 1, PageDown: 1, ' ': 1, End: 1, ArrowUp: -1, PageUp: -1, Home: -1 }[e.key];
       if (d) { e.preventDefault(); go(d); }
@@ -81,7 +81,7 @@ export const IntroStage = ({ mode, green, setMode }) => {
             <p className="mt-3 text-[15px] md:text-[17px] leading-relaxed text-[var(--color-text-secondary)]">Scroll to watch it.</p>
             <div className="mt-4 flex flex-wrap gap-2">
               <button ref={watch} type="button" onClick={() => setMode('play')} className={`${btn} bg-[var(--color-text-primary)] text-[var(--color-canvas)] hover:bg-[var(--color-accent)] hover:text-white`}>Watch it</button>
-              <button type="button" onClick={() => setMode('off')} className={`${btn} border border-[var(--color-border-strong)] hover:border-[var(--color-text-primary)]`}>Back to my room →</button>
+              <button type="button" onClick={() => setMode('off')} className={`${btn} border border-[var(--color-border-strong)] hover:border-[var(--color-text-primary)]`}>Back to the desk →</button>
             </div>
           </div>
         </div>

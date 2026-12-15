@@ -201,7 +201,9 @@ export const ExplorerHome = () => {
     const settle = () => {
       const px = st.end - st.start;
       if (!st.isActive || rests.some((m) => Math.abs(m - progress) * px < 6)) return;
-      const to = st.direction > 0 ? rests.find((m) => m > progress) : rests.findLast((m) => m < progress);
+      // with him gone there is nothing left to see at LEFT_AT
+      const open = r?.isGone() ? rests.filter((m) => m !== LEFT_AT) : rests;
+      const to = st.direction > 0 ? open.find((m) => m > progress) : open.findLast((m) => m < progress);
       if (to !== undefined) glideRef.current(to, 0.9);
     };
     st = ScrollTrigger.create({

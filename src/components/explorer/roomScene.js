@@ -396,7 +396,7 @@ export const createRoom = ({ host, cardOf, onPick, onClimb, onScreen, onAway, on
   const PACE = 14; // how fast he walks
   const LEFT = -Math.PI / 2;
   // t: seconds into leaving. sx: on the set next door, how far from his mark.
-  const me = { hello: -1, up: 0, key: '', late: 0, out: false, t: 0, face: LEFT, gone: false, stage: false, sx: 0, talk: 0, gait: 0, walked: 0 };
+  const me = { hello: -1, up: 0, key: '', late: 0, out: false, t: 0, face: LEFT, gone: false, left: false, stage: false, sx: 0, talk: 0, gait: 0, walked: 0 };
 
   /* Next door: the set for his introduction */
   const studio = group(STAGE, 0, 0);
@@ -685,9 +685,10 @@ export const createRoom = ({ host, cardOf, onPick, onClimb, onScreen, onAway, on
     if (st.wake > 0.72 && me.hello < 0) me.hello = 0;
     if (me.hello >= 0 && me.hello < 3) me.hello += dt;
 
-    // leaving and coming back are the same walk, run forwards or backwards
+    // once he is on his feet he goes next door and stays there, however the page is scrolled
     const end = RISE + 0.35 + (views[0].dist * TAN * (size.w / size.h) * 0.9 + 6) / PACE; // just past the side of the view
-    const out = me.out && st.wake === 1;
+    if (me.t > RISE) me.left = true;
+    const out = (me.out || me.left) && st.wake === 1;
     const before = me.t;
     if (st.s > 0.3 && out) me.t = end; // the camera has moved on: he is already gone
     else me.t = clamp(me.t + (out ? dt : -dt) * (st.s > 0.06 ? 3 : 1), 0, end);
@@ -884,6 +885,7 @@ export const createRoom = ({ host, cardOf, onPick, onClimb, onScreen, onAway, on
   return {
     /** Has the visitor scrolled far enough for him to get up? */
     setOut: (v) => { me.out = v; },
+    isGone: () => me.gone,
     /** 'off': this room, 'room': the set next door, 'play': into the green screen */
     setIntro: (mode) => { tv.mode = mode; },
     wake: () => { st.awake = true; face.src = '/assets/personal/ahmed-square.webp'; },
