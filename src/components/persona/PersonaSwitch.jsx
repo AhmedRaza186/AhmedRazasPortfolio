@@ -20,9 +20,9 @@ export const PersonaChip = ({ className = '' }) => {
       aria-label={`Viewing as ${label}. Change`}
     >
       <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)]" />
-      <span className="hidden lg:inline">VIEWING AS</span>
+      <span className="hidden min-[1400px]:inline">VIEWING AS</span>
       <span className="text-[var(--color-text-primary)] uppercase">{label}</span>
-      <span className="transition-transform duration-500 group-hover:rotate-180">⟲</span>
+      <span className="max-[359px]:hidden transition-transform duration-500 group-hover:rotate-180">⟲</span>
     </button>
   );
 };

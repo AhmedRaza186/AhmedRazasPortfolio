@@ -448,3 +448,6 @@ img.sk { font-size: 0; }
 [data-awake] .xr-tag { pointer-events: auto; animation: xr-tag 0.5s var(--d) ease-out forwards; }
 @keyframes xr-tag { to { opacity: 1; } }
 @media (max-width: 899px) { html[data-room] :is([data-dockbar], [data-sound-hint], [data-hud]:not([data-open='true'])) { visibility: hidden; } }
+@media (max-width: 1023px) { html[data-room] [data-dockbar] { visibility: hidden; } }
+/* tablets have the dock in the middle of the bottom edge: the sound hint sits beside Jarvis, above it */
+@media (min-width: 768px) and (max-width: 1023px) { [data-sound-hint] { left: 11.25rem !important; bottom: 6.25rem !important; } }

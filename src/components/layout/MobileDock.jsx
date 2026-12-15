@@ -59,7 +59,7 @@ export const MobileDock = () => {
     <div 
       ref={dockRef}
       data-dockbar
-      className="md:hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] w-[95%] max-w-sm flex flex-col items-center gap-3"
+      className="lg:hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] w-[95%] max-w-sm flex flex-col items-center gap-3"
     >
 
       <div className="w-full bg-[var(--color-canvas)]/80 backdrop-blur-xl border border-[var(--color-border-subtle)] rounded-full px-1.5 py-1.5 shadow-[0_8px_30px_rgb(0,0,0,0.12)] dark:shadow-[0_8px_30px_rgb(0,0,0,0.3)] flex items-center justify-between overflow-x-auto no-scrollbar gap-0.5">

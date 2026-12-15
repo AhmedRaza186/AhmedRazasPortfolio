@@ -41,7 +41,7 @@ export const Navbar = () => {
         </div>
 
         {/* Desktop Navigation */}
-        <nav className="hidden md:flex items-center space-x-10">
+        <nav className="hidden lg:flex items-center lg:gap-x-3.5 min-[1100px]:gap-x-5 min-[1200px]:gap-x-7 min-[1400px]:gap-x-10 whitespace-nowrap">
           {navLinks.map((link) => (
             <TransitionNavLink
               key={link.name}
@@ -70,9 +70,9 @@ export const Navbar = () => {
           <a
             href={siteConfig.cvUrl}
             download="Ahmed_Raza_CV.pdf"
-            className="text-meta text-[var(--color-text-primary)] transition-colors duration-200 hover:text-[var(--color-accent)] py-2 ml-4 flex items-center gap-1"
+            className="text-meta text-[var(--color-text-primary)] transition-colors duration-200 hover:text-[var(--color-accent)] py-2 min-[1400px]:ml-4 flex items-center gap-1"
           >
-            DOWNLOAD CV ↗
+            <span className="hidden min-[1400px]:inline">DOWNLOAD</span> CV ↗
           </a>
 
           <PersonaChip />
@@ -80,14 +80,14 @@ export const Navbar = () => {
         </nav>
 
         {/* Mobile Actions */}
-        <div className="md:hidden flex items-center space-x-3 z-50">
+        <div className="lg:hidden flex items-center space-x-3 max-[359px]:space-x-1.5 whitespace-nowrap z-50">
           <PersonaChip />
           <a
             href={siteConfig.cvUrl}
             download="Ahmed_Raza_CV.pdf"
             className="text-xs font-medium tracking-wider text-[var(--color-text-primary)] hover:text-[var(--color-accent)] transition-colors duration-200 border border-[var(--color-border-subtle)] px-3 py-1.5 rounded-full"
           >
-            CV ↗
+            CV<span className="max-[359px]:hidden"> ↗</span>
           </a>
           <ThemeToggle />
         </div>
