@@ -9,6 +9,12 @@ export const warmDeveloper = () => {
   return home;
 };
 
+export const warmExplorer = () => {
+  const home = import('../components/explorer/ExplorerHome').catch(() => {});
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) import('../components/explorer/roomScene').catch(() => {});
+  return home;
+};
+
 const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const frame = () => new Promise((ok) => requestAnimationFrame(ok));
 
@@ -17,19 +23,21 @@ export const homeFiles = (id, cap = 4000) => {
   if (window.location.pathname !== '/') return Promise.resolve();
   const files = [import('../pages/Home').catch(() => {})];
   if (id === 'developer') files.push(warmDeveloper());
+  if (id === 'explorer') files.push(warmExplorer());
   return Promise.race([Promise.all(files), wait(cap)]);
 };
 
-// The city says so when its first frames are on screen; those are the slow ones.
-let cityUp = false;
-let onCity = () => {};
-export const cityDrawn = () => requestAnimationFrame(() => requestAnimationFrame(() => { cityUp = true; onCity(); }));
+// A 3D home says so when its first frames are on screen; those are the slow ones.
+let sceneUp = null; // which home's 3D is showing
+let onScene = () => {};
+export const sceneDrawn = (home) => requestAnimationFrame(() => requestAnimationFrame(() => { sceneUp = home; onScene(); }));
+export const cityDrawn = () => sceneDrawn('developer');
 
 // Resolves once the browser has drawn and has a free moment, so an animation started
 // now doesn't compete with the page being built (timers cover background tabs).
 export const settled = async (id, cap = 1200) => {
-  if (id === 'developer' && window.location.pathname === '/' && !cityUp) {
-    await Promise.race([new Promise((ok) => { onCity = ok; }), wait(1800)]);
+  if ((id === 'developer' || id === 'explorer') && window.location.pathname === '/' && sceneUp !== id) {
+    await Promise.race([new Promise((ok) => { onScene = ok; }), wait(1800)]);
   }
   await Promise.race([frame().then(frame), wait(cap)]);
   await new Promise((ok) => (window.requestIdleCallback ? requestIdleCallback(ok, { timeout: cap }) : setTimeout(ok, 120)));
@@ -40,7 +48,7 @@ export const settled = async (id, cap = 1200) => {
 export const openHome = async (id, swap, min = 900) => {
   const read = wait(min);
   await homeFiles(id);
-  if (!document.querySelector('.dv')) cityUp = false;
+  if (!document.querySelector(id === 'developer' ? '.dv' : `[data-home="${id}"]`)) sceneUp = null;
   swap();
   await settled(id);
   await read;

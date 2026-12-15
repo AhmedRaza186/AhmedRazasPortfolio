@@ -439,3 +439,12 @@ img.sk { font-size: 0; }
 /* Ring on the speaker while the 'Sound is off' note (its previous sibling) is up */
 [data-sound-hint] + [data-hud='sound']::before { content: ''; position: absolute; inset: 0; border-radius: 9999px; border: 2px solid var(--color-accent); pointer-events: none; animation: call-ring 2.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite; }
 @media (prefers-reduced-motion: reduce) { [data-sound-hint] + [data-hud='sound']::before { animation: none; } }
+
+/* The room (explorer home) */
+.xr-stage { background: #eee8dc; }
+.dark .xr-stage { background: #343b5e; }
+.xr-dot[aria-current] .xr-pip { width: 1.75rem; opacity: 1; background: var(--color-accent); }
+.xr-tag { opacity: 0; pointer-events: none; }
+[data-awake] .xr-tag { pointer-events: auto; animation: xr-tag 0.5s var(--d) ease-out forwards; }
+@keyframes xr-tag { to { opacity: 1; } }
+@media (max-width: 899px) { html[data-room] :is([data-dockbar], [data-sound-hint], [data-hud]:not([data-open='true'])) { visibility: hidden; } }

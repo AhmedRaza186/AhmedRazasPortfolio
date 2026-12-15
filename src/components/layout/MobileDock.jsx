@@ -58,6 +58,7 @@ export const MobileDock = () => {
   return (
     <div 
       ref={dockRef}
+      data-dockbar
       className="md:hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] w-[95%] max-w-sm flex flex-col items-center gap-3"
     >
 

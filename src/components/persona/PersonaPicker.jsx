@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { PERSONAS, usePersona } from '../../context/PersonaContext';
 import { useTheme } from '../../context/ThemeContext';
-import { warmDeveloper } from '../../utils/warmUp';
+import { warmDeveloper, warmExplorer } from '../../utils/warmUp';
 import { OpeningLabel } from '../ui/Loading';
 
 // What each row previews on hover: a glimpse of the site that persona gets.
@@ -35,7 +35,11 @@ export const PersonaPicker = ({ onPick }) => {
   const [time, setTime] = useState(karachiTime);
 
   // pointing at the row is enough of a hint to fetch that home
-  useEffect(() => { if (hovered === 'developer' || chosen === 'developer') warmDeveloper(); }, [hovered, chosen]);
+  useEffect(() => {
+    const id = chosen || hovered;
+    if (id === 'developer') warmDeveloper();
+    if (id === 'explorer') warmExplorer();
+  }, [hovered, chosen]);
 
   const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
