@@ -172,7 +172,7 @@ export const TVShowcase = ({ lineup, blurb = 'Every channel is a real site. Clic
               {/* Control panel */}
               <div className="lg:w-[220px] flex flex-col gap-4 justify-between text-white/80 px-1 lg:px-0">
                 <div className="flex-1 min-w-0">
-                  <div className="font-meta text-[10px] tracking-[0.2em] text-white/40 mb-2">{project.category}</div>
+                  <div className="font-meta text-[10px] tracking-[0.2em] text-white/55 mb-2">{project.category}</div>
                   <div className="font-display text-2xl md:text-3xl leading-tight text-white mb-2">{project.title}</div>
                   <p className="hidden lg:block font-body text-sm text-white/55 leading-relaxed line-clamp-5">{project.description}</p>
                 </div>

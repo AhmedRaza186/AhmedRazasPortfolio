@@ -95,7 +95,7 @@ export const ContactForm = () => {
           className="font-body text-lg md:text-xl bg-transparent border-b border-[var(--color-border-subtle)] py-4 text-[var(--color-text-primary)] cursor-pointer flex justify-between items-center transition-colors hover:border-[var(--color-text-primary)]"
           onClick={() => setIsDropdownOpen(!isDropdownOpen)}
         >
-          <span className={selectedProjectType ? 'text-[var(--color-text-primary)]' : 'text-[var(--color-text-secondary)]/50'}>
+          <span className={selectedProjectType ? 'text-[var(--color-text-primary)]' : 'text-[var(--color-text-secondary)]'}>
             {selectedProjectType || "What are you looking for?"}
           </span>
           <span className={`transform transition-transform text-sm ${isDropdownOpen ? 'rotate-180' : ''}`}>↓</span>

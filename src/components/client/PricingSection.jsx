@@ -58,7 +58,7 @@ const RegionSwitch = ({ value, onChange }) => {
               value === id ? 'text-[var(--color-canvas)]' : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
             }`}
           >
-            <span className="font-meta text-[10px] tracking-widest opacity-60 mr-1.5">{regions[id].currency}</span>
+            <span className="font-meta text-[10px] tracking-widest mr-1.5">{regions[id].currency}</span>
             {SHORT[id]}
           </button>
         ))}
@@ -108,7 +108,7 @@ const Price = ({ amount, format, suffix, className = '' }) => {
     <span ref={ref} className={`inline-flex overflow-hidden align-bottom pb-[0.06em] transition-opacity duration-300 ${waiting ? 'opacity-0' : ''} ${className}`}>
       <span className="price-roll inline-block">
         {format(shown)}
-        {suffix && <span className="font-body text-base tracking-normal opacity-55"> {suffix}</span>}
+        {suffix && <span className="font-body text-base tracking-normal opacity-75"> {suffix}</span>}
       </span>
     </span>
   );
@@ -211,7 +211,7 @@ export const PricingSection = () => {
                   className="pointer-events-none absolute inset-0 -z-10 rounded-[inherit] opacity-0 group-hover:opacity-100 transition-opacity duration-500"
                   style={{ background: `radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), ${dark ? 'rgba(49,87,255,0.28)' : 'rgba(49,87,255,0.08)'}, transparent 70%)` }}
                 />
-                <div className={`md:col-span-1 font-meta text-xs tracking-widest pt-2 ${dark ? 'opacity-50' : 'text-[var(--color-text-secondary)]'}`}>
+                <div className={`md:col-span-1 font-meta text-xs tracking-widest pt-2 ${dark ? 'opacity-75' : 'text-[var(--color-text-secondary)]'}`}>
                   0{i + 1}
                 </div>
 
@@ -236,7 +236,7 @@ export const PricingSection = () => {
 
                 <div className="md:col-span-3 flex md:flex-col md:items-end justify-between items-end gap-4 md:text-right">
                   <div>
-                    <div className={`font-meta text-[10px] tracking-widest mb-1.5 ${dark ? 'opacity-50' : 'text-[var(--color-text-secondary)]'}`}>STARTING FROM</div>
+                    <div className={`font-meta text-[10px] tracking-widest mb-1.5 ${dark ? 'opacity-75' : 'text-[var(--color-text-secondary)]'}`}>STARTING FROM</div>
                     <Price amount={pkg.price[r.id]} format={r.format} className="font-display text-[2.1rem] md:text-[2.6rem] leading-none tracking-[-0.03em] tabular-nums" />
                   </div>
                   <a

@@ -13,7 +13,7 @@ export const Journey = () => {
       <Container className="relative z-10">
         <TransitionLink 
           to="/" 
-          className="inline-block font-meta text-xs tracking-widest text-[var(--color-text-secondary)] hover:text-[var(--color-accent)] transition-colors duration-300"
+          className="inline-block font-meta text-xs tracking-widest text-[var(--color-text-secondary)] hover:text-[var(--color-accent-text)] transition-colors duration-300"
         >
           ← BACK HOME
         </TransitionLink>

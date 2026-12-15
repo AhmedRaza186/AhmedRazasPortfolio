@@ -154,7 +154,7 @@ export const ProjectDetail = () => {
     return (
       <div className="min-h-screen bg-[var(--color-canvas)] flex flex-col justify-center items-center text-center px-6">
         <h1 className="font-display text-5xl md:text-7xl mb-8">Project not found</h1>
-        <button onClick={() => navigate('/work')} className="font-meta text-xs tracking-widest hover:text-[var(--color-accent)]">
+        <button onClick={() => navigate('/work')} className="font-meta text-xs tracking-widest hover:text-[var(--color-accent-text)]">
           ← BACK TO WORK
         </button>
       </div>
@@ -315,7 +315,7 @@ export const ProjectDetail = () => {
                   className="cs-feature group bg-[var(--color-canvas)] p-7 md:p-9 hover:bg-[var(--color-elevated)] transition-colors duration-500 jarvis-section"
                   data-jarvis-explain={`Feature ${i + 1}: ${f.name}. ${f.description}`}
                 >
-                  <div className="font-meta text-xs text-[var(--color-accent)] mb-8">{String(i + 1).padStart(2, '0')}</div>
+                  <div className="font-meta text-xs text-[var(--color-accent-text)] mb-8">{String(i + 1).padStart(2, '0')}</div>
                   <h3 className="font-display text-2xl md:text-[1.75rem] leading-tight text-[var(--color-text-primary)] mb-3 transition-transform duration-500 group-hover:translate-x-1">{f.name}</h3>
                   <p className="font-body text-base text-[var(--color-text-secondary)] leading-relaxed">{f.description}</p>
                 </li>

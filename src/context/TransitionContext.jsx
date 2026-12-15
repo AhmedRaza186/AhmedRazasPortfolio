@@ -15,7 +15,7 @@ const routeLabel = (to) => {
   const [, section, slug] = path.split('/');
   if (section === 'work' && slug) return projects.find((p) => p.slug === slug)?.title || 'Work';
   if (section === 'writing' && slug) return 'Writing';
-  const names = { '': 'Home', work: 'Work', experience: 'Experience', journey: 'Journey', achievements: 'Achievements', writing: 'Writing', contact: 'Contact' };
+  const names = { '': 'Home', work: 'Work', experience: 'Experience', journey: 'Journey', achievements: 'Achievements', writing: 'Writing', contact: 'Contact', privacy: 'Privacy', terms: 'Terms' };
   return names[section ?? ''] ?? 'Ahmed Raza';
 };
 
@@ -170,7 +170,7 @@ export const TransitionProvider = ({ children }) => {
           className="absolute inset-0 bg-[var(--color-canvas)] flex flex-col items-center justify-center overflow-hidden"
         >
           {/* Subtle noise texture. Blending the whole screen is costly, so not under the picker */}
-          {!gateUp && <div className="absolute inset-0 opacity-[0.03] pointer-events-none mix-blend-difference" style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`, backgroundSize: '150px' }}></div>}
+          {!gateUp && <div className="hidden md:block absolute inset-0 opacity-[0.03] pointer-events-none mix-blend-difference" style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`, backgroundSize: '150px' }}></div>}
           
           {/* Persona gate: "Who's visiting?" */}
           {gateUp && (

@@ -225,7 +225,7 @@ export const IntroSection = ({ facts = FACTS, wa = WHATSAPP, blurb = "A full-sta
                             <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] animate-pulse" />
                             <span className="font-meta text-[10px] md:text-[11px] tracking-[0.3em] text-white/80">HDMI 1 · NO SIGNAL</span>
                           </div>
-                          <span className="font-body text-sm text-white/45">Intro coming soon</span>
+                          <span className="font-body text-sm text-white/55">Intro coming soon</span>
                         </div>
                       )}
                     </div>
@@ -257,7 +257,7 @@ export const IntroSection = ({ facts = FACTS, wa = WHATSAPP, blurb = "A full-sta
 
                 {/* bottom bezel: logo and power light */}
                 <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[14px] md:h-[26px] flex items-center justify-center">
-                  <span className="font-meta text-[6px] md:text-[8px] tracking-[0.4em] text-white/25">AHMED</span>
+                  <span className="font-meta text-[6px] md:text-[8px] tracking-[0.4em] text-white/55">AHMED</span>
                   <span className={`in-led absolute right-4 md:right-7 w-1 h-1 md:w-1.5 md:h-1.5 rounded-full transition-colors duration-500 ${live ? '!bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.9)]' : 'bg-red-500 shadow-[0_0_6px_rgba(239,68,68,0.8)]'}`} />
                 </div>
               </div>

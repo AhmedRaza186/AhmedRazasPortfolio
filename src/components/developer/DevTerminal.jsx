@@ -36,7 +36,7 @@ const recentCommits = (n) => Object.entries(ACTIVITY.log)
   });
 
 // Output lines are [text, tone]; tone picks a colour
-const T = { dim: 'text-white/40', ink: 'text-white/85', acc: 'text-[#9fb2ff]', ok: 'text-[#7ee2a8]', warn: 'text-[#e8c48a]', err: 'text-[#ff8f8f]' };
+const T = { dim: 'text-white/55', ink: 'text-white/85', acc: 'text-[#9fb2ff]', ok: 'text-[#7ee2a8]', warn: 'text-[#e8c48a]', err: 'text-[#ff8f8f]' };
 
 const useCommands = ({ work, links, repos, navigate }) => useMemo(() => {
   const bySlug = (s) => work.find((w) => w.slug === s || w.title.toLowerCase().replace(/\s+/g, '-') === s);
@@ -232,13 +232,13 @@ export const DevTerminal = ({ work, links, repos, aside }) => {
         <div ref={win} onClick={() => field.current?.focus()} className="[transform-style:preserve-3d] origin-bottom border border-white/12 bg-[#0d0e11] text-white shadow-[0_60px_140px_-50px_rgba(0,0,0,0.7)]">
           <div className="flex items-center gap-2 px-4 h-10 border-b border-white/10">
             <span className="w-2.5 h-2.5 rounded-full bg-white/20" /><span className="w-2.5 h-2.5 rounded-full bg-white/20" /><span className="w-2.5 h-2.5 rounded-full bg-white/20" />
-            <span className="ml-3 font-mono text-[11.5px] text-white/45">ahmed — zsh</span>
+            <span className="ml-3 font-mono text-[11.5px] text-white/55">ahmed — zsh</span>
             <span className="ml-auto font-mono text-[11px] text-[#7ee2a8]">● live</span>
           </div>
           <div ref={body} className="h-[340px] md:h-[440px] overflow-y-auto px-4 md:px-6 py-4 font-mono text-[12px] md:text-[13.5px] leading-[1.75]" aria-live="polite">
             <div className="mb-3">
               <div className="text-white/85">Hi, I'm Ahmed. This terminal answers from my real projects and commits.</div>
-              <div className="text-white/40">Type <span className="text-[#7ee2a8]">help</span> and press Enter to see what it can do. Tab completes, ↑ brings back the last command.</div>
+              <div className="text-white/55">Type <span className="text-[#7ee2a8]">help</span> and press Enter to see what it can do. Tab completes, ↑ brings back the last command.</div>
             </div>
             {lines.map((l, i) => (
               <div key={i} className="mb-2">
@@ -256,11 +256,11 @@ export const DevTerminal = ({ work, links, repos, aside }) => {
                   autoComplete="off" autoCapitalize="off" spellCheck="false" enterKeyHint="go"
                   aria-label="Type a command, for example help"
                   placeholder="help"
-                  className="flex-1 min-w-0 bg-transparent text-white caret-[#7ee2a8] placeholder:text-white/25 focus:outline-none" />
+                  className="flex-1 min-w-0 bg-transparent text-white caret-[#7ee2a8] placeholder:text-white/55 focus:outline-none" />
               </form>
             )}
           </div>
-          <div className="flex items-center gap-4 px-4 h-8 border-t border-white/10 font-mono text-[10.5px] text-white/40 overflow-hidden whitespace-nowrap">
+          <div className="flex items-center gap-4 px-4 h-8 border-t border-white/10 font-mono text-[10.5px] text-white/55 overflow-hidden whitespace-nowrap">
             <span className="px-1.5 bg-[#9fb2ff] text-[#0d0e11]">main</span>
             {head && <span>HEAD <span className="text-[#e8c48a]">{head.hash}</span></span>}
             <span className="hidden sm:inline">{ACTIVITY.total} commits · {ACTIVITY.repos} repos · 12 months</span>

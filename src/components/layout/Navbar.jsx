@@ -70,7 +70,7 @@ export const Navbar = () => {
           <a
             href={siteConfig.cvUrl}
             download="Ahmed_Raza_CV.pdf"
-            className="text-meta text-[var(--color-text-primary)] transition-colors duration-200 hover:text-[var(--color-accent)] py-2 min-[1400px]:ml-4 flex items-center gap-1"
+            className="text-meta text-[var(--color-text-primary)] transition-colors duration-200 hover:text-[var(--color-accent-text)] py-2 min-[1400px]:ml-4 flex items-center gap-1"
           >
             <span className="hidden min-[1400px]:inline">DOWNLOAD</span> CV ↗
           </a>
@@ -85,7 +85,7 @@ export const Navbar = () => {
           <a
             href={siteConfig.cvUrl}
             download="Ahmed_Raza_CV.pdf"
-            className="text-xs font-medium tracking-wider text-[var(--color-text-primary)] hover:text-[var(--color-accent)] transition-colors duration-200 border border-[var(--color-border-subtle)] px-3 py-1.5 rounded-full"
+            className="text-xs font-medium tracking-wider text-[var(--color-text-primary)] hover:text-[var(--color-accent-text)] transition-colors duration-200 border border-[var(--color-border-subtle)] px-3 py-1.5 rounded-full"
           >
             CV<span className="max-[359px]:hidden"> ↗</span>
           </a>

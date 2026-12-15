@@ -514,15 +514,15 @@ export const JarvisCore = () => {
           <div className="jv-pop rounded-2xl bg-[#0b0b0d]/85 backdrop-blur-md text-white px-5 py-3.5 shadow-2xl border border-white/10">
             {heard && micOn && !caption && (
               <p className="text-sm text-white/60">
-                <span className="font-meta text-[0.6875rem] tracking-[0.18em] text-white/40 mr-2">YOU</span>
+                <span className="font-meta text-[0.6875rem] tracking-[0.18em] text-white/55 mr-2">YOU</span>
                 {heard.text}
               </p>
             )}
             {caption && (
               <p className="text-[1.0625rem] md:text-lg leading-snug" dir="auto">
-                <span className="font-meta text-[0.6875rem] tracking-[0.18em] text-[var(--color-accent)] mr-2 align-middle">JARVIS</span>
+                <span className="font-meta text-[0.6875rem] tracking-[0.18em] text-[#8ea2ff] mr-2 align-middle">JARVIS</span>
                 {words.map((w, i) => (
-                  <span key={i} className={`transition-colors duration-200 ${i < spoken ? 'text-white' : 'text-white/35'}`}>
+                  <span key={i} className={`transition-colors duration-200 ${i < spoken ? 'text-white' : 'text-white/55'}`}>
                     {w}{' '}
                   </span>
                 ))}
@@ -587,25 +587,25 @@ export const JarvisCore = () => {
               ) : (
                 <>
                   <button className={btn} onClick={startTour}>
-                    <MapIcon className="w-4 h-4 text-[var(--color-accent)]" />
+                    <MapIcon className="w-4 h-4 text-[#8ea2ff]" />
                     <span className="flex-1">{tourDone ? 'Take the tour again' : `Give me a tour`}</span>
-                    <span className="text-xs text-white/40">{plan.label}</span>
+                    <span className="text-xs text-white/55">{plan.label}</span>
                   </button>
                   <button className={btn} onClick={explainHere}>
-                    <Sparkles className="w-4 h-4 text-[var(--color-accent)]" />
+                    <Sparkles className="w-4 h-4 text-[#8ea2ff]" />
                     Explain this section
                   </button>
                   {Recognition ? (
                     <button className={`${btn} ${micOn ? '!bg-[var(--color-accent)]/25 ring-1 ring-[var(--color-accent)]/60' : ''}`} onClick={toggleMic} aria-pressed={micOn}>
-                      {micOn ? <MicOff className="w-4 h-4 text-[var(--color-accent)]" /> : <Mic className="w-4 h-4 text-[var(--color-accent)]" />}
+                      {micOn ? <MicOff className="w-4 h-4 text-[#8ea2ff]" /> : <Mic className="w-4 h-4 text-[#8ea2ff]" />}
                       <span className="flex-1">{micOn ? 'Stop listening' : 'Talk to me'}</span>
-                      <span className="text-xs text-white/40">ask anything</span>
+                      <span className="text-xs text-white/55">ask anything</span>
                     </button>
                   ) : (
                     <p className="px-1 text-xs text-white/50">Voice commands need Chrome or Edge. The buttons work everywhere.</p>
                   )}
                   <button className={btn} onClick={() => window.dispatchEvent(new CustomEvent('open-chat'))}>
-                    <MessageCircle className="w-4 h-4 text-[var(--color-accent)]" />
+                    <MessageCircle className="w-4 h-4 text-[#8ea2ff]" />
                     Ask in the chat instead
                   </button>
                 </>
@@ -636,7 +636,7 @@ export const JarvisCore = () => {
               <div className="flex items-center justify-between pt-2 border-t border-white/10">
                 <button
                   onClick={() => savePrefs({ ...prefs, captions: !prefs.captions })}
-                  className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs ${prefs.captions ? 'text-white bg-white/10' : 'text-white/45 hover:text-white'}`}
+                  className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs ${prefs.captions ? 'text-white bg-white/10' : 'text-white/55 hover:text-white'}`}
                   aria-pressed={prefs.captions}
                 >
                   <Captions className="w-3.5 h-3.5" /> Captions

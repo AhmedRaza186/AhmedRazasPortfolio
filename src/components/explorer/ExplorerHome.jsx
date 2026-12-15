@@ -290,7 +290,7 @@ export const ExplorerHome = () => {
       <ul className="mt-4 md:mt-5 divide-y divide-[var(--color-border-subtle)] border-y border-[var(--color-border-subtle)]">
         {ARTICLES.slice(0, 3).map((a) => (
           <li key={a.slug}>
-            <TransitionLink to={`/writing/${a.slug}`} className={`block py-3 hover:text-[var(--color-accent)] transition-colors ${FOCUS}`}>
+            <TransitionLink to={`/writing/${a.slug}`} className={`block py-3 hover:text-[var(--color-accent-text)] transition-colors ${FOCUS}`}>
               <span className="block text-[17px] font-medium leading-snug">{a.title}</span>
               <span className={`block mt-0.5 text-[14px] ${soft}`}>{a.date} · {a.readTime}</span>
             </TransitionLink>
@@ -312,7 +312,7 @@ export const ExplorerHome = () => {
     <>
       <h1 className="font-display font-medium text-[clamp(2.6rem,5.6vw,5.4rem)] leading-[0.96] tracking-[-0.045em]">
         <span className="block">Ahmed Raza’s room.</span>
-        <span className="block text-[var(--color-accent)] dark:text-[#93a7ff]">Have a look around.</span>
+        <span className="block text-[var(--color-accent-text)] dark:text-[#93a7ff]">Have a look around.</span>
       </h1>
       <p className={`mt-4 max-w-xl text-[16px] md:text-lg leading-relaxed text-[var(--color-text-primary)]/80`}>I’m a full stack developer in Karachi. Everything I’ve made is somewhere in here.</p>
     </>

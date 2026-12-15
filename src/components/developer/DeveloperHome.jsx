@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { SoftImg } from '../ui/Loading';
+import { useStagedMount } from '../../utils/useStagedMount';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
@@ -124,7 +125,7 @@ const Graph = () => {
 
   return (
     <figure className="relative">
-      <div ref={scroller} className="overflow-x-auto pb-2 -mx-5 px-5 md:mx-0 md:px-0">
+      <div ref={scroller} tabIndex={0} role="group" aria-label="Commits over the year" className="overflow-x-auto pb-2 -mx-5 px-5 md:mx-0 md:px-0">
         <div ref={ref} className="relative inline-block min-w-full [--cell:11px] [--gap:3px] md:[--cell:calc((min(100vw,1320px)-80px-52*3px)/53)] md:[--gap:3px]">
           <div className={`relative h-5 ${MONO} text-[10.5px] text-[var(--dv-muted)]`}>
             {months.map((m) => <span key={`${m.i}-${m.label}`} className="absolute top-0" style={{ left: `calc(${m.i} * (var(--cell) + var(--gap)))` }}>{m.label}</span>)}
@@ -297,7 +298,7 @@ const paint = (line) => {
     if (i % 2) return <span key={i} className="text-[#e8c48a]">{p}</span>;
     return p.split(KW).map((q, j) => (j % 2 ? <span key={`${i}-${j}`} className="text-[#9fb2ff]">{q}</span> : q));
   });
-  return <>{parts}{comment && <span className="text-white/35">{comment}</span>}</>;
+  return <>{parts}{comment && <span className="text-white/55">{comment}</span>}</>;
 };
 
 const Code = ({ c }) => {
@@ -315,16 +316,16 @@ const Code = ({ c }) => {
       <span className="truncate">{c.file}</span>
       <span className="shrink-0">public</span>
     </div>
-    <pre className={`overflow-x-auto py-4 ${MONO} text-[12px] md:text-[12.5px] leading-[1.7]`}>
+    <pre tabIndex={0} aria-label="Code" className={`overflow-x-auto py-4 ${MONO} text-[12px] md:text-[12.5px] leading-[1.7]`}>
       {lines.map((l, i) => (
         <div key={i} className={`flex transition-[opacity,background-color] duration-300 ${i < n ? 'opacity-100' : 'opacity-0'} ${i === n - 1 && n < lines.length ? 'bg-white/[0.06]' : ''}`}>
-          <span className="select-none w-12 shrink-0 pr-4 text-right text-white/25">{c.start + i}</span>
+          <span className="select-none w-12 shrink-0 pr-4 text-right text-white/55">{c.start + i}</span>
           <span className="whitespace-pre pr-6">{paint(l)}</span>
         </div>
       ))}
     </pre>
     <div className={`px-4 py-2.5 border-t border-white/10 ${MONO} text-[11.5px] text-white/50 truncate`}>
-      <span className="text-[#e8c48a]">{c.commit.hash}</span> {c.commit.msg} <span className="text-white/30">· {c.commit.date}</span>
+      <span className="text-[#e8c48a]">{c.commit.hash}</span> {c.commit.msg} <span className="text-white/55">· {c.commit.date}</span>
     </div>
   </div>
   );
@@ -392,13 +393,13 @@ const Panel = ({ w }) => (
           <pre className={`flex-1 overflow-hidden py-3 ${MONO} text-[10px] md:text-[11.5px] leading-[1.65]`}>
             {w.code.code.split('\n').map((l, i) => (
               <div key={i} className="flex">
-                <span className="select-none w-10 shrink-0 pr-3 text-right text-white/25">{w.code.start + i}</span>
+                <span className="select-none w-10 shrink-0 pr-3 text-right text-white/55">{w.code.start + i}</span>
                 <span className="whitespace-pre pr-6">{paint(l)}</span>
               </div>
             ))}
           </pre>
           <div className={`px-4 py-2 border-t border-white/10 ${MONO} text-[11px] text-white/50 truncate`}>
-            <span className="text-[#e8c48a]">{w.code.commit.hash}</span> {w.code.commit.msg} <span className="text-white/30">· {w.code.commit.date}</span>
+            <span className="text-[#e8c48a]">{w.code.commit.hash}</span> {w.code.commit.msg} <span className="text-white/55">· {w.code.commit.date}</span>
           </div>
         </div>
       ) : (
@@ -587,40 +588,9 @@ const Flows = () => (
   </section>
 );
 
-// The page below the fold is built one section at a time once the opening has played,
-// or all at once on the first touch, scroll or key. Building it up front froze phones
-// for over a second, right when the headline should appear.
-const BELOW = 5;
-const WAKE = ['pointerdown', 'wheel', 'touchstart', 'keydown', 'scroll'];
-const useStagedMount = () => {
-  const [step, setStep] = useState(0);
-  useEffect(() => {
-    let id = 0;
-    let n = 0;
-    const idle = window.requestIdleCallback ? (f) => window.requestIdleCallback(f, { timeout: 400 }) : (f) => setTimeout(f, 30);
-    const off = () => WAKE.forEach((e) => window.removeEventListener(e, all, true));
-    const next = () => {
-      if (n >= BELOW) { off(); return; }
-      n += 1;
-      setStep(n);
-      idle(next);
-    };
-    const all = () => { off(); clearTimeout(id); n = BELOW; setStep(BELOW); };
-    const begin = () => { clearTimeout(id); id = setTimeout(next, 1300); }; // after the headline has risen
-    id = setTimeout(next, 4000);
-    if (window.__appReady) begin();
-    else window.addEventListener('app-ready', begin, { once: true });
-    const arm = setTimeout(() => WAKE.forEach((e) => window.addEventListener(e, all, { capture: true, passive: true })), 0);
-    return () => { clearTimeout(id); clearTimeout(arm); n = BELOW; off(); window.removeEventListener('app-ready', begin); };
-  }, []);
-  // the page has its full height now: let every scroll position settle on it
-  useEffect(() => { if (step >= BELOW) ScrollTrigger.refresh(); }, [step]);
-  return step;
-};
-
 export const DeveloperHome = () => {
   const root = useRef(null);
-  const step = useStagedMount();
+  const step = useStagedMount(5);
   const below = step >= 2;
   useEffect(() => { window.scrollTo(0, 0); }, []);
 

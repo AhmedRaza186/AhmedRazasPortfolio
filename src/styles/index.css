@@ -7,12 +7,13 @@
   --color-canvas: #F5F4EF;
   --color-elevated: #FBFAF7;
   --color-text-primary: #111111;
-  --color-text-secondary: #686762;
-  --color-text-muted: #96958F;
+  --color-text-secondary: #5a5954;
+  --color-text-muted: #6c6b66;
   --color-border-subtle: #D9D7D0;
   --color-border-strong: #B9B7AF;
   --color-accent: #3157FF;
   --color-accent-hover: #2447E8;
+  --color-accent-text: #3157FF; /* the accent as small text: lighter on dark */
 
   --font-display: "Inter Tight", "Inter", system-ui, sans-serif;
   --font-body: "Inter", system-ui, sans-serif;
@@ -34,11 +35,12 @@
     --color-elevated: #1a1a1a;
     --color-text-primary: #f5f4ef;
     --color-text-secondary: #999999;
-    --color-text-muted: #666666;
+    --color-text-muted: #8f8f8f;
     --color-border-subtle: #262626;
     --color-border-strong: #333333;
     --color-accent: #3157FF;
     --color-accent-hover: #4a6cff;
+    --color-accent-text: #8ea2ff;
   }
   
   html, body {

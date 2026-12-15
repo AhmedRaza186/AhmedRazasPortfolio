@@ -52,7 +52,7 @@ const Phone = ({ step }) => {
         <div className="flex-1 flex flex-col justify-end gap-1.5 p-2.5 font-body">
           {shown.map((m, i) => <Bubble key={`${step >= CHAT.length - 1 ? 'end' : 'run'}-${i}-${m.from}`} m={m} />)}
         </div>
-        <div className="m-2 rounded-full bg-white px-3 py-2 text-[10.5px] text-black/35 font-body">Message</div>
+        <div className="m-2 rounded-full bg-white px-3 py-2 text-[10.5px] text-black/60 font-body">Message</div>
       </div>
     </div>
   );
@@ -177,7 +177,7 @@ export const ClientHero = ({ copy = CLIENT_COPY }) => {
         {/* Copy */}
         <div className="lg:col-span-7 relative z-10">
           <div className="ch-fade inline-flex items-center gap-3 rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-elevated)] pl-1.5 pr-4 py-1.5 mb-8">
-            <span className="w-8 h-8 rounded-full overflow-hidden shrink-0"><img src="/assets/personal/ahmedRazaPhoto.jpg" alt="" className="w-full h-full object-cover object-[64%_32%] scale-[1.6]" /></span>
+            <span className="w-8 h-8 rounded-full overflow-hidden shrink-0"><img src="/assets/personal/ahmedRazaPhoto-sm.webp" alt="" className="w-full h-full object-cover object-[64%_32%] scale-[1.6]" /></span>
             <span className="font-body text-sm text-[var(--color-text-primary)]">
               <span className="font-medium">Ahmed Raza</span>
               <span className="text-[var(--color-text-secondary)]">{copy.role}</span>
@@ -194,7 +194,7 @@ export const ClientHero = ({ copy = CLIENT_COPY }) => {
             <span aria-hidden="true" className="block overflow-hidden pb-[0.08em]">
               <span className="ch-line inline-flex items-baseline">
                 {copy.lead}&nbsp;
-                <span className="relative inline-grid overflow-hidden text-[var(--color-accent)]">
+                <span className="relative inline-grid overflow-hidden text-[var(--color-accent-text)]">
                   {WORDS.map((w, i) => (
                     <span
                       key={w}

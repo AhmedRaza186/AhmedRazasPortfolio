@@ -3,7 +3,7 @@
 //   - JSON-LD structured data (Person / WebSite / ProfilePage / CreativeWork / BlogPosting)
 //   - a plain-HTML copy of the page's key text inside #root, so crawlers and link
 //     previews that don't run JS still see real content. React replaces it on mount.
-// It also writes dist/sitemap.xml and dist/robots.txt.
+// It also writes dist/404.html, dist/sitemap.xml and dist/robots.txt.
 // The canonical domain comes only from src/data/site.js (siteConfig.url).
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
@@ -17,6 +17,7 @@ const { siteConfig } = await load('src/data/site.js');
 const { projects } = await load('src/data/projects.js');
 const { writingArticles } = await load('src/data/writing.js');
 const { achievements } = await load('src/data/achievements.js');
+const { LEGAL } = await load('src/data/legal.js');
 const { PAGE_SEO, projectSeo, metaDescription } = await load('src/data/seo.js');
 
 const SITE = siteConfig.url.replace(/\/$/, '');
@@ -139,6 +140,8 @@ const routes = [
     body: `<h1>Writing by ${esc(siteConfig.name)}</h1><ul>${writingArticles.map((a) => `<li><a href="/writing/${esc(a.slug)}">${esc(a.title)}</a> — ${esc(a.description)}</li>`).join('')}</ul>` }),
   page({ path: '/contact', ...PAGE_SEO['/contact'], priority: '0.7',
     body: `<h1>Contact ${esc(siteConfig.name)}</h1><p>${esc(PAGE_SEO['/contact'].description)}</p><p>${siteConfig.sameAs.map((u) => `<a href="${esc(u)}" rel="me">${esc(new URL(u).hostname.replace('www.', ''))}</a>`).join(' · ')}</p><p>Before you write, see the <a href="/work">projects</a> and <a href="/experience">experience</a>.</p>` }),
+  ...Object.entries(LEGAL).map(([p, doc]) => page({ path: p, ...PAGE_SEO[p], priority: '0.2',
+    body: `<h1>${esc(doc.heading)}</h1><p>Last updated ${esc(doc.updated)}</p><p>${esc(doc.intro)}</p>${doc.sections.map(([h, t]) => `<h2>${esc(h)}</h2>${t.map((x) => `<p>${esc(x)}</p>`).join('')}`).join('')}` })),
   ...projects.map((p) => page({
     path: `/work/${p.slug}`,
     ...projectSeo(p),
@@ -247,6 +250,12 @@ for (const route of routes) {
   await mkdir(outDir, { recursive: true });
   await writeFile(path.join(outDir, 'index.html'), render(route), 'utf8');
 }
+
+// ---------- 404.html: Vercel answers unknown addresses with this file and a real 404 status ----------
+// Any new route that is not in `routes` above also needs a rewrite in vercel.json.
+await writeFile(path.join(dist, '404.html'), template
+  .replace(/<title>[^<]*<\/title>/, `<title>Page not found | ${esc(siteConfig.name)}</title>`)
+  .replace(/(<meta\s+name="robots"\s+content=")[^"]*/, '$1noindex, follow'), 'utf8');
 
 // ---------- sitemap.xml + robots.txt ----------
 const sitemap =

@@ -8,6 +8,14 @@ export const PAGE_SEO = {
     title: 'Projects — Full Stack, AI and Web Apps',
     description: 'Projects by Ahmed Raza, Full Stack Developer in Karachi: AI developer tools, business software, full-stack web apps, creative frontends and games.',
   },
+  '/privacy': {
+    title: 'Privacy Policy',
+    description: "What Ahmed Raza's portfolio does with messages, developer cards, chats and feedback, what it keeps in your browser, and how to get it removed.",
+  },
+  '/terms': {
+    title: 'Terms of Use',
+    description: "The rules for using Ahmed Raza's portfolio website: prices, AI chat answers, developer cards, fair use and who owns the work shown here.",
+  },
   '/experience': {
     title: 'Experience — Full Stack Engineer at Graymat',
     description: "Ahmed Raza's work history: Full Stack Engineer at Graymat, building a multi-tenant operations platform for COD brands, plus earlier internships.",

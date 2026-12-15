@@ -119,7 +119,7 @@ export const JourneySection = () => {
       <Container>
         <div className="jarvis-section py-24 md:py-32" data-jarvis-explain="Ahmed is still figuring things out, but the direction is becoming clearer: build useful products, understand the systems behind them, and use technology to solve real problems.">
           <div className="flex flex-col items-center text-center">
-            <span className="text-meta text-[var(--color-accent)] mb-6 flex items-center gap-3">
+            <span className="text-meta text-[var(--color-accent-text)] mb-6 flex items-center gap-3">
               <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] inline-block" />
               THE DIRECTION
             </span>

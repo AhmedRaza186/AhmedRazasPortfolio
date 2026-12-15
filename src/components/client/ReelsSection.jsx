@@ -550,7 +550,7 @@ export const ReelsSection = () => {
                 </div>
               </div>
             </div>
-            <div className="mt-6 flex justify-center gap-6 font-meta text-[10px] tracking-widest text-white/45">
+            <div className="mt-6 flex justify-center gap-6 font-meta text-[10px] tracking-widest text-white/55">
               <span>{reels.indexOf(active) + 1} / {reels.length}</span>
               <span>{active.en ? 'URDU · ENGLISH' : 'URDU · ENGLISH SOON'}</span>
             </div>
@@ -570,11 +570,11 @@ export const ReelsSection = () => {
                     group === g ? 'bg-white text-black border-white' : 'border-white/15 text-white/60 hover:text-white hover:border-white/40'
                   }`}
                 >
-                  {g} <span className="opacity-50 ml-0.5">{count(g)}</span>
+                  {g} <span className="opacity-75 ml-0.5">{count(g)}</span>
                 </button>
               ))}
             </div>
-            <p className="font-body text-sm text-white/45 mb-6">{GROUP_NOTE[group]}</p>
+            <p className="font-body text-sm text-white/55 mb-6">{GROUP_NOTE[group]}</p>
 
             <ol className="np-list border-t border-white/10" role="list">
               {list.map((r, i) => {
@@ -587,7 +587,7 @@ export const ReelsSection = () => {
                       aria-current={on}
                       className={`group w-full text-left grid grid-cols-[2rem_2.5rem_1fr_auto] md:grid-cols-[2.5rem_2.75rem_1fr_auto] items-center gap-4 py-3 px-2 md:px-3 rounded-xl transition-colors duration-300 ${on ? 'bg-white/[0.06]' : 'hover:bg-white/[0.04]'}`}
                     >
-                      <span className="font-meta text-[11px] tracking-widest text-white/40">
+                      <span className="font-meta text-[11px] tracking-widest text-white/55">
                         {on ? <Equalizer /> : String(i + 1).padStart(2, '0')}
                       </span>
                       <span className="relative aspect-[9/16] w-full rounded-md overflow-hidden bg-white/5">
@@ -595,9 +595,9 @@ export const ReelsSection = () => {
                       </span>
                       <span className="min-w-0">
                         <span className={`block font-body text-[15px] md:text-base truncate transition-colors ${on ? 'text-white' : 'text-white/80 group-hover:text-white'}`}>{r.title}</span>
-                        <span className="block font-meta text-[10px] tracking-widest text-white/40 mt-1 truncate">{r.series.toUpperCase()}</span>
+                        <span className="block font-meta text-[10px] tracking-widest text-white/55 mt-1 truncate">{r.series.toUpperCase()}</span>
                       </span>
-                      <span className={`font-meta text-[10px] tracking-widest ${on ? 'text-[var(--color-accent)]' : 'text-white/30 group-hover:text-white/70'}`}>
+                      <span className={`font-meta text-[10px] tracking-widest ${on ? 'text-[#8ea2ff]' : 'text-white/55 group-hover:text-white/70'}`}>
                         {on ? 'PLAYING' : <span className="opacity-0 group-hover:opacity-100 transition-opacity">PLAY ▶</span>}
                       </span>
                     </button>

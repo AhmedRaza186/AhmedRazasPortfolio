@@ -1,7 +1,7 @@
 import { SEO } from '../components/common/SEO';
 import { TransitionLink } from '../components/ui/TransitionLink';
 
-// Unknown URLs: tell search engines not to index them (the host still answers 200 for SPA routes)
+// Unknown URLs: the host serves 404.html with a 404 status, and the app then shows this page
 export const NotFound = () => (
   <section className="min-h-[70vh] flex flex-col items-center justify-center px-6 text-center">
     <SEO title="Page not found" description="This page does not exist on Ahmed Raza's portfolio." noindex />

@@ -74,7 +74,7 @@ const List = () => {
           {shown.map((a) => (
             <li key={a.id} className="border-b border-[var(--color-border-subtle)]">
               <TransitionLink to={`/work/${a.slug}`} className="jarvis-section group grid grid-cols-[1fr_auto] md:grid-cols-[1.1fr_2fr_auto] gap-x-6 items-baseline py-4" data-jarvis-explain={`Project: ${a.title}. ${a.description}`}>
-                <span className="font-display text-xl md:text-2xl text-[var(--color-text-primary)] group-hover:text-[var(--color-accent)] transition-colors">{a.title}</span>
+                <span className="font-display text-xl md:text-2xl text-[var(--color-text-primary)] group-hover:text-[var(--color-accent-text)] transition-colors">{a.title}</span>
                 <span className="max-md:order-last max-md:col-span-2 text-sm text-[var(--color-text-secondary)] line-clamp-1">{a.description}</span>
                 <span className="text-sm tabular-nums text-[var(--color-text-secondary)]">{a.year}</span>
               </TransitionLink>

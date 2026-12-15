@@ -236,11 +236,11 @@ const autoQA = {
   // Dark lettering: keep it on a light panel in dark mode
   thumbOnLight: true,
   uiScreenshots: [
-    "/assets/projects/AutoQA/localhost_3000_.png",
+    "/assets/projects/AutoQA/localhost_3000_.webp",
     "/assets/projects/AutoQA/auto-qa-rouge.vercel.app_workspace.png",
-    "/assets/projects/AutoQA/auto-qa-rouge.vercel.app_workspace (1).png",
+    "/assets/projects/AutoQA/auto-qa-rouge.vercel.app_workspace (1).webp",
     "/assets/projects/AutoQA/autoqa2.png",
-    "/assets/projects/AutoQA/localhost_3000_workspace_github=connected.png"
+    "/assets/projects/AutoQA/localhost_3000_workspace_github=connected.webp"
   ],
   demo: {
     type: "local",
@@ -327,14 +327,14 @@ const goldenKeyEstates = {
   year: 2026,
   featured: true,
   logoImg: null,
-  thumbnail: "/assets/projects/GoldenKey/thumbnail.png",
+  thumbnail: "/assets/projects/GoldenKey/thumbnail.jpg",
   uiScreenshots: [
-    "/assets/projects/GoldenKey/Screenshot 2026-05-15 155820.png",
-    "/assets/projects/GoldenKey/Screenshot 2026-05-15 154512.png",
+    "/assets/projects/GoldenKey/Screenshot 2026-05-15 155820.webp",
+    "/assets/projects/GoldenKey/Screenshot 2026-05-15 154512.webp",
     "/assets/projects/GoldenKey/Screenshot 2026-05-14 164846.png",
-    "/assets/projects/GoldenKey/Screenshot 2026-05-15 170431.png",
+    "/assets/projects/GoldenKey/Screenshot 2026-05-15 170431.webp",
     "/assets/projects/GoldenKey/Screenshot 2026-05-15 184822.png",
-    "/assets/projects/GoldenKey/Screenshot 2026-05-15 190712.png"
+    "/assets/projects/GoldenKey/Screenshot 2026-05-15 190712.webp"
   ],
   demo: {
     type: "linkedin",
@@ -418,12 +418,12 @@ const vipSetup = {
   logoImg: null,
   thumbnail: "/assets/projects/VipSetup/vipsetup-logo.jpg",
   uiScreenshots: [
-    "/assets/projects/VipSetup/Screenshot 2026-08-20 004541.png",
-    "/assets/projects/VipSetup/Screenshot 2026-08-20 004716.png",
-    "/assets/projects/VipSetup/Screenshot 2026-08-20 004901.png",
-    "/assets/projects/VipSetup/Screenshot 2026-08-20 005016.png",
-    "/assets/projects/VipSetup/Screenshot 2026-08-20 005043.png",
-    "/assets/projects/VipSetup/vip-setup-demo.vercel.app_.png"
+    "/assets/projects/VipSetup/Screenshot 2026-08-20 004541.webp",
+    "/assets/projects/VipSetup/Screenshot 2026-08-20 004716.webp",
+    "/assets/projects/VipSetup/Screenshot 2026-08-20 004901.webp",
+    "/assets/projects/VipSetup/Screenshot 2026-08-20 005016.webp",
+    "/assets/projects/VipSetup/Screenshot 2026-08-20 005043.webp",
+    "/assets/projects/VipSetup/vip-setup-demo.vercel.app_.webp"
   ],
   demo: {
     type: "local",
@@ -460,11 +460,11 @@ const noirCafe = {
   logoImg: null,
   thumbnail: "/assets/projects/Noir/Noir-logo.jpg",
   uiScreenshots: [
-    "/assets/projects/Noir/noir-demo-self.vercel.app_.png",
-    "/assets/projects/Noir/NoirGallery.png",
-    "/assets/projects/Noir/NoirHero.png",
-    "/assets/projects/Noir/NoirLocation.png",
-    "/assets/projects/Noir/NoirSippinBag.png"
+    "/assets/projects/Noir/noir-demo-self.vercel.app_.webp",
+    "/assets/projects/Noir/NoirGallery.webp",
+    "/assets/projects/Noir/NoirHero.webp",
+    "/assets/projects/Noir/NoirLocation.webp",
+    "/assets/projects/Noir/NoirSippinBag.webp"
   ],
   demo: {
     type: "local",

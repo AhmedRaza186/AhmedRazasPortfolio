@@ -217,7 +217,7 @@ export const FeedbackWidget = () => {
                         <Star 
                           className={`w-8 h-8 transition-colors ${
                             (hoveredRating ? star <= hoveredRating : star <= rating)
-                              ? 'fill-[var(--color-accent)] text-[var(--color-accent)]'
+                              ? 'fill-[var(--color-accent)] text-[var(--color-accent-text)]'
                               : 'text-[var(--color-border-strong)]'
                           }`}
                         />

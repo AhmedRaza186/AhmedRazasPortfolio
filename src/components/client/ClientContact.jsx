@@ -48,7 +48,8 @@ export const sendMail = (params) => {
   // Empty fields are left out, so the template (emails/emailjs-contact.html) can hide them
   const topic = params.project_type && params.project_type !== 'Not specified' ? params.project_type : '';
   const full = Object.fromEntries(Object.entries({ subject: topic || 'Contact form', initial: [...(params.from_name || '')][0]?.toUpperCase(), ...params, project_type: topic }).filter(([, v]) => v));
-  return emailjs.send(service, template, full, { publicKey: key }).then(
+  // No scripted browsers, and one message per 15 s from the same browser
+  return emailjs.send(service, template, full, { publicKey: key, blockHeadless: true, limitRate: { id: 'mail', throttle: 15000 } }).then(
     () => true,
     (err) => {
       console.error(err?.text || err);
@@ -68,6 +69,7 @@ const EmailForm = ({ onClose: closeModal, initialMessage = '', initialName = '',
   const [name, setName] = useState(initialName);
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState(initialMessage);
+  const [trap, setTrap] = useState(''); // people never see this field; bots fill it in
   const [bad, setBad] = useState([]);
   const [status, setStatus] = useState('idle'); // idle | sending | sent | error
   const { playSuccess, playError, playOpen, playClose } = useSound();
@@ -97,6 +99,7 @@ const EmailForm = ({ onClose: closeModal, initialMessage = '', initialName = '',
     setBad(b);
     if (b.length || status === 'sending') return;
     setStatus('sending');
+    if (trap) { setStatus('sent'); return; }
     const ok = await sendMail({
       from_name: name.trim() || 'Website visitor',
       from_email: email.trim(),
@@ -145,6 +148,11 @@ const EmailForm = ({ onClose: closeModal, initialMessage = '', initialName = '',
               </div>
             </div>
 
+            <div className="absolute -left-[9999px] w-px h-px overflow-hidden" aria-hidden="true">
+              <label htmlFor="em-trap">Leave this empty</label>
+              <input id="em-trap" name="trap" tabIndex={-1} autoComplete="off" value={trap} onChange={(e) => setTrap(e.target.value)} />
+            </div>
+
             {status === 'error' && (
               <p className="mt-4 font-body text-[14px] text-red-500">
                 It didn&apos;t send. Try again, or email me at <a href={`mailto:${EMAIL}`} className="underline">{EMAIL}</a>.
@@ -155,6 +163,7 @@ const EmailForm = ({ onClose: closeModal, initialMessage = '', initialName = '',
               {status === 'sending' ? <span className="w-4 h-4 rounded-full border-2 border-current border-t-transparent animate-spin" /> : null}
               {status === 'sending' ? 'Sending…' : 'Send message'}
             </button>
+            <p className="mt-4 text-center font-body text-[13px] text-[var(--color-text-secondary)]">I only use this to reply. <a href="/privacy" target="_blank" className="underline underline-offset-4 hover:text-[var(--color-text-primary)]">Privacy policy</a></p>
           </form>
         )}
       </div>
@@ -239,10 +248,10 @@ export const QuickContact = () => {
 
       {/* Live preview of the message */}
       <div className={`cc-in mt-6 rounded-2xl p-4 md:p-5 ${dark ? 'bg-[#0b141a]' : 'bg-[#efeae2]'}`}>
-        <div className={`font-meta text-[10px] tracking-widest mb-3 ${dark ? 'text-white/45' : 'text-black/45'}`}>YOUR MESSAGE</div>
+        <div className={`font-meta text-[10px] tracking-widest mb-3 ${dark ? 'text-white/55' : 'text-black/60'}`}>YOUR MESSAGE</div>
         <div className={`ml-auto max-w-[92%] rounded-2xl rounded-tr-sm px-4 py-3 font-body text-[15px] leading-relaxed shadow-sm ${dark ? 'bg-[#005c4b] text-white' : 'bg-[#d9fdd3] text-[#111]'}`}>
           {message}
-          <div className={`mt-1 text-right text-[11px] ${dark ? 'text-white/50' : 'text-black/40'}`}>now ✓✓</div>
+          <div className={`mt-1 text-right text-[11px] ${dark ? 'text-white/75' : 'text-black/60'}`}>now ✓✓</div>
         </div>
       </div>
 

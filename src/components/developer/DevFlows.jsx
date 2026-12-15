@@ -295,7 +295,7 @@ const Trace = ({ f, index, total, still }) => {
         {/* the trace */}
         <div className="mt-7 md:mt-9 flex">
           {lanesCol}
-          <div ref={view} className={`relative flex-1 min-w-0 -mt-[26px] ${still ? 'overflow-x-auto' : 'overflow-hidden'}`}>
+          <div ref={view} tabIndex={still ? 0 : undefined} role={still ? 'group' : undefined} aria-label={still ? 'Diagram' : undefined} className={`relative flex-1 min-w-0 -mt-[26px] ${still ? 'overflow-x-auto' : 'overflow-hidden'}`}>
             <div ref={track} className="will-change-transform pt-0">{svg}</div>
             {!still && <div className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-[linear-gradient(270deg,var(--dv-bg),transparent)]" />}
           </div>
@@ -306,7 +306,7 @@ const Trace = ({ f, index, total, still }) => {
           <ol className="mt-10 grid md:grid-cols-2 gap-x-10 gap-y-6">
             {segs.map((sg) => (
               <li key={sg.i} className="flex gap-4">
-                <span className="font-mono text-[12px] pt-1" style={{ color: TONE[sg.kind] }}>{pad2(sg.i + 1)}</span>
+                <span className="font-mono text-[12px] pt-1" style={{ color: `color-mix(in srgb, ${TONE[sg.kind]} 50%, var(--dv-ink))` }}>{pad2(sg.i + 1)}</span>
                 <div>
                   <div className="text-[16px] text-[var(--dv-ink)]">{sg.t}</div>
                   <p className="mt-1 text-[14.5px] leading-relaxed text-[var(--dv-muted)]">{sg.d}</p>

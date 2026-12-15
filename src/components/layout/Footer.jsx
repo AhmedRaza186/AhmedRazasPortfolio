@@ -131,10 +131,13 @@ export const Footer = () => {
           </nav>
         </div>
 
-        <div className="relative z-10 mt-20 md:mt-28 pt-7 border-t border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-4 font-body text-sm text-white/45">
+        <div className="relative z-10 mt-20 md:mt-28 pt-7 border-t border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-4 font-body text-sm text-white/55">
           <p>Ahmed Raza · Full stack developer · Karachi, Pakistan</p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             <span className="w-full sm:w-auto">© 2026 Ahmed Raza</span>
+            {[['/privacy', 'Privacy'], ['/terms', 'Terms']].map(([to, name]) => (
+              <TransitionLink key={to} to={to} className="text-white/70 hover:text-white underline underline-offset-4 decoration-white/25">{name}</TransitionLink>
+            ))}
             <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('open-feedback'))} className="text-white/70 hover:text-white underline underline-offset-4 decoration-white/25">
               Leave feedback
             </button>

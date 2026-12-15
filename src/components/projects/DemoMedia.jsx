@@ -28,7 +28,7 @@ export const DemoMedia = ({ demo }) => {
         {/* Header / Fallback Link */}
         <div className="w-full bg-[var(--color-canvas)] border-b border-[var(--color-border-subtle)] px-6 py-4 flex justify-between items-center z-10 relative">
           <span className="font-meta text-xs tracking-widest text-[var(--color-text-secondary)]">PROJECT DEMO</span>
-          <a href={demo.url} target="_blank" rel="noopener noreferrer" className="font-meta text-xs tracking-widest text-[var(--color-accent)] hover:opacity-80 transition-opacity">
+          <a href={demo.url} target="_blank" rel="noopener noreferrer" className="font-meta text-xs tracking-widest text-[var(--color-accent-text)] hover:opacity-80 transition-opacity">
             WATCH ON LINKEDIN ↗
           </a>
         </div>

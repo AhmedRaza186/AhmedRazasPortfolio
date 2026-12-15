@@ -62,10 +62,10 @@ const MyCard = ({ links }) => {
         </div>
       </div>
       <dl className={`mt-7 grid grid-cols-[5.5rem_1fr] gap-y-2.5 ${MONO} text-[12.5px]`}>
-        <dt className="opacity-55">GitHub</dt><dd><a className={linkCls} href={links.github} target="_blank" rel="noopener noreferrer">@AhmedRaza186</a></dd>
-        <dt className="opacity-55">LinkedIn</dt><dd><a className={linkCls} href={links.linkedin} target="_blank" rel="noopener noreferrer">ahmed-raza-mun</a></dd>
-        <dt className="opacity-55">Instagram</dt><dd><a className={linkCls} href={links.instagram} target="_blank" rel="noopener noreferrer">@the_ahmed__raza</a></dd>
-        <dt className="opacity-55">Email</dt><dd className="truncate"><a className={linkCls} href={`mailto:${EMAIL}`}>{EMAIL}</a></dd>
+        <dt className="opacity-75">GitHub</dt><dd><a className={linkCls} href={links.github} target="_blank" rel="noopener noreferrer">@AhmedRaza186</a></dd>
+        <dt className="opacity-75">LinkedIn</dt><dd><a className={linkCls} href={links.linkedin} target="_blank" rel="noopener noreferrer">ahmed-raza-mun</a></dd>
+        <dt className="opacity-75">Instagram</dt><dd><a className={linkCls} href={links.instagram} target="_blank" rel="noopener noreferrer">@the_ahmed__raza</a></dd>
+        <dt className="opacity-75">Email</dt><dd className="truncate"><a className={linkCls} href={`mailto:${EMAIL}`}>{EMAIL}</a></dd>
       </dl>
       <div className="mt-auto pt-8">
         <Strip weeks={MY_WEEKS} />
@@ -331,7 +331,7 @@ export const DevSwap = ({ links, Kinetic }) => {
             <div className="w-full lg:w-auto [&>div]:!w-full lg:[&>div]:!w-auto">
             <Magnetic>
               <button type="submit" data-cursor-magnetic disabled={status === 'sending' || sent}
-                className="group relative grid place-items-center w-full lg:w-36 h-14 lg:h-36 lg:rounded-full bg-[var(--dv-accent)] text-white text-[15px] font-medium transition-transform active:scale-[0.96] disabled:opacity-70">
+                className="group relative grid place-items-center w-full lg:w-36 h-14 lg:h-36 lg:rounded-full bg-[#3157ff] text-white text-[15px] font-medium transition-transform active:scale-[0.96] disabled:opacity-70">
                 <span className="flex lg:flex-col items-center gap-2 lg:gap-1">
                   <span aria-hidden="true" className="text-[22px] leading-none transition-transform duration-500 group-hover:rotate-180">⇄</span>
                   <span>{status === 'sending' ? 'Sending…' : sent ? 'Swapped' : 'Send my links'}</span>
@@ -408,7 +408,7 @@ export const DevSwap = ({ links, Kinetic }) => {
                 <input type="checkbox" checked={wall} onChange={(e) => { setWall(e.target.checked); setBad((b) => b.filter((x) => x !== 'name')); }} disabled={sent}
                   className="mt-0.5 w-4 h-4 shrink-0 accent-[var(--dv-accent)]" />
                 <span className="text-[13.5px] leading-snug text-[var(--dv-muted)]">
-                  <span className="text-[var(--dv-ink)]">Put my card on the wall.</span> Shows your name, photo, links and GitHub year once I approve it. Never your email. One poster per person.
+                  <span className="text-[var(--dv-ink)]">Put my card on the wall.</span> Shows your name, photo, links and GitHub year once I approve it. Never your email. One poster per person. <a href="/privacy" target="_blank" className="underline underline-offset-4 hover:text-[var(--dv-ink)]">How I handle it</a>.
                 </span>
               </label>
             )}

@@ -14,7 +14,15 @@
   ],
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/admin/:page",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/my-cards",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/about",
       "destination": "/index.html"
     }
   ],

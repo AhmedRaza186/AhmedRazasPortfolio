@@ -686,7 +686,7 @@ export const WritingBook = ({ initialSlug = null }) => {
           Page sounds {soundEnabled ? 'on' : 'off'}
         </button>
       </div>
-      <p className="mt-3 font-meta text-[10px] tracking-[0.2em] uppercase text-[var(--color-text-secondary)]/70">
+      <p className="mt-3 font-meta text-[10px] tracking-[0.2em] uppercase text-[var(--color-text-secondary)]">
         {mobile ? 'Swipe to turn the page' : 'Use ← → keys, or click a page corner'}
       </p>
 

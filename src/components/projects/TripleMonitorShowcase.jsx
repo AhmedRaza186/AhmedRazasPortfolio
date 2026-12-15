@@ -188,13 +188,13 @@ export const TripleMonitorShowcase = ({ logoImg, thumbnail, uiScreenshots, title
       {/* Swipe Indicators and Buttons */}
       {allImages.length > 1 && (
         <div className="flex items-center gap-4 z-30 mt-8 md:mt-12">
-          <button onClick={handlePrev} className="w-10 h-10 rounded-full bg-[var(--color-elevated)] text-[var(--color-text-primary)] hover:text-[var(--color-accent)] hover:border-[var(--color-accent)] flex items-center justify-center border border-[var(--color-border-subtle)] shadow-sm transition-colors focus:outline-none">←</button>
+          <button onClick={handlePrev} className="w-10 h-10 rounded-full bg-[var(--color-elevated)] text-[var(--color-text-primary)] hover:text-[var(--color-accent-text)] hover:border-[var(--color-accent)] flex items-center justify-center border border-[var(--color-border-subtle)] shadow-sm transition-colors focus:outline-none">←</button>
           <div className="flex gap-2">
             {allImages.map((_, i) => (
               <div key={i} className={`w-2 h-2 rounded-full transition-colors ${i === currentIndex ? 'bg-[var(--color-accent)]' : 'bg-[var(--color-border-strong)]'}`} />
             ))}
           </div>
-          <button onClick={handleNext} className="w-10 h-10 rounded-full bg-[var(--color-elevated)] text-[var(--color-text-primary)] hover:text-[var(--color-accent)] hover:border-[var(--color-accent)] flex items-center justify-center border border-[var(--color-border-subtle)] shadow-sm transition-colors focus:outline-none">→</button>
+          <button onClick={handleNext} className="w-10 h-10 rounded-full bg-[var(--color-elevated)] text-[var(--color-text-primary)] hover:text-[var(--color-accent-text)] hover:border-[var(--color-accent)] flex items-center justify-center border border-[var(--color-border-subtle)] shadow-sm transition-colors focus:outline-none">→</button>
         </div>
       )}
 

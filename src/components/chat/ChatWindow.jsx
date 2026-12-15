@@ -96,7 +96,7 @@ export const ChatWindow = ({ messages, isLoading, onSendMessage, onClose, onRese
                 <button
                   key={q}
                   onClick={() => onSendMessage(q)}
-                  className="chat-chip text-left text-sm px-3.5 py-2 rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-canvas)] text-[var(--color-text-primary)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
+                  className="chat-chip text-left text-sm px-3.5 py-2 rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-canvas)] text-[var(--color-text-primary)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent-text)] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
                   style={{ animationDelay: `${200 + i * 70}ms` }}
                 >
                   {q}

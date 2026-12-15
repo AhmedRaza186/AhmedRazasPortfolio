@@ -159,7 +159,7 @@ const Sheet = ({ open, onClose, kind }) => {
   };
 
   const row = (k) =>
-    `w-full bg-transparent outline-none text-[15px] text-black placeholder:text-black/35 ${bad.includes(k) ? 'placeholder:text-[#ff3b30]/70' : ''}`;
+    `w-full bg-transparent outline-none text-[15px] text-black placeholder:text-black/60 ${bad.includes(k) ? 'placeholder:text-[#ff3b30]/70' : ''}`;
 
   return (
     <div
@@ -181,7 +181,7 @@ const Sheet = ({ open, onClose, kind }) => {
         <span className="w-12" />
       </div>
       <div className="px-4 py-2.5 border-y border-black/10 bg-white flex items-center gap-2 text-[15px]">
-        <span className="text-black/40">To:</span>
+        <span className="text-black/60">To:</span>
         <span className="flex items-center gap-1.5 rounded-full bg-[#e5f0ff] text-[#007aff] pl-0.5 pr-2.5 py-0.5">
           <span className="w-5 h-5 rounded-full overflow-hidden shrink-0"><img src={PHOTO} alt="" className="w-full h-full object-cover object-[50%_47%] scale-[3] origin-[50%_47%]" /></span>
           Ahmed Raza
@@ -191,7 +191,7 @@ const Sheet = ({ open, onClose, kind }) => {
       {status === 'sent' ? (
         <div className="flex-1 flex flex-col justify-end gap-2 px-4 pb-6">
           <div className="self-end max-w-[85%] rounded-[18px] rounded-br-[6px] bg-[#007aff] text-white text-[15px] leading-snug px-3.5 py-2 whitespace-pre-wrap break-words">{message.trim()}</div>
-          <span className="self-end text-[11px] text-black/40 -mt-1">Delivered</span>
+          <span className="self-end text-[11px] text-black/60 -mt-1">Delivered</span>
           <div className="self-start max-w-[85%] rounded-[18px] rounded-bl-[6px] bg-[#e5e5ea] text-[15px] leading-snug px-3.5 py-2">
             Thanks{name.trim() ? `, ${name.trim().split(/\s+/)[0]}` : ''}! I&apos;ll get back to you at {email.trim()}.
           </div>
@@ -200,16 +200,16 @@ const Sheet = ({ open, onClose, kind }) => {
         <div className="flex-1 overflow-y-auto px-4 pt-4 pb-3 flex flex-col gap-3" data-lenis-prevent>
           <div className="rounded-xl bg-white divide-y divide-black/10">
             <label className="flex items-center gap-3 px-3.5 py-2.5">
-              <span className={`w-14 text-[13px] ${bad.includes('name') ? 'text-[#ff3b30]' : 'text-black/45'}`}>Name</span>
+              <span className={`w-14 text-[13px] ${bad.includes('name') ? 'text-[#ff3b30]' : 'text-black/60'}`}>Name</span>
               <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" autoComplete="name" className={row('name')} />
             </label>
             <label className="flex items-center gap-3 px-3.5 py-2.5">
-              <span className={`w-14 text-[13px] ${bad.includes('email') ? 'text-[#ff3b30]' : 'text-black/45'}`}>Email</span>
+              <span className={`w-14 text-[13px] ${bad.includes('email') ? 'text-[#ff3b30]' : 'text-black/60'}`}>Email</span>
               <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@email.com" autoComplete="email" className={row('email')} />
             </label>
           </div>
           <div>
-            <p className="px-1 pb-1.5 text-[12px] uppercase tracking-wide text-black/40">About</p>
+            <p className="px-1 pb-1.5 text-[12px] uppercase tracking-wide text-black/60">About</p>
             <div className="flex flex-wrap gap-1.5">
               {Object.keys(kind.topics).map((t) => (
                 <button
@@ -236,7 +236,7 @@ const Sheet = ({ open, onClose, kind }) => {
               onChange={(e) => setMessage(e.target.value)}
               placeholder="Pick a topic above, or write your own…"
               aria-label="Message"
-              className="w-full h-full resize-none bg-transparent outline-none text-[15px] leading-snug px-3.5 py-2.5 pr-12 placeholder:text-black/35"
+              className="w-full h-full resize-none bg-transparent outline-none text-[15px] leading-snug px-3.5 py-2.5 pr-12 placeholder:text-black/60"
             />
             <button
               type="button"

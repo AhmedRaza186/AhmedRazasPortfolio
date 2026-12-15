@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useStagedMount } from '../../utils/useStagedMount';
 import { ClientHero } from '../client/ClientHero';
 import { IntroSection } from '../client/IntroSection';
 import { TVShowcase } from '../client/TVShowcase';
@@ -136,7 +137,7 @@ const ExperienceStrip = () => {
                   </span>
                 )}
               </div>
-              <div className="font-meta text-[10px] tracking-widest text-white/45 mb-5">{j.meta.toUpperCase()}</div>
+              <div className="font-meta text-[10px] tracking-widest text-white/55 mb-5">{j.meta.toUpperCase()}</div>
               <p className="font-body text-[15px] md:text-base text-white/75 leading-relaxed mb-5">{j.intro}</p>
               <ul className="space-y-3">
                 {j.points.map((t) => (
@@ -187,10 +188,10 @@ const WhatIBring = () => {
 
         <dl className="rb-nums grid grid-cols-2 lg:grid-cols-4 border-t border-[var(--color-border-subtle)]">
           {IMPACT.map((m, i) => (
-            <div key={m.label} className={`rb-num py-6 md:py-8 pr-4 border-b border-[var(--color-border-subtle)] ${i % 2 ? 'pl-4 md:pl-8 border-l' : ''} ${i === 2 ? 'lg:pl-8 lg:border-l' : ''}`}>
-              <dd className="font-display text-[clamp(2.75rem,5.5vw,4.75rem)] leading-none tracking-[-0.04em] text-[var(--color-text-primary)] mb-3">{m.value}</dd>
-              <dt className="font-body text-[14px] md:text-[15px] text-[var(--color-text-secondary)] leading-snug max-w-[15rem]">{m.label}</dt>
-              <div className="mt-2 font-meta text-[10px] tracking-widest text-[var(--color-accent)]">{m.where.toUpperCase()}</div>
+            <div key={m.label} className={`rb-num flex flex-col py-6 md:py-8 pr-4 border-b border-[var(--color-border-subtle)] ${i % 2 ? 'pl-4 md:pl-8 border-l' : ''} ${i === 2 ? 'lg:pl-8 lg:border-l' : ''}`}>
+              <dt className="order-2 font-body text-[14px] md:text-[15px] text-[var(--color-text-secondary)] leading-snug max-w-[15rem]">{m.label}</dt>
+              <dd className="order-1 font-display text-[clamp(2.75rem,5.5vw,4.75rem)] leading-none tracking-[-0.04em] text-[var(--color-text-primary)] mb-3">{m.value}</dd>
+              <dd className="order-3 mt-2 font-meta text-[10px] tracking-widest text-[var(--color-accent-text)]">{m.where.toUpperCase()}</dd>
             </div>
           ))}
         </dl>
@@ -234,11 +235,11 @@ const PrArt = () => (
   <div className="rounded-xl bg-[var(--color-canvas)] p-4 font-body text-[13px]">
     <div className="flex items-center justify-between gap-3 mb-3">
       <span className="font-medium text-[var(--color-text-primary)] truncate">Move sync job to per-client pipeline</span>
-      <span className="shrink-0 font-meta text-[10px] tracking-widest rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 px-2 py-0.5">CHECKS ✓</span>
+      <span className="shrink-0 font-meta text-[10px] tracking-widest rounded-full bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 px-2 py-0.5">CHECKS ✓</span>
     </div>
     <div className="flex items-center gap-3 font-meta text-[11px] text-[var(--color-text-secondary)]">
-      <span className="text-emerald-600 dark:text-emerald-400">+128</span>
-      <span className="text-red-500">−42</span>
+      <span className="text-emerald-800 dark:text-emerald-400">+128</span>
+      <span className="text-red-700 dark:text-red-400">−42</span>
       <span>3 files · typed</span>
     </div>
   </div>
@@ -252,7 +253,7 @@ const ShadowArt = () => (
         <span className="text-[var(--color-text-primary)]">{v}</span>
       </div>
     ))}
-    <div className="mt-2.5 font-meta text-[10px] tracking-widest text-emerald-600 dark:text-emerald-400">OUTPUTS MATCH → SWITCH</div>
+    <div className="mt-2.5 font-meta text-[10px] tracking-widest text-emerald-800 dark:text-emerald-400">OUTPUTS MATCH → SWITCH</div>
   </div>
 );
 
@@ -357,6 +358,7 @@ const RecruiterContact = () => {
 };
 
 export const RecruiterHome = () => {
+  const step = useStagedMount(7);
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
@@ -364,17 +366,19 @@ export const RecruiterHome = () => {
   return (
     <>
       <ClientHero copy={HERO} />
-      <IntroSection
-        facts={INTRO_FACTS}
-        wa={WA}
-        blurb="A full-stack engineer from Karachi, working on a live platform at Graymat. Press play and I'll introduce myself."
-      />
-      <TVShowcase lineup={LINEUP} blurb="Professional work and my own products. Click around inside the screen, or open it in a new tab." />
-      <ExperienceStrip />
-      <WhatIBring />
-      <ProcessSection content={PROCESS} />
-      <RecruiterContact />
-      <Footer />
+      {step >= 1 && (
+        <IntroSection
+          facts={INTRO_FACTS}
+          wa={WA}
+          blurb="A full-stack engineer from Karachi, working on a live platform at Graymat. Press play and I'll introduce myself."
+        />
+      )}
+      {step >= 2 && <TVShowcase lineup={LINEUP} blurb="Professional work and my own products. Click around inside the screen, or open it in a new tab." />}
+      {step >= 3 && <ExperienceStrip />}
+      {step >= 4 && <WhatIBring />}
+      {step >= 5 && <ProcessSection content={PROCESS} />}
+      {step >= 6 && <RecruiterContact />}
+      {step >= 7 && <Footer />}
     </>
   );
 };
