@@ -47,7 +47,7 @@ export const sendMail = (params) => {
   if (!service || !template || !key) return Promise.resolve(false);
   // Empty fields are left out, so the template (emails/emailjs-contact.html) can hide them
   const topic = params.project_type && params.project_type !== 'Not specified' ? params.project_type : '';
-  const full = Object.fromEntries(Object.entries({ subject: topic || 'Contact form', ...params, project_type: topic }).filter(([, v]) => v));
+  const full = Object.fromEntries(Object.entries({ subject: topic || 'Contact form', initial: [...(params.from_name || '')][0]?.toUpperCase(), ...params, project_type: topic }).filter(([, v]) => v));
   return emailjs.send(service, template, full, { publicKey: key }).then(
     () => true,
     (err) => {

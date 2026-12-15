@@ -106,7 +106,7 @@ export const Contact = () => {
           </div>
         </div>
       </Container>
-      <EmailModal open={mailOpen} onClose={() => setMailOpen(false)} initialMessage={HELLO} topic={persona || ''} />
+      <EmailModal open={mailOpen} onClose={() => setMailOpen(false)} initialMessage={HELLO} topic={persona ? `Contact page, viewing as ${persona}` : 'Contact page'} />
       <Footer />
     </div>
   );

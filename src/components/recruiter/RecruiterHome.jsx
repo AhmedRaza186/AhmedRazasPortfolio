@@ -351,7 +351,7 @@ const RecruiterContact = () => {
           </div>
         </div>
       </div>
-      <EmailModal open={mailOpen} onClose={() => setMailOpen(false)} initialMessage={HELLO} topic="recruiter" />
+      <EmailModal open={mailOpen} onClose={() => setMailOpen(false)} initialMessage={HELLO} topic="From the recruiter page" />
     </section>
   );
 };
