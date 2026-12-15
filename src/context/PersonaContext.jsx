@@ -41,8 +41,10 @@ const store = (id) => {
 // The manage-my-card link is only ever mailed to developers
 const fromPath = () => (window.location.pathname.startsWith('/my-cards') ? 'developer' : null);
 
-// The persona this visit opens with, readable before React runs
-export const savedPersona = () => fromUrl() || fromStorage() || fromPath();
+// The persona this visit opens with, readable before React runs. On the home page only ?for=
+// counts: the bare address always asks. Other pages have no ?for=, so they use the last choice.
+export const savedPersona = () =>
+  fromUrl() || (window.location.pathname === '/' ? null : fromStorage() || fromPath());
 
 // Crawlers can't answer "Who's visiting?", and the admin pages don't need to: both get the site directly.
 const skipsGate = () =>
@@ -62,7 +64,7 @@ const PersonaContext = createContext(null);
 
 export const PersonaProvider = ({ children }) => {
   const [persona, setPersonaState] = useState(savedPersona);
-  // Only a first visit with nothing chosen yet sees the selection screen
+  // Nothing chosen for this address: show the selection screen
   const [gated] = useState(() => !persona && !skipsGate());
   const [pickerOpen, setPickerOpen] = useState(false);
   const [region, setRegion] = useState(null);
