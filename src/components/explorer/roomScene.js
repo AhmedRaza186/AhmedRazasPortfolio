@@ -2,9 +2,10 @@ import * as THREE from 'three';
 import { CLIMB, FRAMES, WORK } from './stops';
 import { GAMES, H as GH, W as GW, paint } from './games';
 import { sceneDrawn } from '../../utils/warmUp';
+import { EYES, NECK, SHOULDER, UPPER, body, chairFoot, chairSeat, foreArm, head, pupils, upperArm } from './ahmed';
 import {
-  ARC, DESK, HILL, OAK_D, WALL, WIN, art, cabinet, campAt, campNear, clamp, daySky, furnish, hikerBody, kit, lerp, mountain,
-  nightSky, overshoot, paintBoot, paintCall, paintLeaf, paintMarquee, paintSign, pathAt, shelveBooks, smooth,
+  ARC, DESK, HILL, IDM_BOX, IDM_S, OAK_D, WALL, WIN, art, cabinet, campAt, campNear, clamp, daySky, furnish, hikerBody, kit, lerp, mountain,
+  nightSky, overshoot, paintBoot, paintCall, paintLeaf, paintIdm, paintMarquee, pathAt, shelveBooks, smooth,
 } from './roomKit';
 
 /*
@@ -18,18 +19,21 @@ import {
 
 const FOV = 30;
 const TAN = Math.tan((FOV / 2) * (Math.PI / 180));
+const IDM_Y = 10.9; // the street outside, as seen over the window sill
+const LAP = -1.4; // x of the laptop
+const CALL = 6.3; // x of the phone
 const LID = -0.24; // how far the open laptop leans back
 
 // Where the camera stands at each stop: looking at `at` from `dir`, close enough for w x h to fill its pane
 const VIEWS = [
   { at: [-1.6, 18, 0], dir: [0.03, 0.02, 1], w: 50, h: 37, tall: { at: [0, 20.6, 0], w: 23, h: 46 } },
-  { at: [-1, DESK + 1.95, -1.5], dir: [0, 0.28, 1], w: 6.6, h: 4.9 },
+  { at: [LAP, DESK + 1.95, -1.5], dir: [0, 0.28, 1], w: 6.6, h: 4.9 },
   { at: [WIN.x, WIN.y, WALL], dir: [0.14, -0.05, 1], w: 12, h: 11.2 },
   { at: [HILL.x, HILL.y + 1.9, HILL.z], dir: [0.12, 0.2, 1], w: 7.2, h: 5.8 },
   { at: [6.4, 18.6, WALL], dir: [-0.05, -0.03, 1], w: 15.4, h: 9 },
   { at: [ARC.x, 10.95, ARC.z + 1], dir: [0, Math.sin(ARC.tilt), Math.cos(ARC.tilt)], w: 7.2, h: 6.9 },
   { at: [-7, DESK + 0.2, 0.9], dir: [0, 1.25, 1], w: 7.4, h: 5.2 },
-  { at: [5.5, DESK + 1.8, 0.5], dir: [-0.16, 0.18, 1], w: 4.6, h: 4.7 },
+  { at: [CALL, DESK + 1.8, 0.5], dir: [-0.16, 0.18, 1], w: 4.6, h: 4.7 },
 ];
 
 // cardOf(stop): how tall that stop's words are, which on a phone sit under the object
@@ -99,7 +103,8 @@ export const createRoom = ({ host, cardOf, onPick, onClimb, onScreen }) => {
   const glow = bulb('#8fa6ff', 13, -1, 9.6, 1.8);
   const arcGlow = bulb('#7d97ff', 15, ARC.x, 11.5, 4);
   const shelf = bulb('#ffd9a0', 13, HILL.x + 1.5, HILL.y + 5.4, 2.4);
-  scene.add(hemi, sun, lamp, glow, arcGlow, shelf);
+  const front = bulb('#ffd2a0', 17, 0.5, 13.5, 15);
+  scene.add(hemi, sun, lamp, glow, arcGlow, shelf, front);
   const shadeMat = own(new THREE.MeshStandardMaterial({ color: '#f0b323', emissive: '#ffae2b', emissiveIntensity: 0, roughness: 0.7 }));
   const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 1.25, 1.5, 32), shadeMat);
   shade.position.set(7.2, DESK + 5.2, -1.45);
@@ -143,7 +148,7 @@ export const createRoom = ({ host, cardOf, onPick, onClimb, onScreen }) => {
   tube.rotation.x = -ARC.tilt;
 
   /* Laptop */
-  const laptop = group(-1, DESK, -0.2);
+  const laptop = group(LAP, DESK, -0.2);
   build((b) => {
     b.box(5.6, 0.2, 3.7, '#c8cbd2', 0, 0.12, 0, 0.09);
     for (let r = 0; r < 4; r++) for (let c = 0; c < 11; c++) b.box(0.36, 0.05, 0.3, '#2b2e37', -2.05 + c * 0.41, 0.235, -1.15 + r * 0.37, 0.02);
@@ -221,26 +226,31 @@ export const createRoom = ({ host, cardOf, onPick, onClimb, onScreen }) => {
   const skyMat = lit(skyDay.tex);
   plane(90, 34, skyMat, WIN.x, 18, WALL - 34);
   const cityMat = own(new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
-  const OFF = { cols: 6, rows: 7, w: 7.6, h: 11.4, x: WIN.x - 0.6, y: 14.6, z: WALL - 13 };
   const street = build((c) => {
     [[-19, 9, 13, -26, '#b9c6da'], [-11, 8, 16.5, -29, '#c6d0e0'], [-1, 9, 14, -27, '#b3c1d6'], [8, 10, 17, -30, '#c9d3e2'], [16, 9, 12, -26, '#b9c6da'], [-27, 9, 18, -30, '#c9d3e2']].forEach(([x, w, h, z, col]) => c.add(new THREE.BoxGeometry(w, h, 4), col, WIN.x + x, h / 2 + 4, WALL + z));
-    c.add(new THREE.BoxGeometry(OFF.w, OFF.h, 3), '#e8603c', OFF.x, OFF.y, OFF.z - 1.5);
-    c.add(new THREE.BoxGeometry(OFF.w + 0.5, 0.4, 3.4), '#c94c2c', OFF.x, OFF.y + OFF.h / 2, OFF.z - 1.5);
+    c.add(new THREE.BoxGeometry(60, 8, 12), '#a9adb5', WIN.x, IDM_Y - 4, WALL - 14);
+    c.add(new THREE.BoxGeometry(60, 0.16, 0.5), '#dfe3e8', WIN.x, IDM_Y - 0.06, WALL - 9.4);
   }, scene, cityMat);
   street.castShadow = street.receiveShadow = false;
-  const COUNT = OFF.cols * OFF.rows;
-  const panes = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.78, 0.95), own(new THREE.MeshBasicMaterial({ toneMapped: false })), COUNT);
-  const DARK = new THREE.Color('#5a2a1c');
-  const LIT = new THREE.Color('#ffe39a');
+  const IDM_Z = WALL - 13;
+  const idmX = (u) => WIN.x - 4.6 + u * IDM_S;
+  const idmY = (v) => IDM_Y - v * IDM_S;
+  const idm = draws(phone ? 1340 : 2010, phone ? 890 : 1335, paintIdm);
+  const idmMat = lit(idm.tex, { transparent: true });
+  plane(IDM_BOX.w * IDM_S, IDM_BOX.h * IDM_S, idmMat, idmX(IDM_BOX.x + IDM_BOX.w / 2), idmY(IDM_BOX.y + IDM_BOX.h / 2), IDM_Z);
+  // the glass behind the fins upstairs, three panes to a slot
+  const COLS = 30;
+  const COUNT = COLS * 3;
+  const panes = new THREE.InstancedMesh(new THREE.PlaneGeometry(13 * IDM_S, 67 * IDM_S), own(new THREE.MeshBasicMaterial({ toneMapped: false })), COUNT);
+  const DARK = new THREE.Color('#2b313d');
+  const LIT = new THREE.Color('#ffd98a');
   const tint = new THREE.Color();
   for (let i = 0; i < COUNT; i++) {
-    panes.setMatrixAt(i, new THREE.Matrix4().makeTranslation(OFF.x + ((i % OFF.cols) - (OFF.cols - 1) / 2) * 1.16, OFF.y - 4.6 + Math.floor(i / OFF.cols) * 1.33, OFF.z + 0.02));
+    panes.setMatrixAt(i, new THREE.Matrix4().makeTranslation(idmX(55.5 + (i % COLS) * 22), idmY(-745 + Math.floor(i / COLS) * 71.5), IDM_Z + 0.02));
     panes.setColorAt(i, DARK);
   }
   panes.frustumCulled = false;
   scene.add(panes);
-  const sign = draws(640, 96, paintSign);
-  plane(5.6, 0.84, lit(sign.tex, { transparent: true }), OFF.x, OFF.y + OFF.h / 2 - 0.82, OFF.z + 0.05);
   let litWas = -1;
   const lightOffice = (p) => {
     if (Math.abs(p - litWas) < 0.002) return;
@@ -301,7 +311,7 @@ export const createRoom = ({ host, cardOf, onPick, onClimb, onScreen }) => {
   build((c) => {
     c.box(PW * 2 + 0.3, 0.1, PH + 0.26, '#2444d6', 0, 0.05, 0, 0.04);
     [-1, 1].forEach((d) => c.box(PW, 0.16, PH, '#fdf9ee', (d * PW) / 2, 0.16, 0, 0.03));
-    c.tube(0.07, 0.07, 2.9, '#f0b323', PW + 0.75, 0.08, 0.3, Math.PI / 2, 0, 0.2);
+    c.tube(0.07, 0.07, 2.9, '#f0b323', 0.6, 0.08, 2.35, 0, 0.1, Math.PI / 2);
   }, book);
   [-1, 1].forEach((d, i) => {
     const p = plane(PW - 0.06, PH - 0.06, pageMats[i], (d * PW) / 2, 0.25, 0, book);
@@ -334,7 +344,7 @@ export const createRoom = ({ host, cardOf, onPick, onClimb, onScreen }) => {
   const turn = { t: -1, rest: 0.8 };
 
   /* Phone on a stand, ringing */
-  const stand = group(5.5, DESK, 0.5);
+  const stand = group(CALL, DESK, 0.5);
   stand.rotation.y = -0.16;
   build((c) => {
     c.box(1.7, 0.3, 1.6, OAK_D, 0, 0.15, 0, 0.1);
@@ -349,6 +359,24 @@ export const createRoom = ({ host, cardOf, onPick, onClimb, onScreen }) => {
   const callMat = lit(call.tex);
   plane(1.56, 3.24, callMat, 0, 1.7, 0.104, handset);
   let callNext = 0;
+
+  /* Ahmed, on a chair with wheels: he turns round to say hello, then rolls out of the camera's way */
+  const chair = group(0, 0, 0);
+  build(chairFoot, chair);
+  const swivel = group(0, 0, 0, chair);
+  build(chairSeat, swivel);
+  build(body, swivel);
+  const skull = group(...NECK, swivel);
+  build(head, skull);
+  const eyes = group(...EYES, skull);
+  build(pupils, eyes).castShadow = false;
+  const arm = group(...SHOULDER, swivel);
+  build(upperArm, arm);
+  const elbow = group(0, -UPPER, 0, arm);
+  build(foreArm, elbow);
+  const me = { hello: -1, up: 0, key: '', late: 0 };
+  // per stop: x, z, which way he faces
+  const SEATS = [[2.5, 6.2, -0.4], [5.6, 7.6, -1.1], [5.6, 7.6, -1.1], [-6.5, 7.6, -1.3], [-6.5, 7.6, -2.6], [-6.5, 7.6, -2.6], [5.6, 7.6, -2.6], [-3.2, 7.6, -2.6]];
 
   /* Wall clock, on Karachi time */
   const clock = group(16.6, 22.4, WALL + 0.2);
@@ -377,8 +405,8 @@ export const createRoom = ({ host, cardOf, onPick, onClimb, onScreen }) => {
 
   /* Invisible boxes, for clicking things from across the room */
   const hits = [
-    [1, 6, 4, 4, -1, DESK + 2, -0.5], [2, WIN.w, WIN.h, 1, WIN.x, WIN.y, WALL], [3, 8.6, 17.6, 4, HILL.x, 8.8, WALL + 2],
-    [4, 15, 8, 1, 6.4, 18.8, WALL], [5, 7, 17, 5, ARC.x, 8.5, ARC.z], [6, 6.4, 1.4, 4.4, -7, DESK + 0.5, 0.9], [7, 2.6, 4.2, 2.4, 5.5, DESK + 2, 0.5],
+    [1, 6, 4, 4, LAP, DESK + 2, -0.5], [2, WIN.w, WIN.h, 1, WIN.x, WIN.y, WALL], [3, 8.6, 17.6, 4, HILL.x, 8.8, WALL + 2],
+    [4, 15, 8, 1, 6.4, 18.8, WALL], [5, 7, 17, 5, ARC.x, 8.5, ARC.z], [6, 6.4, 1.4, 4.4, -7, DESK + 0.5, 0.9], [7, 2.6, 4.2, 2.4, CALL, DESK + 2, 0.5],
   ].map(([stop, w, h, d, x, y, z]) => {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d));
     m.position.set(x, y, z);
@@ -386,6 +414,10 @@ export const createRoom = ({ host, cardOf, onPick, onClimb, onScreen }) => {
     m.userData.stop = stop;
     return m;
   });
+  const ME = 8;
+  const meHit = new THREE.Mesh(new THREE.BoxGeometry(4.4, 13, 4.4));
+  meHit.userData.stop = ME;
+  hits.push(meHit);
 
   /* Camera */
   const size = { w: 1, h: 1, side: true };
@@ -440,7 +472,7 @@ export const createRoom = ({ host, cardOf, onPick, onClimb, onScreen }) => {
   let time = 0;
   let slow = 0;
   let placeFn = null;
-  const C = Object.fromEntries(Object.entries({ wall: ['#eee8dc', '#343b5e'], floor: ['#cda77c', '#6a5561'], city: ['#ffffff', '#5d6298'], sun: ['#fff1da', '#8ea2ff'], sky: ['#ffffff', '#7f8fd6'] }).map(([k, v]) => [k, v.map((c) => new THREE.Color(c))]));
+  const C = Object.fromEntries(Object.entries({ wall: ['#eee8dc', '#343b5e'], floor: ['#cda77c', '#6a5561'], city: ['#ffffff', '#5d6298'], idm: ['#ffffff', '#a3a9d6'], sun: ['#fff1da', '#8ea2ff'], sky: ['#ffffff', '#7f8fd6'] }).map(([k, v]) => [k, v.map((c) => new THREE.Color(c))]));
   const light = () => {
     const n = night;
     hemi.intensity = lerp(2.25, 0.5, n);
@@ -450,11 +482,13 @@ export const createRoom = ({ host, cardOf, onPick, onClimb, onScreen }) => {
     lamp.intensity = n * 170 * smooth(0.05, 0.2, st.wake);
     glow.intensity = n * 26 * smooth(0.3, 0.6, st.wake);
     shelf.intensity = n * 46 * smooth(0.2, 0.4, st.wake);
+    front.intensity = n * 62 * smooth(0.2, 0.5, st.wake);
     shadeMat.emissiveIntensity = n * 0.75 * smooth(0.05, 0.2, st.wake);
     arcGlow.intensity = n * 34 * smooth(0.5, 0.75, st.wake);
     wallMat.color.lerpColors(...C.wall, n);
     floorMat.color.lerpColors(...C.floor, n);
     cityMat.color.lerpColors(...C.city, n);
+    idmMat.color.lerpColors(...C.idm, n);
     scene.background.copy(wallMat.color);
     skyMat.map = n > 0.5 ? skyNight.tex : skyDay.tex;
   };
@@ -552,6 +586,40 @@ export const createRoom = ({ host, cardOf, onPick, onClimb, onScreen }) => {
     } else turn.rest = 0.5;
     return false;
   };
+  const actMe = (dt) => {
+    const i = Math.min(Math.floor(st.s), SEATS.length - 2);
+    const f = smooth(0.05, 0.85, st.s - i);
+    const [x, z, yaw] = SEATS[i].map((v, n) => lerp(v, SEATS[i + 1][n], f));
+    const turned = smooth(0.3, 0.9, st.wake);
+    if (st.wake > 0.72 && me.hello < 0) me.hello = 0;
+    if (me.hello >= 0 && me.hello < 3) me.hello += dt;
+    const waving = me.hello >= 0 && me.hello < 2.5 && st.s < 0.8;
+    me.up = clamp(me.up + (waving ? dt * 3 : -dt * 2.6));
+    const up = smooth(0, 1, me.up);
+    const wag = up * Math.sin(me.hello * 9.5) * 0.34;
+    const blink = st.s < 0.6 && time % 3.7 < 0.12 ? 0.12 : 1;
+    const look = st.s < 0.6 ? turned : 0;
+    const key = [x, z, yaw, turned, up, wag, blink, st.px * look, st.py * look].map((v) => v.toFixed(3)).join();
+    if (key === me.key) {
+      if (me.late) { me.late = 0; renderer.shadowMap.needsUpdate = true; return true; }
+      return false;
+    }
+    const pose = (k) => k.split(',').slice(0, 6).join();
+    if (pose(key) !== pose(me.key)) me.late += 1;
+    me.key = key;
+    chair.position.set(x, 0, z);
+    meHit.position.set(x, 6.5, z);
+    meHit.updateMatrixWorld();
+    swivel.rotation.y = lerp(-3.05, yaw, turned);
+    skull.rotation.set(-st.py * 0.16 * look, (0.22 + st.px * 0.4) * look, up * -0.1);
+    eyes.scale.y = blink;
+    // at rest the hand lies on the arm rest; waving, it is up beside his head
+    arm.rotation.set(lerp(0.05, -0.35, up), 0, lerp(-0.37, -1.15, up));
+    elbow.rotation.set(lerp(1.72, 0.15, up), 0, lerp(-0.34, 0.95, up) + wag);
+    // redrawing every shadow is the costly part: on phones his own catches up every third frame
+    if (me.late >= (phone ? 3 : 1)) { me.late = 0; renderer.shadowMap.needsUpdate = true; }
+    return true;
+  };
   const actPhone = (dt) => {
     if (near(7) <= 0.35) return false;
     handset.rotation.z = time % 2.2 < 1.1 ? Math.sin(time * 46) * 0.022 : 0;
@@ -603,7 +671,7 @@ export const createRoom = ({ host, cardOf, onPick, onClimb, onScreen }) => {
     const n2 = near(2);
     officeLit = n2 > 0.35 ? Math.min(1, officeLit + dt * 0.42) : n2 === 0 ? 0 : officeLit;
     lightOffice(Math.max(0.16, officeLit));
-    if ([actFrames(dt), actLaptop(dt), actClimb(dt), actBook(dt), actPhone(dt)].some(Boolean)) dirty = true;
+    if ([actFrames(dt), actLaptop(dt), actClimb(dt), actBook(dt), actPhone(dt), actMe(dt)].some(Boolean)) dirty = true;
     if (st.s < 0.6 && tellTime()) dirty = true;
     // too sharp for this GPU: step the resolution down until it keeps up
     if (moving && gap < 250) {
@@ -645,17 +713,17 @@ export const createRoom = ({ host, cardOf, onPick, onClimb, onScreen }) => {
     return ray.intersectObjects(hits, false)[0]?.object.userData.stop || 0;
   };
   cv.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') cv.style.cursor = under(e) ? 'pointer' : ''; });
-  cv.addEventListener('click', (e) => { const s = under(e); if (s) onPick?.(s); });
+  cv.addEventListener('click', (e) => { const s = under(e); if (s === ME) me.hello = 0; else if (s) onPick?.(s); });
 
   const begin = () => { if (!gone && !started) { started = true; run(); sceneDrawn('explorer'); } };
   document.fonts?.load('700 40px "Inter Tight"').then(() => {
     if (gone) return;
-    [boot, marquee, sign, call, game, ...letters, ...leaves].forEach((a) => a.redraw());
+    [boot, marquee, idm, call, game, ...letters, ...leaves].forEach((a) => a.redraw());
     dirty = true;
   }).catch(() => {});
   renderer.compileAsync(scene, camera).then(begin, begin);
 
-  const TAGS = [[1, -1, DESK + 4.2, -1.8], [2, WIN.x, WIN.y + WIN.h / 2 + 0.9, WALL], [3, HILL.x + 1.8, 18.9, -2], [4, 6.4, 23.6, WALL], [5, ARC.x, 18, ARC.z], [6, -5.9, DESK + 1, 0.9], [7, 4.9, DESK + 4.7, 0.5]];
+  const TAGS = [[1, LAP - 0.6, DESK + 4.2, -1.8], [2, WIN.x, WIN.y + WIN.h / 2 + 0.9, WALL], [3, HILL.x + 1.8, 18.9, -2], [4, 6.4, 23.6, WALL], [5, ARC.x, 18, ARC.z], [6, -5.9, DESK + 1, 0.9], [7, CALL + 0.4, DESK + 4.5, 0.5]];
   return {
     wake: () => { st.awake = true; face.src = '/assets/personal/ahmed-square.webp'; },
     setPlace: (s) => { st.to = s; },

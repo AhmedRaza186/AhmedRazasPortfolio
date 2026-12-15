@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { garden, villa } from '../experience/rooms';
 import { ARTICLES, CLIMB, SPINES } from './stops';
 
 /* Shapes and painted surfaces for the room. roomScene.js puts them in place and moves them. */
@@ -94,9 +95,15 @@ export const paintBoot = (g, w, h) => {
   g.letterSpacing = '-6px';
   centred(g, 'Ahmed Raza', w / 2, h / 2, `700 150px ${DISPLAY}`, '#fff');
 };
-export const paintSign = (g, w, h) => {
-  g.clearRect(0, 0, w, h);
-  centred(g, 'IDM PAKISTAN', w / 2, h / 2 + 4, `800 78px ${DISPLAY}`, '#fffaf0');
+/* The front of IDM Pakistan, as drawn for the Experience page: 1 drawn unit is IDM_S decimetres. */
+export const IDM_S = 0.0107;
+export const IDM_BOX = { x: -400, y: -885, w: 1340, h: 890 };
+export const paintIdm = (g, w, h) => {
+  g.setTransform(w / IDM_BOX.w, 0, 0, h / IDM_BOX.h, (-IDM_BOX.x * w) / IDM_BOX.w, (-IDM_BOX.y * h) / IDM_BOX.h);
+  g.clearRect(IDM_BOX.x, IDM_BOX.y, IDM_BOX.w, IDM_BOX.h);
+  garden(g, 0);
+  villa(g);
+  g.setTransform(1, 0, 0, 1, 0, 0);
 };
 
 /** The incoming call. t moves the rings and the green button; face is his photo once it has loaded. */
@@ -198,12 +205,6 @@ export const furnish = (k) => {
   });
   k.box(5.2, 1.3, 6.2, OAK_D, 7.4, 0.65, -0.3, 0.05);
   [2.6, -3].forEach((z) => k.box(0.6, DESK - 0.5, 0.6, OAK_D, -9.6, (DESK - 0.5) / 2, z, 0.1));
-  // stool
-  k.tube(2.1, 2.1, 0.6, '#3157ff', -3.4, 4.6, 5.6);
-  [0, 1, 2, 3].forEach((i) => {
-    const a = i * 1.571 + 0.78;
-    k.tube(0.16, 0.16, 4.5, OAK_D, -3.4 + Math.cos(a) * 1.45, 2.25, 5.6 + Math.sin(a) * 1.45, -Math.sin(a) * 0.1, 0, Math.cos(a) * 0.1);
-  });
   // desk lamp: base, post, arm, shade
   k.tube(1, 1.15, 0.3, '#f0b323', 9.1, DESK + 0.15, -2);
   k.tube(0.11, 0.11, 4.9, '#3a3630', 9.1, DESK + 2.6, -2);
@@ -220,7 +221,6 @@ export const furnish = (k) => {
   k.box(w + 1, 0.5, 0.9, '#fffaf0', x, y + h / 2 + 0.25, WALL, 0.06);
   k.box(w + 2, 0.4, 1.9, '#fffaf0', x, y - h / 2 - 0.2, WALL + 0.5, 0.08);
   [-1, 1].forEach((d) => k.box(0.5, h + 0.2, 0.9, '#fffaf0', x + d * (w / 2 + 0.25), y, WALL, 0.06));
-  k.box(w, 0.22, 0.3, '#fffaf0', x, y - 1.4, WALL, 0.04);
   k.tube(0.75, 0.55, 1.1, '#d0703f', x + 4.2, y - h / 2 + 0.55, WALL + 0.8);
   for (let i = 0; i < 9; i++) {
     const a = i * 2.4;
