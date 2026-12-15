@@ -6,12 +6,15 @@ import { ACTIVITY } from '../../data/devActivity';
 import { Magnetic } from '../ui/Magnetic';
 import { handle, squarePhoto } from './cardLinks';
 import { PosterWall, Strip } from './PosterWall';
+import { flyAway } from './posterFlight';
 
 /*
  * Swap cards. Mine is filled in; yours is the form, with a photo and your
  * GitHub year if you like. Tick the box and it goes to the brick wall below
  * (PosterWall) as a poster, public only after approval. Sending emails your
  * links as before; the photo is uploaded only when the wall box is ticked.
+ * One poster per person: this browser remembers its card, and the server holds
+ * back a second card from the same email until its owner picks one (/my-cards).
  * props: links { github, linkedin, instagram }, Kinetic (heading component)
  */
 
@@ -91,7 +94,10 @@ export const DevSwap = ({ links, Kinetic }) => {
   const [status, setStatus] = useState('idle');
   const [hist, setHist] = useState({ state: 'idle' });
   const [wall, setWall] = useState(false);
-  const [own, setOwn] = useState(null); // { id, token, status }
+  const [own, setOwn] = useState(() => { const s = readStore(); return s?.id && s?.token ? { ...s, status: '' } : null; }); // { id, token, status }, status '' until the server answers
+  const [sure, setSure] = useState(false);
+  const [removing, setRemoving] = useState(false);
+  const [link, setLink] = useState({ email: '', state: 'idle' }); // the emailed 'pick one' link
   const [cardErr, setCardErr] = useState('');
   const [cards, setCards] = useState(null);
   const mine = useRef(null);
@@ -125,7 +131,8 @@ export const DevSwap = ({ links, Kinetic }) => {
 
   useEffect(() => {
     let off = false;
-    fetch(`${API}/api/cards`)
+    // no-cache: a card removed a moment ago must not come back from the browser cache
+    fetch(`${API}/api/cards`, { cache: 'no-cache' })
       .then((r) => (r.ok ? r.json() : null))
       .then((j) => !off && j?.success && setCards(j.cards))
       .catch(() => {});
@@ -133,10 +140,17 @@ export const DevSwap = ({ links, Kinetic }) => {
     if (saved?.id && saved?.token) {
       fetch(`${API}/api/cards/${encodeURIComponent(saved.id)}/status`, { headers: { 'X-Card-Token': saved.token } })
         .then((r) => {
-          if (r.status === 404) writeStore(null);
+          if (r.status === 404) {
+            writeStore(null);
+            if (!off) setOwn(null);
+          }
           return r.ok ? r.json() : null;
         })
-        .then((j) => !off && j?.success && setOwn({ ...saved, status: j.status }))
+        .then((j) => {
+          if (off || !j?.success) return;
+          setOwn({ ...saved, status: j.status });
+          if (j.status !== 'approved' && j.card) setPending(j.card);
+        })
         .catch(() => {});
     }
     return () => { off = true; };
@@ -180,29 +194,55 @@ export const DevSwap = ({ links, Kinetic }) => {
       ...(histFor.state === 'done' ? { weeks: histFor.weeks, total: histFor.total } : {}),
     };
     try {
-      const r = await fetch(`${API}/api/cards`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, photo: photo.url || null }) });
+      const r = await fetch(`${API}/api/cards`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, email: f.email.trim(), photo: photo.url || null }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.success) throw new Error(j.error || `Server returned ${r.status}`);
       const saved = { id: j.id, token: j.token };
       writeStore(saved);
       setOwn({ ...saved, status: j.status || 'pending' });
-      setPending({ ...body, id: j.id, photoUrl: photo.url });
+      setPending({ ...body, id: j.id, photoUrl: photo.url, status: j.status });
+      if (j.status === 'held') setLink({ email: f.email.trim(), state: j.mailed ? 'sent' : 'failed' });
     } catch (err) {
       setCardErr(`Your links arrived, but the card didn't make it to the wall (${err.message}).`);
     }
   };
 
   const removeOwn = async () => {
-    if (!own) return;
+    if (!own || removing) return;
+    if (!sure) {
+      setSure(true);
+      return;
+    }
+    setRemoving(true);
+    setCardErr('');
     try {
       const r = await fetch(`${API}/api/cards/${encodeURIComponent(own.id)}`, { method: 'DELETE', headers: { 'X-Card-Token': own.token } });
       if (!r.ok && r.status !== 404) throw new Error();
       writeStore(null);
+      await flyAway(own.id);
       setCards((cs) => cs && cs.filter((c) => c.id !== own.id));
       setOwn(null);
       setPending(null);
     } catch {
       setCardErr('Could not remove the card just now. Try again in a minute.');
+    } finally {
+      setRemoving(false);
+      setSure(false);
+    }
+  };
+
+  const mailLink = async (e) => {
+    e.preventDefault();
+    if (!EMAIL_RE.test(link.email.trim())) {
+      setLink((l) => ({ ...l, state: 'bad' }));
+      return;
+    }
+    setLink((l) => ({ ...l, state: 'sending' }));
+    try {
+      const r = await fetch(`${API}/api/cards/link`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: link.email.trim() }) });
+      setLink((l) => ({ ...l, state: r.ok ? 'again' : 'failed' }));
+    } catch {
+      setLink((l) => ({ ...l, state: 'failed' }));
     }
   };
 
@@ -222,17 +262,18 @@ export const DevSwap = ({ links, Kinetic }) => {
       `GitHub: ${f.github.trim() || '-'}`,
       `LinkedIn: ${f.linkedin.trim() || '-'}`,
       `Instagram: ${f.instagram.trim() || '-'}`,
-      wall ? 'Asked to be on the public wall (card waiting for approval).' : '',
+      wall && !own ? 'Asked to be on the public wall (card waiting for approval).' : '',
       '',
       f.idea.trim() || '(no idea written, just saying hi)',
     ].filter((l, i, a) => l || a[i - 1] !== '').join('\n');
     const ok = await sendMail({ from_name: f.name.trim() || 'A developer', from_email: f.email.trim(), project_type: 'developer · link swap', message });
-    if (ok && wall) await postCard();
+    if (ok && wall && !own) await postCard();
     if (ok) { playSuccess(); swap(); } else playError();
     setStatus(ok ? 'sent' : 'error');
   };
 
   const sent = status === 'sent';
+  const locked = sent || !!own; // one poster per person
   const input = (k) => `w-full min-w-0 bg-transparent border-0 border-b ${bad.includes(k) ? 'border-red-500' : 'border-[var(--dv-line-strong)]'} rounded-none px-0 py-2 text-[16px] text-[var(--dv-ink)] placeholder:text-[var(--dv-muted)]/70 focus:outline-none disabled:opacity-100`;
   const row = (k, label, props, err, ok, extra) => (
     <div className="grid grid-cols-[5.5rem_1fr] items-baseline gap-x-3">
@@ -293,12 +334,12 @@ export const DevSwap = ({ links, Kinetic }) => {
               <span className="tabular-nums">{filled}/6 filled</span>
             </div>
             <div className="mt-6 grid grid-cols-[6.5rem_1fr] sm:grid-cols-[8rem_1fr] gap-5 items-end">
-              <label className={`group relative block aspect-square overflow-hidden ${sent ? '' : 'cursor-pointer'} ${photo.url ? '' : 'border border-dashed border-[var(--dv-line-strong)] hover:border-[var(--dv-accent)]'} focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--dv-accent)] transition-colors`}>
-                <input type="file" accept="image/*" onChange={pickPhoto} disabled={sent} className="sr-only" aria-label={photo.url ? 'Change your photo' : 'Add your photo'} />
+              <label className={`group relative block aspect-square overflow-hidden ${locked ? (photo.url ? '' : 'opacity-45 pointer-events-none') : 'cursor-pointer'} ${photo.url ? '' : 'border border-dashed border-[var(--dv-line-strong)] hover:border-[var(--dv-accent)]'} focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--dv-accent)] transition-colors`}>
+                <input type="file" accept="image/*" onChange={pickPhoto} disabled={locked} className="sr-only" aria-label={photo.url ? 'Change your photo' : 'Add your photo'} />
                 {photo.url ? (
                   <>
                     <img src={photo.url} alt="You" className="w-full h-full object-cover" />
-                    {!sent && <span aria-hidden="true" className="absolute inset-x-0 bottom-0 py-1.5 text-center text-[12.5px] bg-black/65 text-white">Change</span>}
+                    {!locked && <span aria-hidden="true" className="absolute inset-x-0 bottom-0 py-1.5 text-center text-[12.5px] bg-black/65 text-white">Change</span>}
                   </>
                 ) : (
                   <span aria-hidden="true" className="absolute inset-0 grid place-content-center justify-items-center gap-1 text-[13px] text-[var(--dv-muted)] group-hover:text-[var(--dv-accent)] transition-colors">
@@ -317,11 +358,11 @@ export const DevSwap = ({ links, Kinetic }) => {
                 </span>
               </label>
               {bad.includes('name') && <span className="mt-1 block text-[12.5px] text-red-500">The wall needs a name.</span>}
-              {!sent && photo.url && <button type="button" onClick={() => setPhoto({ url: '', error: '' })} className={`mt-2 ${MONO} text-[11.5px] text-[var(--dv-muted)] underline underline-offset-4 hover:text-[var(--dv-ink)]`}>Remove photo</button>}
+              {!locked && photo.url && <button type="button" onClick={() => setPhoto({ url: '', error: '' })} className={`mt-2 ${MONO} text-[11.5px] text-[var(--dv-muted)] underline underline-offset-4 hover:text-[var(--dv-ink)]`}>Remove photo</button>}
               </div>
             </div>
             {photo.error && <p role="alert" className="mt-2 text-[12.5px] text-red-500">{photo.error}</p>}
-            {photo.url && !wall && !sent && <p className="mt-2 text-[12.5px] text-[var(--dv-muted)]">The photo is only used on the wall. Tick the box below to send it.</p>}
+            {photo.url && !wall && !locked && <p className="mt-2 text-[12.5px] text-[var(--dv-muted)]">The photo is only used on the wall. Tick the box below to send it.</p>}
 
             <div className="mt-6 grid gap-y-3">
               {row('email', 'Email *', { type: 'email', autoComplete: 'email', placeholder: 'So I can reply' }, 'Add an email I can reply to.')}
@@ -346,13 +387,17 @@ export const DevSwap = ({ links, Kinetic }) => {
               </span>
             </label>
 
-            <label className="mt-auto pt-6 flex items-start gap-3 cursor-pointer">
-              <input type="checkbox" checked={wall} onChange={(e) => { setWall(e.target.checked); setBad((b) => b.filter((x) => x !== 'name')); }} disabled={sent}
-                className="mt-0.5 w-4 h-4 shrink-0 accent-[var(--dv-accent)]" />
-              <span className="text-[13.5px] leading-snug text-[var(--dv-muted)]">
-                <span className="text-[var(--dv-ink)]">Put my card on the wall.</span> Shows your name, photo, links and GitHub year once I approve it. Never your email.
-              </span>
-            </label>
+            {own && !sent ? (
+              <p className="mt-auto pt-6 text-[13.5px] leading-snug text-[var(--dv-muted)]"><span className="text-[var(--dv-ink)]">You already have a poster.</span> It's one per person, so remove that one first if you want to make a new one. You can still send me your links.</p>
+            ) : (
+              <label className="mt-auto pt-6 flex items-start gap-3 cursor-pointer">
+                <input type="checkbox" checked={wall} onChange={(e) => { setWall(e.target.checked); setBad((b) => b.filter((x) => x !== 'name')); }} disabled={sent}
+                  className="mt-0.5 w-4 h-4 shrink-0 accent-[var(--dv-accent)]" />
+                <span className="text-[13.5px] leading-snug text-[var(--dv-muted)]">
+                  <span className="text-[var(--dv-ink)]">Put my card on the wall.</span> Shows your name, photo, links and GitHub year once I approve it. Never your email. One poster per person.
+                </span>
+              </label>
+            )}
           </div>
         </form>
 
@@ -367,12 +412,31 @@ export const DevSwap = ({ links, Kinetic }) => {
           <div className={`mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 ${MONO} text-[12px]`}>
             {own && (
               <>
-                <span className="text-[var(--dv-ink)]">{own.status === 'approved' ? 'Your card is on the wall.' : 'Your card is waiting for approval.'}</span>
-                <button type="button" onClick={removeOwn} className="text-[var(--dv-muted)] underline underline-offset-4 hover:text-[var(--dv-ink)]">Remove my card</button>
+                <span className="text-[var(--dv-ink)]">{{ approved: 'Your card is on the wall.', pending: 'Your card is waiting for approval.', held: 'This email already had a card, so this one is not public.' }[own.status] || 'You have a card here.'}</span>
+                <button type="button" onClick={removeOwn} onBlur={() => !removing && setSure(false)} disabled={removing} className={`underline underline-offset-4 hover:text-[var(--dv-ink)] ${sure ? 'text-red-500' : 'text-[var(--dv-muted)]'}`}>{removing ? 'Removing…' : sure ? 'Remove it for good?' : 'Remove my card'}</button>
               </>
             )}
             {cardErr && <span role="alert" className="text-red-500">{cardErr}</span>}
           </div>
+        )}
+
+        {own?.status === 'held' && (
+          <form onSubmit={mailLink} noValidate className="mt-4 max-w-xl text-[14.5px] leading-relaxed text-[var(--dv-muted)]">
+            <p role="status">
+              {link.state === 'sent' ? `I emailed a link to ${link.email}. Open it to pick which card goes on the wall.`
+                : link.state === 'again' ? 'If that email has cards here, the link is on its way. It works for 24 hours.'
+                : link.state === 'failed' ? "The link didn't send. Try again in a minute."
+                : 'Only one card can be public. Get a link by email to pick which one.'}
+            </p>
+            <div className="mt-2 flex items-end gap-4">
+              <span className="dv-field relative block flex-1">
+                <input type="email" aria-label="The email you used for your cards" autoComplete="email" placeholder="The email you used" value={link.email} onChange={(e) => setLink({ email: e.target.value, state: 'idle' })}
+                  className={`w-full bg-transparent border-0 border-b ${link.state === 'bad' ? 'border-red-500' : 'border-[var(--dv-line-strong)]'} rounded-none px-0 py-2 text-[16px] text-[var(--dv-ink)] placeholder:text-[var(--dv-muted)]/70 focus:outline-none`} />
+                <span className="dv-uline" aria-hidden="true" />
+              </span>
+              <button type="submit" disabled={link.state === 'sending'} className="h-11 px-5 bg-[var(--dv-ink)] text-[var(--dv-bg)] text-[14px] font-medium disabled:opacity-60 active:scale-[0.97] transition-transform">{link.state === 'sending' ? 'Sending…' : link.state === 'sent' || link.state === 'again' ? 'Send it again' : 'Email me the link'}</button>
+            </div>
+          </form>
         )}
 
       </div>

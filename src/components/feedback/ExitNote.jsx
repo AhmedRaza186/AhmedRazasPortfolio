@@ -44,7 +44,7 @@ export const ExitNote = () => {
     if (!session.get(START)) session.set(START, String(Date.now()));
     const onOut = (e) => {
       if (e.relatedTarget || e.clientY > 0) return;
-      if (session.get(SHOWN) || pathname.startsWith('/admin')) return;
+      if (session.get(SHOWN) || pathname.startsWith('/admin') || pathname === '/my-cards') return;
       if (Date.now() - Number(session.get(START) || Date.now()) < MIN_MS) return;
       session.set(SHOWN, '1');
       setOpen(true);

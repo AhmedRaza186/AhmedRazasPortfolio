@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { brickTile, handle, hashOf, seeded } from './cardLinks';
 
 /*
@@ -6,7 +6,8 @@ import { brickTile, handle, hashOf, seeded } from './cardLinks';
  * wind moves across the wall from the left: each poster is a small damped
  * pendulum, so it lags, overshoots and settles like paper. Moving the pointer
  * quickly past a poster pushes it; resting on one holds it still to read.
- * props: cards, me (my own poster), pending (the visitor's, not approved yet),
+ * BrickWall is the wall with its wind; PosterWall is the public one.
+ * PosterWall props: cards, me (my own poster), pending (the visitor's, not approved yet),
  * ownId, onPin (the blank poster was clicked; omit to hide it)
  */
 
@@ -46,12 +47,10 @@ const useWind = (wall, count) => {
       a: 0, v: 0, lift: 0, hold: 0, push: 0, x: 0, cx: 0, cy: 0,
     }));
     const measure = () => {
-      const w = el.getBoundingClientRect();
       items.forEach((p) => {
-        const b = p.node.getBoundingClientRect();
-        p.cx = b.left - w.left + b.width / 2;
-        p.cy = b.top - w.top + b.height / 2;
-        p.x = p.cx / w.width;
+        p.cx = p.node.offsetLeft + p.node.offsetWidth / 2;
+        p.cy = p.node.offsetTop + p.node.offsetHeight / 2;
+        p.x = p.cx / el.offsetWidth;
       });
     };
     let raf = 0;
@@ -101,25 +100,49 @@ const useWind = (wall, count) => {
         if (near > 0) p.push = Math.max(-70, Math.min(70, p.push - e.movementX * near * 1.1));
       });
     };
+    // sent when a poster tears off: everything near it gets hit, nearest hardest
+    const onGust = (e) => {
+      const x = e.detail.x - el.getBoundingClientRect().left;
+      items.forEach((p) => { p.push = -95 / (1 + Math.abs(p.cx - x) / 420); });
+    };
     el.addEventListener('pointermove', onMove, { passive: true });
+    el.addEventListener('gust', onGust);
     return () => {
       cancelAnimationFrame(raf);
       io.disconnect();
       ro.disconnect();
       el.removeEventListener('pointermove', onMove);
+      el.removeEventListener('gust', onGust);
     };
   }, [wall, count]);
+};
+
+// When a poster leaves, the ones after it slide into their new places
+const useSlide = (wall, key) => {
+  const was = useRef(new Map());
+  useLayoutEffect(() => {
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const now = new Map();
+    wall.current.querySelectorAll('[data-card]').forEach((li) => {
+      const at = [li.offsetLeft, li.offsetTop];
+      now.set(li.dataset.card, at);
+      const old = was.current.get(li.dataset.card);
+      if (calm || !old || (old[0] === at[0] && old[1] === at[1])) return;
+      li.animate([{ transform: `translate(${old[0] - at[0]}px, ${old[1] - at[1]}px)` }, { transform: 'none' }], { duration: 650, easing: 'cubic-bezier(.22,1,.36,1)' });
+    });
+    was.current = now;
+  }, [wall, key]);
 };
 
 const Poster = ({ id, fresh, children }) => {
   const look = lookOf(id);
   return (
-    <li data-poster data-tilt={look.tilt} data-phase={(hashOf(id) % 628) / 100} className={`relative hover:z-10 focus-within:z-10 ${fresh ? 'dv-pinned' : ''}`} style={{ marginTop: look.drop }}>
+    <li data-poster data-card={id} data-tilt={look.tilt} data-phase={(hashOf(id) % 628) / 100} className={`relative hover:z-10 focus-within:z-10 ${fresh ? 'dv-pinned' : ''}`} style={{ marginTop: look.drop }}>
       <div data-shadow aria-hidden="true" className="absolute inset-1 bg-black/60 blur-[7px] origin-top will-change-transform" style={{ transform: `translate(5px, 8px) rotate(${look.tilt}deg)` }} />
       <div data-paper className="relative origin-top text-[#171614] will-change-transform" style={{ background: look.paper, transform: `rotate(${look.tilt}deg)`, transformOrigin: '50% 10px' }}>
         {children}
         <div data-sheen aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-20 bg-[linear-gradient(to_bottom,transparent_45%,rgba(0,0,0,.05)_62%,rgba(255,255,255,.28)_80%,rgba(0,0,0,.2))]" />
-        <span aria-hidden="true" className="absolute left-1/2 top-[3px] -ml-2 w-4 h-4 rounded-full shadow-[2px_4px_4px_rgba(0,0,0,.45)]"
+        <span data-pin aria-hidden="true" className="absolute left-1/2 top-[3px] -ml-2 w-4 h-4 rounded-full shadow-[2px_4px_4px_rgba(0,0,0,.45)]"
           style={{ background: `radial-gradient(circle at 35% 30%, #fff9 0 12%, transparent 38%), ${look.pin}` }} />
       </div>
     </li>
@@ -129,7 +152,7 @@ const Poster = ({ id, fresh, children }) => {
 const initials = (n) => n.split(/\s+/).map((w) => [...w][0]).filter(Boolean).slice(0, 2).join('').toUpperCase();
 const linkCls = 'py-1 -my-1 max-w-full truncate underline decoration-[#171614]/30 underline-offset-4 hover:decoration-[#171614]';
 
-const CardPoster = ({ c, note, fresh }) => {
+export const CardPoster = ({ c, note, fresh, children }) => {
   const gh = c.github && handle.github(c.github);
   const ig = c.instagram && handle.instagram(c.instagram);
   return (
@@ -148,18 +171,18 @@ const CardPoster = ({ c, note, fresh }) => {
         </div>
         {Array.isArray(c.weeks) && c.weeks.length > 0 && <Strip weeks={c.weeks} className="mt-3 h-5 text-[#2443d8]" />}
         {note && <div className={`mt-2.5 ${MONO} text-[11px] leading-snug text-[#2443d8]`}>{note}</div>}
+        {children}
       </div>
     </Poster>
   );
 };
 
-export const PosterWall = ({ cards, me, pending, ownId, onPin }) => {
+// layoutKey: changes whenever a poster is added or removed
+export const BrickWall = ({ layoutKey, title, side, className = '', children, after }) => {
   const wall = useRef(null);
   const [tile, setTile] = useState('');
-  const [all, setAll] = useState(false);
-  const list = (cards || []).filter((c) => c.id !== pending?.id);
-  const shown = all ? list : list.slice(0, FIRST);
-  useWind(wall, `${shown.map((c) => c.id)}|${pending?.id || ''}|${!!onPin}`);
+  useWind(wall, layoutKey);
+  useSlide(wall, layoutKey);
 
   // Paint the bricks shortly before the wall comes into view
   useEffect(() => {
@@ -182,37 +205,54 @@ export const PosterWall = ({ cards, me, pending, ownId, onPin }) => {
   }, []);
 
   return (
-    <div ref={wall} className="relative isolate overflow-hidden mt-16 md:mt-24 bg-[#6b4034]" style={tile ? { backgroundImage: `url(${tile})`, backgroundSize: '768px 432px' } : undefined}>
+    <div ref={wall} data-wall className={`relative isolate overflow-hidden bg-[#6b4034] ${className}`} style={tile ? { backgroundImage: `url(${tile})`, backgroundSize: '768px 432px' } : undefined}>
       {/* light from the upper left; night in the dark theme */}
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(120%_90%_at_25%_0%,rgba(255,214,170,.16),rgba(0,0,0,.12)_45%,rgba(0,0,0,.5))]" />
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[#07080c] opacity-0 dark:opacity-60 transition-opacity duration-700" />
       <div className="max-w-[1320px] mx-auto px-5 md:px-10 pt-12 md:pt-16 pb-20 md:pb-24">
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 text-[#f6efe0] [text-shadow:0_2px_6px_rgba(0,0,0,.45)]">
-          <h3 className="font-display font-medium text-[clamp(2.4rem,5vw,4.5rem)] leading-none tracking-[-0.045em]">The wall</h3>
-          <span className="text-[15px]">{list.length ? `${list.length} developer${list.length > 1 ? 's' : ''} pinned up so far` : 'Plenty of brick left. Yours could be first.'}</span>
+          <h3 className="font-display font-medium text-[clamp(2.4rem,5vw,4.5rem)] leading-none tracking-[-0.045em]">{title}</h3>
+          <span className="text-[15px]">{side}</span>
         </div>
         <ul className="mt-8 md:mt-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 items-start gap-x-5 gap-y-8 md:gap-x-9 md:gap-y-10">
-          <CardPoster c={me} />
-          {pending && <CardPoster c={pending} fresh note="Waiting for approval. Only you can see this." />}
-          {shown.map((c) => <CardPoster key={c.id} c={c} note={c.id === ownId ? 'This one is yours.' : ''} />)}
-          {onPin && (
-            <Poster id="blank-poster">
-              <button type="button" onClick={onPin} className="group block w-full text-left p-2.5 pt-6 md:p-3 md:pt-7">
-                <span className="grid place-items-center w-full aspect-square border-2 border-dashed border-[#171614]/35 group-hover:border-[#2443d8] transition-colors">
-                  <span aria-hidden="true" className="font-display text-[3.5rem] leading-none text-[#171614]/60 group-hover:text-[#2443d8] transition-colors">+</span>
-                </span>
-                <span className="block mt-3 font-display font-medium text-[clamp(1.2rem,1.9vw,1.6rem)] leading-[1.02] tracking-[-0.035em]">Your poster here</span>
-                <span className="block mt-2 text-[13px] leading-snug text-[#4d4840]">Fill in the card above and I'll pin it.</span>
-              </button>
-            </Poster>
-          )}
+          {children}
         </ul>
-        {!all && list.length > FIRST && (
+        {after}
+      </div>
+    </div>
+  );
+};
+
+export const PosterWall = ({ cards, me, pending, ownId, onPin }) => {
+  const [all, setAll] = useState(false);
+  const list = (cards || []).filter((c) => c.id !== pending?.id);
+  const shown = all ? list : list.slice(0, FIRST);
+  return (
+    <BrickWall
+      className="mt-16 md:mt-24"
+      layoutKey={`${shown.map((c) => c.id)}|${pending?.id || ''}|${!!onPin}`}
+      title="The wall"
+      side={list.length ? `${list.length} developer${list.length > 1 ? 's' : ''} pinned up so far` : 'Plenty of brick left. Yours could be first.'}
+      after={!all && list.length > FIRST && (
           <div className="mt-12 text-center">
             <button type="button" onClick={() => setAll(true)} className="px-6 h-12 bg-[#f4efe3] text-[#171614] text-[15px] font-medium hover:bg-white transition-colors active:scale-[0.97]">Show all {list.length} posters</button>
           </div>
         )}
-      </div>
-    </div>
+    >
+      <CardPoster c={me} />
+      {pending && <CardPoster key={pending.id} c={pending} fresh note={pending.status === 'held' ? 'Not public. Only you can see this.' : 'Waiting for approval. Only you can see this.'} />}
+      {shown.map((c) => <CardPoster key={c.id} c={c} note={c.id === ownId ? 'This one is yours.' : ''} />)}
+      {onPin && (
+        <Poster id="blank-poster">
+          <button type="button" onClick={onPin} className="group block w-full text-left p-2.5 pt-6 md:p-3 md:pt-7">
+            <span className="grid place-items-center w-full aspect-square border-2 border-dashed border-[#171614]/35 group-hover:border-[#2443d8] transition-colors">
+              <span aria-hidden="true" className="font-display text-[3.5rem] leading-none text-[#171614]/60 group-hover:text-[#2443d8] transition-colors">+</span>
+            </span>
+            <span className="block mt-3 font-display font-medium text-[clamp(1.2rem,1.9vw,1.6rem)] leading-[1.02] tracking-[-0.035em]">Your poster here</span>
+            <span className="block mt-2 text-[13px] leading-snug text-[#4d4840]">Fill in the card above and I'll pin it.</span>
+          </button>
+        </Poster>
+      )}
+    </BrickWall>
   );
 };

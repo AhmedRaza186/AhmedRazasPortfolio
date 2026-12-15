@@ -78,7 +78,7 @@ export const CardsDashboard = () => {
     setBusy(id);
     try {
       await call(`/admin/${encodeURIComponent(id)}`, token, { method: 'PATCH', body: JSON.stringify({ status }) });
-      setCards((cs) => cs.map((c) => (c.id === id ? { ...c, status } : c)));
+      await load(token); // approving one can take the same person's older card down
     } catch (e) {
       setError(e.message);
     } finally {
@@ -91,7 +91,7 @@ export const CardsDashboard = () => {
     setBusy(id);
     try {
       await call(`/admin/${encodeURIComponent(id)}`, token, { method: 'DELETE' });
-      setCards((cs) => cs.filter((c) => c.id !== id));
+      await load(token);
     } catch (e) {
       setError(e.message);
     } finally {
@@ -101,7 +101,8 @@ export const CardsDashboard = () => {
 
   const card = 'border border-[var(--color-border-subtle)] rounded-2xl bg-[var(--color-elevated)] p-5 md:p-6';
   const btn = 'px-4 py-2 rounded-full text-sm border disabled:opacity-50';
-  const pending = cards?.filter((c) => c.status !== 'approved') || [];
+  const pending = cards?.filter((c) => c.status === 'pending') || [];
+  const held = cards?.filter((c) => c.status === 'held') || [];
   const live = cards?.filter((c) => c.status === 'approved') || [];
 
   const list = (title, items, empty) => (
@@ -121,7 +122,7 @@ export const CardsDashboard = () => {
                 <div className="mt-3 flex flex-wrap gap-2">
                   {c.status === 'approved' ? (
                     <button type="button" disabled={busy === c.id} onClick={() => setStatus(c.id, 'pending')} className={`${btn} border-[var(--color-border-strong)] text-[var(--color-text-primary)]`}>Hide from wall</button>
-                  ) : (
+                  ) : c.status === 'pending' && (
                     <button type="button" disabled={busy === c.id} onClick={() => setStatus(c.id, 'approved')} className={`${btn} bg-[var(--color-text-primary)] text-[var(--color-canvas)] border-transparent`}>Approve</button>
                   )}
                   <button type="button" disabled={busy === c.id} onClick={() => remove(c.id, c.name)} className={`${btn} border-red-500/40 text-red-500`}>Delete</button>
@@ -168,6 +169,7 @@ export const CardsDashboard = () => {
               <>
                 {list('Waiting', pending, 'Nothing waiting.')}
                 {list('On the wall', live, 'No approved cards yet.')}
+                {held.length > 0 && list('Same email, not chosen', held, '')}
               </>
             )}
             <button type="button" onClick={() => { dropToken(); setToken(''); setCards(null); }} className="justify-self-start text-sm text-[var(--color-text-secondary)] underline">Lock</button>
