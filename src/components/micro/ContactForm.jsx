@@ -121,6 +121,7 @@ export const ContactForm = () => {
         
         {/* Hidden input to pass value to emailjs */}
         <input type="hidden" name="project_type" value={selectedProjectType} />
+        <input type="hidden" name="subject" value={selectedProjectType || 'Contact form'} />
       </div>
 
       <div className="flex flex-col gap-2">

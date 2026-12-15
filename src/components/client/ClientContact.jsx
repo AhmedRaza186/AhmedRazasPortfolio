@@ -45,7 +45,10 @@ export const sendMail = (params) => {
   const template = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
   const key = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
   if (!service || !template || !key) return Promise.resolve(false);
-  return emailjs.send(service, template, params, { publicKey: key }).then(
+  // Empty fields are left out, so the template (emails/emailjs-contact.html) can hide them
+  const topic = params.project_type && params.project_type !== 'Not specified' ? params.project_type : '';
+  const full = Object.fromEntries(Object.entries({ subject: topic || 'Contact form', ...params, project_type: topic }).filter(([, v]) => v));
+  return emailjs.send(service, template, full, { publicKey: key }).then(
     () => true,
     (err) => {
       console.error(err?.text || err);

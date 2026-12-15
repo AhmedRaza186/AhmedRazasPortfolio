@@ -257,16 +257,28 @@ export const DevSwap = ({ links, Kinetic }) => {
     if (b.length || status === 'sending') return;
     setStatus('sending');
     setCardErr('');
+    const to = { github: fullLink.github(f.github), linkedin: fullLink.linkedin(f.linkedin), instagram: fullLink.instagram(f.instagram) };
+    const asked = wall && !own;
+    const idea = f.idea.trim();
+    // `message` reads well on its own; the other fields feed the designed template
     const message = [
-      'Developer link swap from the portfolio.',
-      `GitHub: ${f.github.trim() || '-'}`,
-      `LinkedIn: ${f.linkedin.trim() || '-'}`,
-      `Instagram: ${f.instagram.trim() || '-'}`,
-      wall && !own ? 'Asked to be on the public wall (card waiting for approval).' : '',
-      '',
-      f.idea.trim() || '(no idea written, just saying hi)',
-    ].filter((l, i, a) => l || a[i - 1] !== '').join('\n');
-    const ok = await sendMail({ from_name: f.name.trim() || 'A developer', from_email: f.email.trim(), project_type: 'developer · link swap', message });
+      idea,
+      [to.github && `GitHub: ${to.github}`, to.linkedin && `LinkedIn: ${to.linkedin}`, to.instagram && `Instagram: ${to.instagram}`].filter(Boolean).join('\n'),
+      asked ? 'They asked for a poster on the wall.' : '',
+    ].filter(Boolean).join('\n\n') || 'No links this time, just their email.';
+    const ok = await sendMail({
+      from_name: f.name.trim() || 'A developer',
+      from_email: f.email.trim(),
+      project_type: 'Link swap',
+      message,
+      swap: 'yes',
+      idea,
+      ...to,
+      github_name: to.github && `@${handle.github(f.github)}`,
+      linkedin_name: to.linkedin && `in/${handle.linkedin(f.linkedin)}`,
+      instagram_name: to.instagram && `@${handle.instagram(f.instagram)}`,
+      wall: asked ? 'yes' : '',
+    });
     if (ok && wall && !own) await postCard();
     if (ok) { playSuccess(); swap(); } else playError();
     setStatus(ok ? 'sent' : 'error');
