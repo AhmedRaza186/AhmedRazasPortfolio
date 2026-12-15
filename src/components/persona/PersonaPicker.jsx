@@ -6,11 +6,14 @@ import { warmDeveloper } from '../../utils/warmUp';
 
 // What each row previews on hover: a glimpse of the site that persona gets.
 const PREVIEW = {
-  client: '/assets/projects/ChotaBoss/screen-1.webp',
-  recruiter: '/assets/personal/ahmedRazaPhoto.jpg',
+  client: '/assets/persona/client.webp',
+  recruiter: '/assets/persona/recruiter.webp',
   developer: '/assets/projects/TandemBridge/watch-terminal.svg',
-  explorer: '/assets/projects/Noir/NoirHero.png',
+  explorer: '/assets/persona/explorer.webp',
 };
+
+// The preview follows a mouse, so phones never download its pictures
+const hasPreview = () => window.matchMedia('(min-width: 1024px) and (pointer: fine)').matches;
 
 const karachiTime = () =>
   new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Karachi', hour: '2-digit', minute: '2-digit' });
@@ -27,6 +30,7 @@ export const PersonaPicker = ({ onPick }) => {
   const previewRef = useRef(null);
   const [hovered, setHovered] = useState(null);
   const [chosen, setChosen] = useState(null);
+  const [preview] = useState(hasPreview);
   const [time, setTime] = useState(karachiTime);
 
   // pointing at the row is enough of a hint to fetch that home
@@ -66,18 +70,15 @@ export const PersonaPicker = ({ onPick }) => {
     setHovered(null);
     if (reduced) return onPick(id);
     // The chosen row's accent fills the screen, then the site opens.
-    const ctx = gsap.context(() => {
+    gsap.context(() => {
       gsap.to(`.pp-row:not([data-id="${id}"]), .pp-in, .pp-title`, { opacity: 0, duration: 0.3, ease: 'power2.in' });
       const fill = ref.current.querySelector(`.pp-row[data-id="${id}"] .pp-fill`);
       const r = fill.getBoundingClientRect();
-      gsap.set('.pp-flood', { top: r.top, height: r.height, opacity: 1 });
-      gsap.to('.pp-flood', { top: 0, height: '100%', duration: 0.6, ease: 'power4.inOut', delay: 0.15 });
+      const full = ref.current.querySelector('.pp-flood').offsetHeight;
+      gsap.set('.pp-flood', { y: r.top, scaleY: r.height / full, opacity: 1 });
+      // The flood stays up: whoever opened the picker lifts it when the new home is ready.
+      gsap.to('.pp-flood', { y: 0, scaleY: 1, duration: 0.6, ease: 'power4.inOut', delay: 0.1, onComplete: () => onPick(id) });
     }, ref);
-    setTimeout(() => {
-      onPick(id);
-      ctx.revert();
-      setChosen(null);
-    }, 780);
   };
 
   // 1-4 on the keyboard picks a row.
@@ -99,12 +100,12 @@ export const PersonaPicker = ({ onPick }) => {
       </div>
 
       {/* Middle: question + choices */}
-      <div className="flex-1 flex flex-col justify-center max-w-[1400px] w-full mx-auto py-12">
+      <div className="flex-1 flex flex-col justify-center max-w-[1400px] w-full mx-auto py-7 md:py-12">
         <div className="pp-in text-meta text-[var(--color-text-secondary)] flex items-center gap-3 mb-6">
           <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] inline-block" />
           BEFORE WE START
         </div>
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 md:mb-14">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-7 md:mb-14">
           <h2 className="pp-title font-display text-[clamp(2.75rem,7vw,6.5rem)] leading-[0.95] tracking-[-0.04em]">
             {["Who's", 'visiting?'].map((w, i) => (
               <span key={w} className="inline-block overflow-hidden align-bottom pb-[0.08em] mr-[0.25em]">
@@ -129,7 +130,7 @@ export const PersonaPicker = ({ onPick }) => {
                   onFocus={() => setHovered(p.id)}
                   onBlur={() => setHovered(null)}
                   aria-label={`${p.title}: ${p.line}`}
-                  className="group relative w-full text-left grid grid-cols-[2.5rem_1fr_auto] md:grid-cols-[5rem_1fr_minmax(0,22rem)_3rem] items-center gap-x-4 py-5 md:py-7 px-1 md:px-3 overflow-hidden focus:outline-none cursor-pointer"
+                  className="group relative w-full text-left grid grid-cols-[2.5rem_1fr_auto] md:grid-cols-[5rem_1fr_minmax(0,22rem)_3rem] items-center gap-x-4 py-4 md:py-7 px-1 md:px-3 overflow-hidden focus:outline-none cursor-pointer"
                 >
                   <span
                     aria-hidden="true"
@@ -142,7 +143,7 @@ export const PersonaPicker = ({ onPick }) => {
                     {p.title}
                     {persona === p.id && (
                       <span className={`ml-3 align-middle font-meta text-[10px] tracking-widest px-2 py-1 rounded-full border ${active ? 'border-white/40 text-white/80' : 'border-[var(--color-border-strong)] text-[var(--color-text-secondary)]'}`}>
-                        LAST TIME
+                        VIEWING NOW
                       </span>
                     )}
                     <span className={`md:hidden block mt-2 font-body text-sm tracking-normal transition-colors duration-300 ${active ? 'text-white/80' : 'text-[var(--color-text-secondary)]'}`}>
@@ -172,7 +173,7 @@ export const PersonaPicker = ({ onPick }) => {
       </div>
 
       {/* Cursor-follow preview (desktop pointer only) */}
-      <div
+      {preview && <div
         ref={previewRef}
         aria-hidden="true"
         className="pointer-events-none fixed left-0 top-0 z-30 hidden lg:block w-[260px] aspect-[4/3] rounded-lg overflow-hidden shadow-[0_30px_70px_-20px_rgba(0,0,0,0.45)] bg-[var(--color-elevated)] transition-[opacity,scale] duration-300"
@@ -186,10 +187,10 @@ export const PersonaPicker = ({ onPick }) => {
             className={`absolute inset-0 w-full h-full object-cover object-top transition-opacity duration-300 ${hovered === p.id ? 'opacity-100' : 'opacity-0'}`}
           />
         ))}
-      </div>
+      </div>}
 
       {/* Flood used by the pick transition */}
-      <div aria-hidden="true" className="pp-flood pointer-events-none fixed inset-x-0 z-40 bg-[var(--color-accent)] opacity-0" />
+      <div aria-hidden="true" className="pp-flood pointer-events-none fixed inset-0 z-40 origin-top will-change-transform bg-[var(--color-accent)] opacity-0" />
     </div>
   );
 };

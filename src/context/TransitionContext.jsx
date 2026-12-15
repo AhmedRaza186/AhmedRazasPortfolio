@@ -6,6 +6,7 @@ import { useSound } from './SoundContext';
 import { usePersona } from './PersonaContext';
 import { PersonaPicker } from '../components/persona/PersonaPicker';
 import { projects } from '../data/projects';
+import { homeFiles, settled } from '../utils/warmUp';
 
 // Label shown on the curtain while moving to a route.
 const routeLabel = (to) => {
@@ -31,7 +32,11 @@ export const TransitionProvider = ({ children }) => {
   const [appReady, setAppReady] = useState(false);
   const [label, setLabel] = useState('Ahmed Raza');
   const { playWhoosh, playDoorOpen, toggleSound, soundEnabled } = useSound();
-  const { setPersona, linked } = usePersona();
+  const { persona, setPersona, gated } = usePersona();
+  // While the selection screen is up the site behind it is not built at all: it used to run its
+  // own intro unseen, then get thrown away for the persona that was picked.
+  const [gateUp, setGateUp] = useState(gated);
+  const [siteUp, setSiteUp] = useState(!gated);
 
   // Initialize GSAP positions on mount
   React.useEffect(() => {
@@ -54,28 +59,41 @@ export const TransitionProvider = ({ children }) => {
     }
 
     setAppReady(true);
-    
+
     // Animate curtain up (opening the door)
     gsap.to(curtainRef.current, { 
       yPercent: -100, 
       duration: 1.2, 
       ease: 'expo.inOut',
       onComplete: () => {
+        setGateUp(false);
         window.__appReady = true; window.dispatchEvent(new CustomEvent('app-ready'));
       }
     });
   };
 
-  const handlePick = (id) => {
-    setPersona(id);
+  // The picker has filled the screen with one colour: build the site under it, then lift.
+  const handlePick = async (id) => {
+    await homeFiles(id);
+    flushSync(() => {
+      setPersona(id);
+      setSiteUp(true);
+    });
+    await settled(id);
     handleInitialEnter();
   };
 
-  // A shared ?for=<persona> link has already chosen: open straight away, without sound
-  // (browsers block audio before the first click).
+  // A returning visitor, or a shared ?for=<persona> link, has already chosen: open without
+  // asking and without sound (browsers block audio before the first click).
   React.useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time open for shared links
-    if (linked) handleInitialEnter({ silent: true });
+    if (gated) {
+      // the four homes share one file; have it ready before the click
+      const t = setTimeout(() => homeFiles(), 1800);
+      return () => clearTimeout(t);
+    }
+    let live = true;
+    homeFiles(persona).then(() => settled(persona)).then(() => live && handleInitialEnter({ silent: true }));
+    return () => { live = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -133,8 +151,8 @@ export const TransitionProvider = ({ children }) => {
 
   return (
     <TransitionContext.Provider value={{ navigateWithTransition }}>
-      {children}
-      
+      {siteUp && children}
+
       {/* Parent Overlay Container */}
       <div 
         className={`fixed inset-0 z-[9999] overflow-hidden ${isTransitioning || !appReady ? 'pointer-events-auto' : 'pointer-events-none'}`}
@@ -150,11 +168,11 @@ export const TransitionProvider = ({ children }) => {
           ref={curtainRef} 
           className="absolute inset-0 bg-[var(--color-canvas)] flex flex-col items-center justify-center overflow-hidden"
         >
-          {/* Subtle noise texture */}
-          <div className="absolute inset-0 opacity-[0.03] pointer-events-none mix-blend-difference" style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`, backgroundSize: '150px' }}></div>
+          {/* Subtle noise texture. Blending the whole screen is costly, so not under the picker */}
+          {!gateUp && <div className="absolute inset-0 opacity-[0.03] pointer-events-none mix-blend-difference" style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`, backgroundSize: '150px' }}></div>}
           
           {/* Persona gate: "Who's visiting?" */}
-          {!appReady && !linked && (
+          {gateUp && (
             <div className="absolute inset-0 z-20 overflow-y-auto" data-lenis-prevent>
               <PersonaPicker onPick={handlePick} />
             </div>

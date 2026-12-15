@@ -1,4 +1,4 @@
-import React, { lazy, Suspense } from 'react';
+import React, { lazy, Suspense, useEffect } from 'react';
 import { PortfolioIntro } from '../components/layout/PortfolioIntro';
 import { Hero } from '../components/sections/Hero';
 import { WorkSection } from '../components/sections/WorkSection';
@@ -11,10 +11,12 @@ import { SEO } from '../components/common/SEO';
 import { ClientHome } from '../components/client/ClientHome';
 import { RecruiterHome } from '../components/recruiter/RecruiterHome';
 const DeveloperHome = lazy(() => import('../components/developer/DeveloperHome').then((m) => ({ default: m.DeveloperHome })));
-import { usePersona } from '../context/PersonaContext';
+import { syncPersonaUrl, usePersona } from '../context/PersonaContext';
 
 export const Home = () => {
   const { persona } = usePersona();
+
+  useEffect(() => { if (persona) syncPersonaUrl(persona, true); }, [persona]);
 
   if (persona === 'developer') {
     return (

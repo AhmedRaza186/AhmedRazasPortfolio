@@ -1,9 +1,11 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
+import gsap from 'gsap';
 import { createPortal } from 'react-dom';
 import { useLenis } from 'lenis/react';
 import { PERSONAS, usePersona } from '../../context/PersonaContext';
 import { PersonaPicker } from './PersonaPicker';
 import { useSound } from '../../context/SoundContext';
+import { homeFiles, settled } from '../../utils/warmUp';
 
 /** Navbar pill: "Viewing as Client ⟲". Opens the picker. */
 export const PersonaChip = ({ className = '' }) => {
@@ -30,6 +32,7 @@ export const PersonaModal = () => {
   const { playPersona } = useSound();
   const { pickerOpen, setPickerOpen, setPersona } = usePersona();
   const lenis = useLenis();
+  const ref = useRef(null);
 
   useEffect(() => {
     if (!pickerOpen) return;
@@ -44,15 +47,19 @@ export const PersonaModal = () => {
 
   if (!pickerOpen) return null;
 
-  const pick = (id) => {
+  // The picker's flood hides the swap; fade it off once the new home is in place.
+  const pick = async (id) => {
     playPersona();
+    await homeFiles(id);
     setPersona(id);
-    setPickerOpen(false);
     window.scrollTo(0, 0);
+    await settled(id);
+    gsap.to(ref.current, { opacity: 0, duration: 0.45, ease: 'power2.out', onComplete: () => setPickerOpen(false) });
   };
 
   return createPortal(
     <div
+      ref={ref}
       role="dialog"
       aria-modal="true"
       aria-label="Who's visiting?"

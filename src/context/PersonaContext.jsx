@@ -30,25 +30,54 @@ const fromStorage = () => {
   }
 };
 
+const store = (id) => {
+  try {
+    localStorage.setItem(KEY, id);
+  } catch {
+    /* private mode */
+  }
+};
+
+// The manage-my-card link is only ever mailed to developers
+const fromPath = () => (window.location.pathname.startsWith('/my-cards') ? 'developer' : null);
+
 // The persona this visit opens with, readable before React runs
-export const savedPersona = () => fromUrl() || fromStorage();
+export const savedPersona = () => fromUrl() || fromStorage() || fromPath();
+
+// Crawlers can't answer "Who's visiting?", and the admin pages don't need to: both get the site directly.
+const skipsGate = () =>
+  window.location.pathname.startsWith('/admin') || /bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent);
+
+// Keeps ?for= in the address bar in step, so a reload or a copied link opens the same home.
+// On other pages it only corrects one that is already there.
+export const syncPersonaUrl = (id, add = false) => {
+  const url = new URL(window.location.href);
+  const now = url.searchParams.get('for');
+  if (now === id || (!add && now === null)) return;
+  url.searchParams.set('for', id);
+  window.history.replaceState(window.history.state, '', url);
+};
 
 const PersonaContext = createContext(null);
 
 export const PersonaProvider = ({ children }) => {
-  const [linked] = useState(fromUrl);
-  const [persona, setPersonaState] = useState(() => linked || fromStorage());
+  const [persona, setPersonaState] = useState(savedPersona);
+  // Only a first visit with nothing chosen yet sees the selection screen
+  const [gated] = useState(() => !persona && !skipsGate());
   const [pickerOpen, setPickerOpen] = useState(false);
   const [region, setRegion] = useState(null);
   const [country, setCountry] = useState(null);
 
   const setPersona = useCallback((id) => {
     setPersonaState(id);
-    try {
-      localStorage.setItem(KEY, id);
-    } catch {
-      /* private mode */
-    }
+    store(id);
+    syncPersonaUrl(id);
+  }, []);
+
+  // Someone who came in on a ?for= link stays on it after moving to another page and reloading
+  useEffect(() => {
+    const id = savedPersona();
+    if (id) store(id);
   }, []);
 
   // Visitor region for pricing and reel language (country code only, nothing stored server-side).
@@ -84,7 +113,7 @@ export const PersonaProvider = ({ children }) => {
 
   return (
     <PersonaContext.Provider
-      value={{ persona, setPersona, linked: !!linked, pickerOpen, setPickerOpen, region, setRegion, country }}
+      value={{ persona, setPersona, gated, pickerOpen, setPickerOpen, region, setRegion, country }}
     >
       {children}
     </PersonaContext.Provider>

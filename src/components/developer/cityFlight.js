@@ -3,6 +3,7 @@ import { ACTIVITY } from '../../data/devActivity';
 import { paintPanel, monoFamily, codeLines, drawShot, TEX_W, TEX_H } from './workGL';
 import { demoFor } from '../../data/demos';
 import { routeOf } from './cityRoute';
+import { cityDrawn } from '../../utils/warmUp';
 
 /*
  * The developer home as one scene: a city built from a year of real commits.
@@ -531,7 +532,7 @@ export const createCityJourney = ({ host, labels: labelLayer, items }) => {
   });
   io.observe(host);
   let gone = false;
-  const begin = () => { if (!gone && !started) { started = true; run(); } };
+  const begin = () => { if (!gone && !started) { started = true; run(); cityDrawn(); } };
   renderer.compileAsync(scene, camera).then(begin, begin);
 
   return {

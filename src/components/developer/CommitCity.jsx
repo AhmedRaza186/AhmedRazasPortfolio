@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { ACTIVITY } from '../../data/devActivity';
+import { cityDrawn } from '../../utils/warmUp';
 
 /*
  * The hero's 3D contribution graph: one column per day of real commits.
@@ -320,7 +321,7 @@ export const CommitCity = ({ onHover, onFail, weeks = 53, shift = 0 }) => {
     };
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); });
     io.observe(el);
-    const begin = () => { ready = true; run(); };
+    const begin = () => { ready = true; run(); cityDrawn(); };
     renderer.compileAsync(scene, camera).then(begin, begin);
 
     return () => {
