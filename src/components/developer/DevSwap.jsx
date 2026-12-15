@@ -4,24 +4,23 @@ import { EMAIL_RE, sendMail, EMAIL } from '../client/ClientContact';
 import { useSound } from '../../context/SoundContext';
 import { ACTIVITY } from '../../data/devActivity';
 import { Magnetic } from '../ui/Magnetic';
+import { handle, squarePhoto } from './cardLinks';
+import { PosterWall, Strip } from './PosterWall';
 
 /*
- * Swap cards. Mine is filled in; yours is the form. You can add your GitHub
- * year and ask to go on the wall, where a card shows only after approval.
- * Sending emails your links as before.
+ * Swap cards. Mine is filled in; yours is the form, with a photo and your
+ * GitHub year if you like. Tick the box and it goes to the brick wall below
+ * (PosterWall) as a poster, public only after approval. Sending emails your
+ * links as before; the photo is uploaded only when the wall box is ticked.
  * props: links { github, linkedin, instagram }, Kinetic (heading component)
  */
 
 const API = import.meta.env.VITE_API_URL || '';
 const MONO = 'font-mono';
 const STORE = 'dv-card';
+const MY_PHOTO = '/assets/personal/ahmed-square.webp';
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isUrlOn = (v, host) => !v.trim() || new RegExp(`^(https?://)?(www\\.)?${host}/`, 'i').test(v.trim());
-const handle = {
-  github: (v) => v.match(/github\.com\/([A-Za-z0-9-]{1,39})(?=$|[/?#\s])/i)?.[1],
-  linkedin: (v) => v.match(/linkedin\.com\/in\/([^/?#\s]+)/i)?.[1],
-  instagram: (v) => (v.trim().startsWith('@') ? v.trim().slice(1) : v.match(/instagram\.com\/([^/?#\s]+)/i)?.[1]),
-};
 const MY_WEEKS = (() => {
   const out = [];
   for (let i = 0; i < ACTIVITY.days.length; i += 7) out.push(ACTIVITY.days.slice(i, i + 7).reduce((a, b) => a + b, 0));
@@ -43,18 +42,6 @@ const writeStore = (v) => {
   }
 };
 
-const Strip = ({ weeks, className = '' }) => {
-  const max = Math.max(1, ...weeks);
-  return (
-    <svg viewBox={`0 0 ${weeks.length * 4} 24`} preserveAspectRatio="none" className={`w-full h-7 ${className}`} aria-hidden="true">
-      {weeks.map((n, i) => {
-        const h = n ? 3 + (n / max) * 21 : 1;
-        return <rect key={i} x={i * 4} y={24 - h} width="3" height={h} fill="currentColor" opacity={n ? 0.85 : 0.25} />;
-      })}
-    </svg>
-  );
-};
-
 const linkCls = 'underline decoration-current/30 underline-offset-4 hover:decoration-current';
 
 const MyCard = ({ links }) => {
@@ -64,9 +51,12 @@ const MyCard = ({ links }) => {
         <span>card 01 · mine</span>
         <span>Karachi</span>
       </div>
-      <div className="mt-8">
-        <div className="font-display font-medium text-[clamp(2.4rem,4.4vw,4rem)] leading-[0.95] tracking-[-0.045em]">Ahmed Raza</div>
-        <div className="mt-3 text-[15px] opacity-70">Full Stack Engineer at Graymat</div>
+      <div className="mt-6 grid grid-cols-[6.5rem_1fr] sm:grid-cols-[8rem_1fr] gap-5 items-end">
+        <img src={MY_PHOTO} alt="Ahmed Raza" width="480" height="480" loading="lazy" className="w-full aspect-square object-cover" />
+        <div className="min-w-0">
+          <div className="font-display font-medium text-[clamp(2rem,3vw,2.9rem)] leading-[0.95] tracking-[-0.045em]">Ahmed Raza</div>
+          <div className="mt-2 text-[14.5px] opacity-70">Full Stack Engineer at Graymat</div>
+        </div>
       </div>
       <dl className={`mt-7 grid grid-cols-[5.5rem_1fr] gap-y-2.5 ${MONO} text-[12.5px]`}>
         <dt className="opacity-55">GitHub</dt><dd><a className={linkCls} href={links.github} target="_blank" rel="noopener noreferrer">@AhmedRaza186</a></dd>
@@ -82,38 +72,6 @@ const MyCard = ({ links }) => {
   );
 };
 
-const Wall = ({ cards, mine }) => {
-  if (!cards) return null;
-  return (
-    <div className="mt-16 md:mt-20">
-      <div className="flex flex-wrap items-baseline justify-between gap-3 border-t border-[var(--dv-line-strong)] pt-5">
-        <h3 className="font-display font-medium text-[clamp(1.6rem,3vw,2.4rem)] tracking-[-0.04em] text-[var(--dv-ink)]">The wall</h3>
-        <span className={`${MONO} text-[11px] text-[var(--dv-muted)]`}>{cards.length ? `${cards.length} developer${cards.length > 1 ? 's' : ''} swapped cards` : 'approved cards only'}</span>
-      </div>
-      {cards.length ? (
-        <ul className="mt-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-          {cards.map((c) => {
-            const gh = c.github && handle.github(c.github);
-            return (
-              <li key={c.id} className={`p-4 border ${c.id === mine ? 'border-[var(--dv-accent)]' : 'border-[var(--dv-line)]'} bg-[var(--dv-bg)] transition-transform duration-300 hover:-translate-y-0.5`}>
-                <div className="font-display font-medium text-[19px] leading-tight tracking-[-0.02em] text-[var(--dv-ink)] truncate">{c.name}</div>
-                <div className={`mt-1 flex flex-wrap gap-x-3 ${MONO} text-[11px] text-[var(--dv-muted)]`}>
-                  {gh && <a className={`${linkCls} hover:text-[var(--dv-ink)]`} href={c.github} target="_blank" rel="noopener noreferrer nofollow">@{gh}</a>}
-                  {c.linkedin && <a className={`${linkCls} hover:text-[var(--dv-ink)]`} href={c.linkedin} target="_blank" rel="noopener noreferrer nofollow">in</a>}
-                  {c.instagram && <a className={`${linkCls} hover:text-[var(--dv-ink)]`} href={c.instagram} target="_blank" rel="noopener noreferrer nofollow">ig</a>}
-                </div>
-                {Array.isArray(c.weeks) && c.weeks.length > 0 && <Strip weeks={c.weeks} className="mt-3 h-5 text-[var(--dv-accent)]" />}
-              </li>
-            );
-          })}
-        </ul>
-      ) : (
-        <p className="mt-5 text-[15px] text-[var(--dv-muted)]">No cards up yet. Tick the box on your card and yours can be the first.</p>
-      )}
-    </div>
-  );
-};
-
 // Links in the full https form the server expects
 const fullLink = {
   github: (v) => (handle.github(v) ? `https://github.com/${handle.github(v)}` : ''),
@@ -123,6 +81,8 @@ const fullLink = {
     return h && /^[\w.]{1,30}$/.test(h) ? `https://www.instagram.com/${h}` : '';
   },
 };
+
+const ME = (links) => ({ id: 'ahmed', name: 'Ahmed Raza', photoUrl: MY_PHOTO, github: links.github, linkedin: links.linkedin, instagram: links.instagram, weeks: MY_WEEKS });
 
 export const DevSwap = ({ links, Kinetic }) => {
   const { playSuccess, playError } = useSound();
@@ -136,6 +96,28 @@ export const DevSwap = ({ links, Kinetic }) => {
   const [cards, setCards] = useState(null);
   const mine = useRef(null);
   const yours = useRef(null);
+  const [photo, setPhoto] = useState({ url: '', error: '' }); // a data URL, square
+  const [pending, setPending] = useState(null); // the card just sent, shown on the wall to its owner
+  const pickPhoto = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (file.size > 25 * 1024 * 1024) {
+      setPhoto((p) => ({ ...p, error: 'Pick an image under 25 MB.' }));
+      return;
+    }
+    try {
+      setPhoto({ url: await squarePhoto(file), error: '' });
+    } catch (x) {
+      setPhoto((p) => ({ ...p, error: x.message }));
+    }
+  };
+  const pinMine = () => {
+    setWall(true);
+    const el = yours.current.querySelector('input[autocomplete="name"]');
+    yours.current.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'center' });
+    el?.focus({ preventScroll: true });
+  };
   const set = (k) => (e) => {
     setF((s) => ({ ...s, [k]: e.target.value }));
     setBad((b) => (b.includes(k) ? b.filter((x) => x !== k) : b));
@@ -175,7 +157,7 @@ export const DevSwap = ({ links, Kinetic }) => {
   };
   const histFor = hist.user && hist.user.toLowerCase() === (gh || '').toLowerCase() ? hist : { state: 'idle' };
 
-  const filled = ['name', 'email', 'github', 'linkedin', 'instagram'].filter((k) => f[k].trim()).length;
+  const filled = ['name', 'email', 'github', 'linkedin', 'instagram'].filter((k) => f[k].trim()).length + (photo.url ? 1 : 0);
 
   const swap = () => {
     if (reduced()) return;
@@ -198,12 +180,13 @@ export const DevSwap = ({ links, Kinetic }) => {
       ...(histFor.state === 'done' ? { weeks: histFor.weeks, total: histFor.total } : {}),
     };
     try {
-      const r = await fetch(`${API}/api/cards`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const r = await fetch(`${API}/api/cards`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, photo: photo.url || null }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.success) throw new Error(j.error || `Server returned ${r.status}`);
       const saved = { id: j.id, token: j.token };
       writeStore(saved);
       setOwn({ ...saved, status: j.status || 'pending' });
+      setPending({ ...body, id: j.id, photoUrl: photo.url });
     } catch (err) {
       setCardErr(`Your links arrived, but the card didn't make it to the wall (${err.message}).`);
     }
@@ -217,6 +200,7 @@ export const DevSwap = ({ links, Kinetic }) => {
       writeStore(null);
       setCards((cs) => cs && cs.filter((c) => c.id !== own.id));
       setOwn(null);
+      setPending(null);
     } catch {
       setCardErr('Could not remove the card just now. Try again in a minute.');
     }
@@ -278,11 +262,11 @@ export const DevSwap = ({ links, Kinetic }) => {
   );
 
   return (
-    <section id="swap" data-jarvis-explain="Developers swap cards with Ahmed: his card and theirs, which can carry their GitHub year and go on a public wall after approval." className="jarvis-section py-20 md:py-28 border-t border-[var(--dv-line)]">
+    <section id="swap" data-jarvis-explain="Developers swap cards with Ahmed: his card and theirs, which can carry their photo and GitHub year and be pinned as a poster on a brick wall after approval." className="jarvis-section pt-20 md:pt-28 border-t border-[var(--dv-line)]">
       <div className="max-w-[1320px] mx-auto px-5 md:px-10">
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
           <Kinetic text="Swap cards." className="text-[clamp(3rem,7vw,6.5rem)]" />
-          <p className="max-w-md text-[15.5px] leading-relaxed text-[var(--dv-muted)]">Here's my card. Fill in yours and send it. I'll go through your work, and if there's something to build together, I'll say so.</p>
+          <p className="max-w-md text-[15.5px] leading-relaxed text-[var(--dv-muted)]">Here's my card. Fill in yours, add a photo if you want to be on the wall, and send it. I'll go through your work, and if there's something to build together, I'll say so.</p>
         </div>
 
         <form onSubmit={submit} noValidate className="mt-12 grid lg:grid-cols-[1fr_auto_1fr] gap-6 lg:gap-8 items-stretch">
@@ -306,19 +290,38 @@ export const DevSwap = ({ links, Kinetic }) => {
           <div ref={yours} className={`relative z-[2] min-h-[480px] will-change-transform flex flex-col p-6 md:p-8 bg-[var(--dv-bg)] border ${filled ? 'border-[var(--dv-line-strong)]' : 'border-dashed border-[var(--dv-line-strong)]'} transition-colors`}>
             <div className={`flex justify-between ${MONO} text-[10.5px] text-[var(--dv-muted)]`}>
               <span>card 02 · yours</span>
-              <span className="tabular-nums">{filled}/5 filled</span>
+              <span className="tabular-nums">{filled}/6 filled</span>
             </div>
-            <div className="mt-8">
+            <div className="mt-6 grid grid-cols-[6.5rem_1fr] sm:grid-cols-[8rem_1fr] gap-5 items-end">
+              <label className={`group relative block aspect-square overflow-hidden ${sent ? '' : 'cursor-pointer'} ${photo.url ? '' : 'border border-dashed border-[var(--dv-line-strong)] hover:border-[var(--dv-accent)]'} focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--dv-accent)] transition-colors`}>
+                <input type="file" accept="image/*" onChange={pickPhoto} disabled={sent} className="sr-only" aria-label={photo.url ? 'Change your photo' : 'Add your photo'} />
+                {photo.url ? (
+                  <>
+                    <img src={photo.url} alt="You" className="w-full h-full object-cover" />
+                    {!sent && <span aria-hidden="true" className="absolute inset-x-0 bottom-0 py-1.5 text-center text-[12.5px] bg-black/65 text-white">Change</span>}
+                  </>
+                ) : (
+                  <span aria-hidden="true" className="absolute inset-0 grid place-content-center justify-items-center gap-1 text-[13px] text-[var(--dv-muted)] group-hover:text-[var(--dv-accent)] transition-colors">
+                    <span className="text-[26px] leading-none">+</span>
+                    Your photo
+                  </span>
+                )}
+              </label>
+              <div className="min-w-0">
               <label className="block">
                 <span className="sr-only">Your name</span>
                 <span className="dv-field relative block">
                   <input value={f.name} onChange={set('name')} disabled={sent} autoComplete="name" placeholder="Your name" aria-invalid={bad.includes('name')}
-                    className={`w-full min-w-0 bg-transparent border-0 border-b ${bad.includes('name') ? 'border-red-500' : 'border-[var(--dv-line-strong)]'} rounded-none px-0 pb-1 font-display font-medium text-[clamp(2.4rem,4.4vw,4rem)] leading-none tracking-[-0.045em] text-[var(--dv-ink)] placeholder:text-[var(--dv-muted)]/50 focus:outline-none disabled:opacity-100`} />
+                    className={`w-full min-w-0 bg-transparent border-0 border-b ${bad.includes('name') ? 'border-red-500' : 'border-[var(--dv-line-strong)]'} rounded-none px-0 pb-1 font-display font-medium text-[clamp(1.8rem,3vw,2.9rem)] leading-none tracking-[-0.045em] text-[var(--dv-ink)] placeholder:text-[var(--dv-muted)]/50 focus:outline-none disabled:opacity-100`} />
                   <span className="dv-uline" aria-hidden="true" />
                 </span>
               </label>
               {bad.includes('name') && <span className="mt-1 block text-[12.5px] text-red-500">The wall needs a name.</span>}
+              {!sent && photo.url && <button type="button" onClick={() => setPhoto({ url: '', error: '' })} className={`mt-2 ${MONO} text-[11.5px] text-[var(--dv-muted)] underline underline-offset-4 hover:text-[var(--dv-ink)]`}>Remove photo</button>}
+              </div>
             </div>
+            {photo.error && <p role="alert" className="mt-2 text-[12.5px] text-red-500">{photo.error}</p>}
+            {photo.url && !wall && !sent && <p className="mt-2 text-[12.5px] text-[var(--dv-muted)]">The photo is only used on the wall. Tick the box below to send it.</p>}
 
             <div className="mt-6 grid gap-y-3">
               {row('email', 'Email *', { type: 'email', autoComplete: 'email', placeholder: 'So I can reply' }, 'Add an email I can reply to.')}
@@ -347,7 +350,7 @@ export const DevSwap = ({ links, Kinetic }) => {
               <input type="checkbox" checked={wall} onChange={(e) => { setWall(e.target.checked); setBad((b) => b.filter((x) => x !== 'name')); }} disabled={sent}
                 className="mt-0.5 w-4 h-4 shrink-0 accent-[var(--dv-accent)]" />
               <span className="text-[13.5px] leading-snug text-[var(--dv-muted)]">
-                <span className="text-[var(--dv-ink)]">Put my card on the wall.</span> Shows your name, links and GitHub year once I approve it. Never your email.
+                <span className="text-[var(--dv-ink)]">Put my card on the wall.</span> Shows your name, photo, links and GitHub year once I approve it. Never your email.
               </span>
             </label>
           </div>
@@ -372,8 +375,8 @@ export const DevSwap = ({ links, Kinetic }) => {
           </div>
         )}
 
-        <Wall cards={cards} mine={own?.id} />
       </div>
+      <PosterWall cards={cards} me={ME(links)} pending={pending} ownId={own?.id} onPin={sent || own ? undefined : pinMine} />
     </section>
   );
 };

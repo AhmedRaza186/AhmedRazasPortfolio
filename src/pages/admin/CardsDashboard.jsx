@@ -87,7 +87,7 @@ export const CardsDashboard = () => {
   };
 
   const remove = async (id, name) => {
-    if (!window.confirm(`Delete ${name}'s card? This cannot be undone.`)) return;
+    if (!window.confirm(`Delete ${name}'s card and photo? This cannot be undone.`)) return;
     setBusy(id);
     try {
       await call(`/admin/${encodeURIComponent(id)}`, token, { method: 'DELETE' });
@@ -110,7 +110,8 @@ export const CardsDashboard = () => {
       {items.length ? (
         <ul className="grid gap-4">
           {items.map((c) => (
-            <li key={c.id} className="border-t border-[var(--color-border-subtle)] pt-4 first:border-0 first:pt-0">
+            <li key={c.id} className="flex gap-4 items-center border-t border-[var(--color-border-subtle)] pt-4 first:border-0 first:pt-0">
+              {c.photoUrl && <a href={c.photoUrl} target="_blank" rel="noopener noreferrer" className="shrink-0"><img src={c.photoUrl} alt={`${c.name}, open full size`} width="112" height="112" className="w-28 h-28 object-cover rounded-lg" /></a>}
               <div className="min-w-0">
                 <p className="font-body text-[17px] text-[var(--color-text-primary)] truncate">{c.name}</p>
                 <p className="mt-1 text-xs text-[var(--color-text-secondary)] break-all">

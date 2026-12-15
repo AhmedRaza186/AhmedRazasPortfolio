@@ -413,3 +413,6 @@ html.theme-fade *::after {
 .dv-field .dv-uline { position: absolute; left: 0; right: 0; bottom: 0; height: 1.5px; background: var(--dv-accent); transform: scaleX(0); transform-origin: left; transition: transform .55s cubic-bezier(.22,1,.36,1); pointer-events: none; }
 .dv-field:focus-within .dv-uline { transform: scaleX(1); }
 @media (prefers-reduced-motion: reduce) { .dv-field .dv-uline { transition: none; } }
+.dv-pinned { animation: dv-pin .7s cubic-bezier(.2,.9,.25,1.15) .5s both; }
+@keyframes dv-pin { from { opacity: 0; transform: translateY(-70px) scale(1.18); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .dv-pinned { animation: none; } }
