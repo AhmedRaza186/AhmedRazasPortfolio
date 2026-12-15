@@ -46,7 +46,7 @@ export const ChatInput = ({ onSend, disabled }) => {
         aria-label="Your message"
         disabled={disabled}
         rows={1}
-        className="w-full max-h-[120px] py-3 pl-4 pr-14 bg-transparent resize-none outline-none text-[0.9375rem] text-[var(--color-text-primary)] placeholder-[var(--color-text-muted)] disabled:opacity-50"
+        className="w-full max-h-[120px] py-3 pl-4 pr-14 bg-transparent resize-none outline-none text-base md:text-[0.9375rem] text-[var(--color-text-primary)] placeholder-[var(--color-text-muted)] disabled:opacity-50"
       />
       <button
         onClick={handleSend}

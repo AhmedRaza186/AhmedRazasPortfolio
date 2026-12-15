@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { ChatWindow } from './ChatWindow';
 import { Magnetic } from '../ui/Magnetic';
 import { usePersona } from '../../context/PersonaContext';
@@ -193,6 +193,28 @@ export const ChatWidget = () => {
     return () => window.removeEventListener('open-chat', openChat);
   }, []);
 
+  // Phones: the open chat is a sheet that fills the part of the screen you can see,
+  // so the header stays on screen when the browser bar or the keyboard takes space.
+  const root = useRef(null);
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const el = root.current;
+    const vv = window.visualViewport;
+    const fit = () => {
+      el.style.setProperty('--vv-top', `${vv ? vv.offsetTop : 0}px`);
+      el.style.setProperty('--vv-h', `${vv ? vv.height : window.innerHeight}px`);
+    };
+    fit();
+    vv?.addEventListener('resize', fit);
+    vv?.addEventListener('scroll', fit);
+    document.documentElement.dataset.chat = 'open';
+    return () => {
+      vv?.removeEventListener('resize', fit);
+      vv?.removeEventListener('scroll', fit);
+      delete document.documentElement.dataset.chat;
+    };
+  }, [isOpen]);
+
   // Close on Escape key
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -205,7 +227,7 @@ export const ChatWidget = () => {
   }, [isOpen]);
 
   return (
-    <div data-hud="chat" data-open={isOpen} className="fixed bottom-28 right-4 [html[data-dock=hidden]_&:not([data-open=true])]:translate-x-[calc(100%+2rem)] [html[data-dock=hidden]_&:not([data-open=true])]:opacity-0 transition-[transform,opacity] duration-300 md:bottom-8 md:right-8 z-[999] flex flex-col items-end pointer-events-none">
+    <div ref={root} data-hud="chat" data-open={isOpen} className="fixed bottom-28 right-4 max-md:data-[open=true]:inset-x-3 max-md:data-[open=true]:bottom-auto max-md:data-[open=true]:top-[calc(var(--vv-top,0px)+0.75rem)] max-md:data-[open=true]:h-[calc(var(--vv-h,100dvh)-1.5rem)] max-md:data-[open=true]:z-[9001] [html[data-dock=hidden]_&:not([data-open=true])]:translate-x-[calc(100%+2rem)] [html[data-dock=hidden]_&:not([data-open=true])]:opacity-0 transition-[transform,opacity] duration-300 md:bottom-8 md:right-8 z-[999] flex flex-col items-end pointer-events-none">
       
       {/* Preview Bubbles */}
       <div className="pointer-events-auto absolute bottom-20 right-0 hidden md:flex flex-col items-end gap-2 mb-2">
@@ -232,7 +254,7 @@ export const ChatWidget = () => {
 
       {/* Chat Window */}
       <div className={`pointer-events-auto transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] origin-bottom-right mb-4 ${
-        isOpen ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-95 translate-y-4 pointer-events-none absolute bottom-full'
+        isOpen ? 'opacity-100 scale-100 translate-y-0 max-md:w-full max-md:h-full max-md:mb-0' : 'opacity-0 scale-95 translate-y-4 pointer-events-none absolute bottom-full'
       }`}>
         <ChatWindow 
           messages={messages} 
@@ -246,7 +268,8 @@ export const ChatWidget = () => {
         />
       </div>
 
-      {/* Launcher Button */}
+      {/* Launcher Button (on phones the sheet has its own close button) */}
+      <div className={isOpen ? 'max-md:hidden' : ''}>
       <Magnetic>
         <button
           onClick={toggleChat}
@@ -264,6 +287,7 @@ export const ChatWidget = () => {
           )}
         </button>
       </Magnetic>
+      </div>
     </div>
   );
 };

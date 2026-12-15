@@ -27,7 +27,7 @@ export const ChatWindow = ({ messages, isLoading, onSendMessage, onClose, onRese
   }, [messages.length, isLoading, open, toBottom]);
 
   return (
-    <div className="w-[calc(100vw-3rem)] sm:w-[400px] h-[calc(100dvh-8rem)] max-h-[620px] flex flex-col overflow-hidden rounded-3xl border border-[var(--color-border-subtle)] bg-[var(--color-elevated)] shadow-[0_30px_80px_-24px_rgba(0,0,0,0.45)]">
+    <div className={`${open ? 'w-full h-full' : 'w-[calc(100vw-3rem)] h-[60dvh]'} md:w-[400px] md:h-[calc(100dvh-8rem)] md:max-h-[620px] flex flex-col overflow-hidden rounded-3xl border border-[var(--color-border-subtle)] bg-[var(--color-elevated)] shadow-[0_30px_80px_-24px_rgba(0,0,0,0.45)]`}>
       {/* Header */}
       <div className="relative overflow-hidden px-5 py-4 bg-[#0b0b0d] text-white">
         <div className="pointer-events-none absolute -top-16 -right-10 w-48 h-48 rounded-full opacity-50 blur-3xl" style={{ background: 'var(--color-accent)' }} />

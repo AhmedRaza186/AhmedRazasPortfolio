@@ -534,9 +534,9 @@ export const JarvisCore = () => {
       {/* Screen readers get each spoken line once */}
       <p className="sr-only" aria-live="polite">{caption?.progress >= 1 ? caption.text : ''}</p>
 
-      <div data-hud="jarvis" data-open={open || !!tour} className="fixed bottom-[10.5rem] right-4 [html[data-dock=hidden]_&:not([data-open=true])]:translate-x-[calc(100%+2rem)] [html[data-dock=hidden]_&:not([data-open=true])]:opacity-0 transition-[transform,opacity] duration-300 md:bottom-24 md:left-8 md:right-auto z-[9000] flex flex-col items-end md:items-start gap-3">
+      <div data-hud="jarvis" data-open={open || !!tour} className="max-md:[html[data-chat=open]_&]:hidden fixed bottom-[10.5rem] right-4 [html[data-dock=hidden]_&:not([data-open=true])]:translate-x-[calc(100%+2rem)] [html[data-dock=hidden]_&:not([data-open=true])]:opacity-0 transition-[transform,opacity] duration-300 md:bottom-24 md:left-8 md:right-auto z-[9000] flex flex-col items-end md:items-start gap-3">
         {open && (
-          <div role="dialog" aria-label="Jarvis voice guide" className="jv-pop w-[min(340px,calc(100vw-2rem))] rounded-3xl bg-[#0b0b0d]/95 backdrop-blur-xl text-white border border-white/10 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.6)] overflow-hidden">
+          <div role="dialog" aria-label="Jarvis voice guide" className="jv-pop w-[min(340px,calc(100vw-2rem))] rounded-3xl bg-[#0b0b0d]/95 backdrop-blur-xl text-white border border-white/10 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.6)] overflow-hidden max-md:max-h-[calc(100dvh-15.5rem)] max-md:overflow-y-auto overscroll-contain">
             <div className="relative px-5 pt-5 pb-4">
               <div className="pointer-events-none absolute -top-20 -left-10 w-56 h-56 rounded-full opacity-40 blur-3xl" style={{ background: 'var(--color-accent)' }} />
               <div className="relative flex items-center gap-3">
