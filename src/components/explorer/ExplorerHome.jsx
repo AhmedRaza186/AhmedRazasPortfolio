@@ -6,8 +6,9 @@ import { TransitionLink } from '../ui/TransitionLink';
 import { Footer } from '../layout/Footer';
 import { useSound } from '../../context/SoundContext';
 import { NUMBER, EMAIL } from '../client/ClientContact';
-import { ARTICLES, CLIMB, FRAMES, JOBS, MARKS, PROJECT_COUNT, STOPS, TOTAL, WORK, placeAt } from './stops';
+import { ARTICLES, CLIMB, FRAMES, JOBS, LEFT_AT, MARKS, PROJECT_COUNT, STOPS, TOTAL, UP_AT, WORK, placeAt } from './stops';
 import { GAMES, H, W, paint } from './games';
+import { IntroStage } from './IntroStage';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -90,6 +91,11 @@ export const ExplorerHome = () => {
   const [state, setState] = useState(() => GAMES[0].start());
   const [playing, setPlaying] = useState(false); // the machine is in front of the visitor
   const game = GAMES[g];
+  const [away, setAway] = useState(false); // he has walked out of the first view
+  const [intro, setIntro] = useState('off'); // 'room': next door, 'play': into the green screen
+  const [green, setGreen] = useState(false); // nothing but green in view
+  useEffect(() => { room.current?.setIntro(intro); }, [intro]);
+  const door = away && intro === 'off';
 
   useEffect(() => { room.current?.showWork(project); }, [project]);
   useEffect(() => { room.current?.showGame(game, state); }, [game, state]);
@@ -110,16 +116,17 @@ export const ExplorerHome = () => {
     setState(GAMES[i].start());
   };
 
-  const jump = useCallback((i, duration = 1.6) => {
+  const glide = useCallback((mark, duration = 1.6) => {
     const el = sec.current;
     if (!el) return;
     const top = el.getBoundingClientRect().top + window.scrollY;
-    const y = top + (el.offsetHeight - window.innerHeight) * MARKS[i];
+    const y = top + (el.offsetHeight - window.innerHeight) * mark;
     if (lenis) lenis.scrollTo(y, { duration });
     else window.scrollTo({ top: y, behavior: 'smooth' });
   }, [lenis]);
-  const jumpRef = useRef(jump);
-  useEffect(() => { jumpRef.current = jump; }, [jump]);
+  const jump = (i) => glide(MARKS[i]);
+  const glideRef = useRef(glide);
+  useEffect(() => { glideRef.current = glide; }, [glide]);
 
   useLayoutEffect(() => {
     if (flat) return undefined;
@@ -166,8 +173,10 @@ export const ExplorerHome = () => {
       if (gone) return;
       r = createRoom({
         host,
-        cardOf: (i) => words[i].offsetHeight,
-        onPick: (i) => jumpRef.current(i),
+        cardOf: (i) => words[i]?.offsetHeight || 190,
+        onAway: setAway,
+        onGreen: setGreen,
+        onPick: (i) => glideRef.current(MARKS[i]),
         onClimb: setCamp,
         onScreen: (b) => { if (pads.current && b) Object.assign(pads.current.style, { left: `${b.x}px`, top: `${b.y}px`, width: `${b.w}px`, height: `${b.h}px` }); },
       });
@@ -175,6 +184,7 @@ export const ExplorerHome = () => {
       room.current = r;
       r.onPlace(show);
       r.setPlace(placeAt(progress));
+      r.setOut(progress > UP_AT);
       const ro = new ResizeObserver(r.refit);
       words.slice(1).forEach((w) => ro.observe(w));
       unwatch = () => ro.disconnect();
@@ -187,11 +197,12 @@ export const ExplorerHome = () => {
     // When scrolling stops between two objects, carry on to the next one. ScrollTrigger's own snap
     // pulls a single turn of the mouse wheel back to where it started.
     let quietly = 0;
+    const rests = [0, LEFT_AT, ...MARKS.slice(1)];
     const settle = () => {
       const px = st.end - st.start;
-      if (!st.isActive || MARKS.some((m) => Math.abs(m - progress) * px < 6)) return;
-      const i = st.direction > 0 ? MARKS.findIndex((m) => m > progress) : MARKS.findLastIndex((m) => m < progress);
-      if (i >= 0) jumpRef.current(i, 0.9);
+      if (!st.isActive || rests.some((m) => Math.abs(m - progress) * px < 6)) return;
+      const to = st.direction > 0 ? rests.find((m) => m > progress) : rests.findLast((m) => m < progress);
+      if (to !== undefined) glideRef.current(to, 0.9);
     };
     st = ScrollTrigger.create({
       onToggle: () => show(placeAt(progress)),
@@ -200,6 +211,7 @@ export const ExplorerHome = () => {
       end: 'bottom bottom',
       onUpdate: (self) => {
         progress = self.progress;
+        r?.setOut(progress > UP_AT);
         if (r) r.setPlace(placeAt(progress)); else show(placeAt(progress));
         if (fine) { clearTimeout(quietly); quietly = setTimeout(settle, 160); }
       },
@@ -325,7 +337,7 @@ export const ExplorerHome = () => {
         data-jarvis-explain="This is Ahmed's room. Scroll to walk around it: the laptop has his projects, the building outside is where he works, the mountain is his journey, his certificates hang on the wall, and the arcade machine in the corner really plays."
         style={{ height: `${Math.round(TOTAL * UNIT_VH + 100)}vh` }}
       >
-        <div ref={stick} className="xr-stage sticky top-0 h-[100svh] overflow-hidden">
+        <div ref={stick} data-intro={intro === 'off' ? undefined : intro} className="xr-stage sticky top-0 h-[100svh] overflow-hidden">
           <div data-stop={0} className="absolute inset-x-0 top-0 pt-24 md:pt-28 px-5 md:px-10 pointer-events-none">
             <div className="max-w-[1320px] mx-auto [&>*]:max-w-fit">{hello}</div>
             {STOPS.slice(1).map((s, i) => (
@@ -333,6 +345,12 @@ export const ExplorerHome = () => {
                 className={`xr-tag hidden md:block absolute left-0 top-0 min-h-9 px-3.5 rounded-full bg-[var(--color-text-primary)] text-[var(--color-canvas)] text-[13px] font-medium hover:bg-[var(--color-accent)] hover:text-white transition-colors ${FOCUS}`}>{s}</button>
             ))}
           </div>
+
+          <button type="button" onClick={() => { playTap(); setIntro('room'); }} tabIndex={door ? 0 : -1} aria-hidden={!door} data-on={door ? '' : undefined}
+            className={`xr-door absolute z-20 left-0 top-[58%] md:top-1/2 inline-flex items-center gap-2.5 min-h-14 pl-4 pr-6 rounded-r-full bg-[var(--color-accent)] text-white text-[16px] font-medium shadow-[0_18px_40px_-16px_rgba(20,20,60,.6)] hover:pl-6 ${FOCUS}`}>
+            <span aria-hidden="true">←</span> Introduction
+          </button>
+          {intro !== 'off' && <IntroStage mode={intro} green={green} setMode={setIntro} />}
 
           <div ref={pads} className="absolute" style={{ visibility: playing ? 'visible' : 'hidden' }}>
             <Pads game={game} state={state} onPress={press} style={{ inset: 0 }} />

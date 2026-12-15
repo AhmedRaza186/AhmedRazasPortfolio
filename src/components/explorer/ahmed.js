@@ -69,18 +69,10 @@ export const chairSeat = (k) => {
   k.box(1.9, 0.95, 0.5, TRIM, 0, 12.35, up(12.35) + 0.3, 0.22, lean);
 };
 
-/* Seated body: everything but the head and the arm he waves with */
+/* Trunk: hips, polo, neck. Drawn as if seated, with the hip joint at HIP. */
+export const HIP = [0, 5.35, -0.3];
 export const body = (k) => {
-  // jeans and shoes
-  egg(k, 1.5, 0.85, 1.2, CLOTH, 0, 5.2, -0.4);
-  [-1, 1].forEach((d) => {
-    const knee = [d * 1.05, 5.35, 3.2];
-    const ankle = [d * 1.1, 1.1, 3.5 + (d > 0 ? 0.5 : 0)];
-    limb(k, [d * 0.75, 5.4, -0.3], knee, 0.82, 0.62, CLOTH);
-    limb(k, knee, ankle, 0.62, 0.42, CLOTH);
-    k.box(0.85, 0.62, 1.95, '#f4efe3', ankle[0], 0.5, ankle[2] + 0.45, 0.28);
-    k.box(0.92, 0.2, 2.05, '#e8603c', ankle[0], 0.15, ankle[2] + 0.45, 0.09);
-  });
+  egg(k, 1.5, 0.85, 1.05, CLOTH, 0, 5.2, -0.4);
   // polo, in bands: navy, with mustard and two thin navy lines across the chest
   const R = [[0, 1.42], [1, 1.4], [2, 1.5], [3, 1.66], [3.75, 1.66], [4.3, 1.42], [4.65, 1], [4.85, 0.5]];
   const at = (h) => { const i = Math.max(1, R.findIndex(([y]) => y >= h)); const [a, b] = [R[i - 1], R[i]]; return a[1] + ((b[1] - a[1]) * (h - a[0])) / (b[0] - a[0]); };
@@ -99,14 +91,16 @@ export const body = (k) => {
   k.box(0.24, 0.95, 0.06, NAVY_D, 0, 9.1, 0.66, 0.03, -0.2);
   [8.9, 9.25].forEach((y) => k.ball(0.05, '#e8e2d2', 0, y, 0.82 - (y - 8.9) * 0.3));
   k.tube(0.52, 0.56, 0.9, SKIN_D, 0, 10.1, -0.4);
-  // the resting arm, hand on the arm rest, watch on
-  const s = [1.62, 9.1, -0.45];
-  const e = [2.4, 7.05, -0.35];
-  const h = [2.35, 6.85, 1.45];
-  sleeve(k, s, e);
-  limb(k, e, h, 0.4, 0.28, SKIN);
-  k.tube(0.36, 0.36, 0.28, '#e3e7ec', 2.36, 6.9, 1.05, Math.PI / 2);
-  palm(k, h, [0, -0.05, 1]);
+};
+/* Legs hang from the hip and from the knee */
+export const THIGH = 3.5;
+export const SHIN = 4.25;
+export const SOLE = 1.1; // ankle above the floor
+export const thigh = (k) => limb(k, [0, 0, 0], [0, -THIGH, 0], 0.82, 0.62, CLOTH);
+export const shin = (k) => {
+  limb(k, [0, 0, 0], [0, -SHIN, 0], 0.62, 0.42, CLOTH);
+  k.box(0.85, 0.62, 1.95, '#f4efe3', 0, -SHIN - 0.6, 0.45, 0.28);
+  k.box(0.92, 0.2, 2.05, '#e8603c', 0, -SHIN - 0.95, 0.45, 0.09);
 };
 const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 const sleeve = (k, s, e) => {
@@ -121,11 +115,12 @@ const palm = (k, h, d) => {
   limb(k, p(0.2, -0.26), p(0.58, -0.5), 0.11, 0.095, SKIN);
 };
 
-/* The waving arm hangs from the shoulder; its lower half hangs from the elbow */
+/* An arm hangs from the shoulder, its lower half from the elbow. Drawn for his right side. */
 export const SHOULDER = [-1.62, 9.1, -0.45];
 export const UPPER = 2.2;
 export const upperArm = (k) => sleeve(k, [0, 0, 0], [0, -UPPER, 0]);
-export const foreArm = (k) => {
+export const foreArm = (watch) => (k) => {
+  if (watch) k.tube(0.36, 0.36, 0.28, '#e3e7ec', 0, 1.45, 0);
   limb(k, [0, 0, 0], [0, 1.85, 0], 0.4, 0.28, SKIN);
   palm(k, [0, 1.85, 0], [0, 1, 0]);
 };

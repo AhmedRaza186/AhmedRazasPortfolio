@@ -447,6 +447,16 @@ img.sk { font-size: 0; }
 .xr-tag { opacity: 0; pointer-events: none; }
 [data-awake] .xr-tag { pointer-events: auto; animation: xr-tag 0.5s var(--d) ease-out forwards; }
 @keyframes xr-tag { to { opacity: 1; } }
+/* the way to the room next door, on the edge he left by */
+.xr-door { opacity: 0; visibility: hidden; transform: translateX(-100%); transition: transform .55s cubic-bezier(.22,1,.36,1), opacity .3s, visibility .55s, padding .25s; }
+.xr-door[data-on] { opacity: 1; visibility: visible; transform: none; }
+.xr-stage[data-intro] :is([data-stop='0'], nav) { opacity: 0 !important; visibility: hidden !important; }
+html[data-intro] :is([data-dockbar], [data-sound-hint], [data-hud]:not([data-open='true'])) { visibility: hidden; }
+html[data-intro='play'] header { opacity: 0; pointer-events: none; }
+.xr-rise { animation: xr-rise .6s .9s cubic-bezier(.22,1,.36,1) both; }
+@keyframes xr-rise { from { opacity: 0; transform: translateY(24px); } }
+.xr-video { animation: xr-video .7s .15s cubic-bezier(.22,1,.36,1) both; }
+@keyframes xr-video { from { opacity: 0; transform: scale(.94); } }
 @media (max-width: 899px) { html[data-room] :is([data-dockbar], [data-sound-hint], [data-hud]:not([data-open='true'])) { visibility: hidden; } }
 @media (max-width: 1023px) { html[data-room] [data-dockbar] { visibility: hidden; } }
 /* tablets have the dock in the middle of the bottom edge: the sound hint sits beside Jarvis, above it */

@@ -43,10 +43,14 @@ export const STOPS = ['Start', 'Work', 'Experience', 'Journey', 'Achievements', 
 
 const DWELL = 0.5; // scroll spent standing still at a stop, against 1 for walking to the next
 const N = STOPS.length;
-const FIRST = 0.15;
+const FIRST = 1.1; // the first view lasts long enough for him to get up and leave
 export const TOTAL = FIRST + (N - 1) * (1 + DWELL);
 /** Scroll progress (0..1) at the middle of each stop. */
 export const MARKS = STOPS.map((_, i) => (i ? (FIRST + i * 1 + (i - 0.5) * DWELL) / TOTAL : 0));
+
+/** Where the first view rests once he has left, and where he gets up. */
+export const LEFT_AT = 0.85 / TOTAL;
+export const UP_AT = 0.3 / TOTAL;
 
 /** Scroll progress -> place on the route: 2 is "at stop two", 2.5 is halfway to the next. */
 export const placeAt = (p) => {

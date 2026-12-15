@@ -194,7 +194,7 @@ export const paintLeaf = (n) => (g, w, h) => {
 
 /* Everything that never moves, into one kit */
 export const furnish = (k) => {
-  k.box(180, 1.1, 0.3, '#f8f4ea', 0, 0.55, WALL + 0.15, 0.05); // skirting
+  k.box(148, 1.1, 0.3, '#f8f4ea', 16, 0.55, WALL + 0.15, 0.05); // skirting
   [[11.5, '#3d5bd9'], [10.4, '#f1e9d8'], [9.9, '#3d5bd9']].forEach(([r, c], i) => k.add(new THREE.CylinderGeometry(r, r, 0.12 + i * 0.03, 64), c, 0.5, 0.06, 6));
   // desk, with drawers on the right
   k.box(21, 0.5, 7.4, OAK, 0, DESK - 0.25, -0.2, 0.14);

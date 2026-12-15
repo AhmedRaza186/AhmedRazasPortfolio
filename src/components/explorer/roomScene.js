@@ -2,7 +2,10 @@ import * as THREE from 'three';
 import { CLIMB, FRAMES, WORK } from './stops';
 import { GAMES, H as GH, W as GW, paint } from './games';
 import { sceneDrawn } from '../../utils/warmUp';
-import { EYES, NECK, SHOULDER, UPPER, body, chairFoot, chairSeat, foreArm, head, pupils, upperArm } from './ahmed';
+import {
+  EYES, HIP, NECK, SHIN, SHOULDER, SOLE, THIGH, UPPER, body, chairFoot, chairSeat, foreArm, head, pupils, shin, thigh, upperArm,
+} from './ahmed';
+import { CAM_Y, GREEN, MARK_Z, SHEET, SPLIT, STAGE, filmCamera, paintMonitor, studioSet } from './studio';
 import {
   ARC, DESK, HILL, IDM_BOX, IDM_S, OAK_D, WALL, WIN, art, cabinet, campAt, campNear, clamp, daySky, furnish, hikerBody, kit, lerp, mountain,
   nightSky, overshoot, paintBoot, paintCall, paintLeaf, paintIdm, paintMarquee, pathAt, shelveBooks, smooth,
@@ -37,7 +40,7 @@ const VIEWS = [
 ];
 
 // cardOf(stop): how tall that stop's words are, which on a phone sit under the object
-export const createRoom = ({ host, cardOf, onPick, onClimb, onScreen }) => {
+export const createRoom = ({ host, cardOf, onPick, onClimb, onScreen, onAway, onGreen }) => {
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -104,7 +107,7 @@ export const createRoom = ({ host, cardOf, onPick, onClimb, onScreen }) => {
   const arcGlow = bulb('#7d97ff', 15, ARC.x, 11.5, 4);
   const shelf = bulb('#ffd9a0', 13, HILL.x + 1.5, HILL.y + 5.4, 2.4);
   const front = bulb('#ffd2a0', 17, 0.5, 13.5, 15);
-  scene.add(hemi, sun, lamp, glow, arcGlow, shelf, front);
+  scene.add(hemi, sun, sun.target, lamp, glow, arcGlow, shelf, front);
   const shadeMat = own(new THREE.MeshStandardMaterial({ color: '#f0b323', emissive: '#ffae2b', emissiveIntensity: 0, roughness: 0.7 }));
   const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 1.25, 1.5, 32), shadeMat);
   shade.position.set(7.2, DESK + 5.2, -1.45);
@@ -116,11 +119,11 @@ export const createRoom = ({ host, cardOf, onPick, onClimb, onScreen }) => {
   const floorMat = own(new THREE.MeshStandardMaterial({ roughness: 0.9 }));
   {
     const { x, y, w, h } = WIN;
-    const s = new THREE.Shape([[-90, 0], [90, 0], [90, 70], [-90, 70]].map(([a, b]) => new THREE.Vector2(a, b)));
+    const s = new THREE.Shape([[SPLIT, 0], [90, 0], [90, 70], [SPLIT, 70]].map(([a, b]) => new THREE.Vector2(a, b)));
     s.holes.push(new THREE.Path([[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([a, b]) => new THREE.Vector2(x + (a * w) / 2, y + (b * h) / 2))));
     const wall = new THREE.Mesh(new THREE.ShapeGeometry(s), wallMat);
     wall.position.z = WALL;
-    const floor = plane(180, 70, floorMat, 0, 0, WALL + 35);
+    const floor = plane(240, 70, floorMat, -30, 0, WALL + 35);
     floor.rotation.x = -Math.PI / 2;
     wall.receiveShadow = floor.receiveShadow = true;
     scene.add(wall);
@@ -360,21 +363,63 @@ export const createRoom = ({ host, cardOf, onPick, onClimb, onScreen }) => {
   plane(1.56, 3.24, callMat, 0, 1.7, 0.104, handset);
   let callNext = 0;
 
-  /* Ahmed, on a chair with wheels: he turns round to say hello, then rolls out of the camera's way */
+  /* Ahmed: he turns his chair round to say hello, gets up when you scroll, and leaves the room */
   const chair = group(0, 0, 0);
   build(chairFoot, chair);
   const swivel = group(0, 0, 0, chair);
   build(chairSeat, swivel);
-  build(body, swivel);
-  const skull = group(...NECK, swivel);
+  const man = group(0, 0, 0);
+  const trunk = group(0, HIP[1], 0, man);
+  const inner = group(-HIP[0], -HIP[1], -HIP[2], trunk);
+  build(body, inner);
+  const skull = group(...NECK, inner);
   build(head, skull);
   const eyes = group(...EYES, skull);
   build(pupils, eyes).castShadow = false;
-  const arm = group(...SHOULDER, swivel);
-  build(upperArm, arm);
-  const elbow = group(0, -UPPER, 0, arm);
-  build(foreArm, elbow);
-  const me = { hello: -1, up: 0, key: '', late: 0 };
+  const arms = [-1, 1].map((d) => {
+    const side = group(-d * SHOULDER[0], SHOULDER[1], SHOULDER[2], inner);
+    side.scale.x = -d; // the left arm is the right one, mirrored
+    const arm = group(0, 0, 0, side);
+    build(upperArm, arm);
+    const elbow = group(0, -UPPER, 0, arm);
+    build(foreArm(d > 0), elbow);
+    return { arm, elbow };
+  });
+  const legs = [-1, 1].map((d) => {
+    const hip = group(d * 0.8, 0, 0, trunk);
+    build(thigh, hip);
+    const knee = group(0, -THIGH, 0, hip);
+    build(shin, knee);
+    return { hip, knee };
+  });
+  const RISE = 0.8; // seconds to stand up
+  const PACE = 14; // how fast he walks
+  const LEFT = -Math.PI / 2;
+  // t: seconds into leaving. sx: on the set next door, how far from his mark.
+  const me = { hello: -1, up: 0, key: '', late: 0, out: false, t: 0, face: LEFT, gone: false, stage: false, sx: 0, talk: 0, gait: 0, walked: 0 };
+
+  /* Next door: the set for his introduction */
+  const studio = group(STAGE, 0, 0);
+  build((k) => studioSet(k, WALL), studio);
+  const wall2Mat = own(new THREE.MeshStandardMaterial({ roughness: 1 }));
+  plane(72, 70, wall2Mat, -7, 35, WALL + 0.01, studio).receiveShadow = true;
+  plane(SHEET.w, SHEET.h, own(new THREE.MeshBasicMaterial({ color: GREEN, toneMapped: false })), 0, SHEET.y, SHEET.z, studio);
+  const sweep = plane(SHEET.w, 9, own(new THREE.MeshStandardMaterial({ color: GREEN, roughness: 1 })), 0, 0.08, SHEET.z + 4.5, studio);
+  sweep.rotation.x = -Math.PI / 2;
+  sweep.receiveShadow = true;
+  const softMat = own(new THREE.MeshBasicMaterial({ color: '#fffaf0', toneMapped: false }));
+  [-1, 1].forEach((d) => { plane(4.2, 4.2, softMat, d * 12.55, 12.52, 4.85, studio).rotation.set(0.12, d * -0.75, 0); });
+  const film = group(6.2, 0, 13, studio);
+  film.rotation.y = 0.46;
+  build(filmCamera, film);
+  const monitor = draws(300, 200, paintMonitor);
+  plane(1.38, 0.9, lit(monitor.tex), -1.75, CAM_Y + 0.05, 0.35, film);
+  const rec = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 8), own(new THREE.MeshBasicMaterial({ color: '#ff3b30', toneMapped: false })));
+  rec.position.set(0.7, CAM_Y + 0.4, 0.52);
+  film.add(rec);
+  // side: 0 in this room, 1 next door. zoom: 1 with nothing but green in view.
+  const tv = { mode: 'off', side: 0, zoom: 0, there: false, green: false, away: false };
+
   // per stop: x, z, which way he faces
   const SEATS = [[2.5, 6.2, -0.4], [5.6, 7.6, -1.1], [5.6, 7.6, -1.1], [-6.5, 7.6, -1.3], [-6.5, 7.6, -2.6], [-6.5, 7.6, -2.6], [5.6, 7.6, -2.6], [-3.2, 7.6, -2.6]];
 
@@ -421,21 +466,26 @@ export const createRoom = ({ host, cardOf, onPick, onClimb, onScreen }) => {
 
   /* Camera */
   const size = { w: 1, h: 1, side: true };
-  const views = VIEWS.map((v) => ({ v, at: new THREE.Vector3(), dir: new THREE.Vector3(), dist: 1, sx: 0, sy: 0 }));
+  const shot = (v) => ({ v, at: new THREE.Vector3(), dir: new THREE.Vector3(), dist: 1, sx: 0, sy: 0 });
+  const views = VIEWS.map(shot);
+  const studioView = shot({ at: [STAGE, 8.6, 0], dir: [0.05, 0.05, 1], w: 27, h: 19.5, tall: { w: 19.5, h: 20 } });
+  const greenView = shot({ at: [STAGE, SHEET.y + 0.5, SHEET.z], dir: [0, 0, 1], w: 14, h: 9, fill: true });
+  const eye = new THREE.Vector3();
   const aim = () => {
     const aspect = size.w / size.h;
-    views.forEach((o, i) => {
+    [...views, studioView, greenView].forEach((o, i) => {
       const v = !size.side && o.v.tall ? { ...o.v, ...o.v.tall } : o.v;
       // the words take the left on a wide screen and the bottom on a phone
-      let [pw, ph, sx, sy] = i === 0 ? [1, 1, 0, 0] : [0.56, 0.84, 0.2, 0.02];
-      if (i && !size.side) {
+      let [pw, ph, sx, sy] = i === 0 || v.fill ? [1, 1, 0, 0] : [0.56, 0.84, 0.2, 0.02];
+      if (i && !v.fill && !size.side) {
         const top = 92; // under the navbar
         const free = Math.max(150, size.h - (cardOf?.(i) || 300) - 28 - top);
         [pw, ph, sx, sy] = [0.95, (free * 0.96) / size.h, 0, (top + free / 2) / size.h - 0.5];
       }
       o.at.set(...v.at);
       o.dir.set(...v.dir).normalize();
-      o.dist = Math.max(v.h / ph, v.w / (pw * aspect)) / (2 * TAN);
+      // `fill` is the other way round: nothing past its edges may show
+      o.dist = (v.fill ? Math.min(v.h, v.w / aspect) : Math.max(v.h / ph, v.w / (pw * aspect))) / (2 * TAN);
       o.sx = sx;
       o.sy = sy;
     });
@@ -456,8 +506,21 @@ export const createRoom = ({ host, cardOf, onPick, onClimb, onScreen }) => {
     dir.y += py * 0.035;
     camera.position.copy(at).addScaledVector(dir.normalize(), dist);
     camera.position.y = Math.max(1.2, camera.position.y);
+    let ox = lerp(a.sx, b.sx, f);
+    let oy = lerp(a.sy, b.sy, f);
+    // next door, and from there into the green screen
+    [[studioView, smooth(0, 1, tv.side)], [greenView, smooth(0, 1, tv.zoom)]].forEach(([v, t]) => {
+      if (!t) return;
+      dir.copy(v.dir);
+      dir.x += px * 0.04 * (1 - tv.zoom);
+      eye.copy(v.at).addScaledVector(dir.normalize(), v.dist);
+      camera.position.lerp(eye, t);
+      at.lerp(v.at, t);
+      ox = lerp(ox, v.sx, t);
+      oy = lerp(oy, v.sy, t);
+    });
     camera.lookAt(at);
-    camera.setViewOffset(size.w, size.h, -lerp(a.sx, b.sx, f) * size.w, -lerp(a.sy, b.sy, f) * size.h, size.w, size.h);
+    camera.setViewOffset(size.w, size.h, -ox * size.w, -oy * size.h, size.w, size.h);
   };
 
   /* State */
@@ -472,7 +535,7 @@ export const createRoom = ({ host, cardOf, onPick, onClimb, onScreen }) => {
   let time = 0;
   let slow = 0;
   let placeFn = null;
-  const C = Object.fromEntries(Object.entries({ wall: ['#eee8dc', '#343b5e'], floor: ['#cda77c', '#6a5561'], city: ['#ffffff', '#5d6298'], idm: ['#ffffff', '#a3a9d6'], sun: ['#fff1da', '#8ea2ff'], sky: ['#ffffff', '#7f8fd6'] }).map(([k, v]) => [k, v.map((c) => new THREE.Color(c))]));
+  const C = Object.fromEntries(Object.entries({ wall2: ['#cddad6', '#2c3a52'], wall: ['#eee8dc', '#343b5e'], floor: ['#cda77c', '#6a5561'], city: ['#ffffff', '#5d6298'], idm: ['#ffffff', '#a3a9d6'], sun: ['#fff1da', '#8ea2ff'], sky: ['#ffffff', '#7f8fd6'] }).map(([k, v]) => [k, v.map((c) => new THREE.Color(c))]));
   const light = () => {
     const n = night;
     hemi.intensity = lerp(2.25, 0.5, n);
@@ -486,6 +549,7 @@ export const createRoom = ({ host, cardOf, onPick, onClimb, onScreen }) => {
     shadeMat.emissiveIntensity = n * 0.75 * smooth(0.05, 0.2, st.wake);
     arcGlow.intensity = n * 34 * smooth(0.5, 0.75, st.wake);
     wallMat.color.lerpColors(...C.wall, n);
+    wall2Mat.color.lerpColors(...C.wall2, n);
     floorMat.color.lerpColors(...C.floor, n);
     cityMat.color.lerpColors(...C.city, n);
     idmMat.color.lerpColors(...C.idm, n);
@@ -586,36 +650,129 @@ export const createRoom = ({ host, cardOf, onPick, onClimb, onScreen }) => {
     } else turn.rest = 0.5;
     return false;
   };
+  const step = (v, to, d) => (v < to ? Math.min(to, v + d) : Math.max(to, v - d));
+  const actTv = (dt) => {
+    const on = tv.mode !== 'off';
+    const was = tv.side + tv.zoom;
+    if (tv.zoom === 0) tv.side = step(tv.side, on ? 1 : 0, dt / 1.7);
+    if (tv.side === 1) tv.zoom = step(tv.zoom, tv.mode === 'play' ? 1 : 0, dt / 1.5);
+    if (on && !me.stage) Object.assign(me, { stage: true, sx: 25, face: LEFT, talk: 0 });
+    if (me.stage && !on && tv.side === 0) Object.assign(me, { stage: false, face: LEFT });
+    const there = tv.side > 0.5;
+    if (there !== tv.there) {
+      // the sun's shadows only reach across one room, so they go where the camera is
+      tv.there = there;
+      const x = there ? STAGE : 0;
+      sun.position.x = x - 17;
+      sun.target.position.x = x;
+      sun.target.updateMatrixWorld();
+      front.position.x = x + 0.5;
+      front.distance = there ? 36 : 17; // at night the film lights have to reach all of him
+      front.color.set(there ? '#fff1dd' : '#ffd2a0');
+      renderer.shadowMap.needsUpdate = true;
+    }
+    const green = tv.zoom === 1;
+    if (green !== tv.green) { tv.green = green; onGreen?.(green); }
+    if (on) rec.visible = time % 1.2 < 0.7;
+    return was !== tv.side + tv.zoom || (tv.side > 0 && tv.zoom < 1);
+  };
   const actMe = (dt) => {
     const i = Math.min(Math.floor(st.s), SEATS.length - 2);
     const f = smooth(0.05, 0.85, st.s - i);
     const [x, z, yaw] = SEATS[i].map((v, n) => lerp(v, SEATS[i + 1][n], f));
     const turned = smooth(0.3, 0.9, st.wake);
+    const spin = lerp(-3.05, yaw, turned);
     if (st.wake > 0.72 && me.hello < 0) me.hello = 0;
     if (me.hello >= 0 && me.hello < 3) me.hello += dt;
-    const waving = me.hello >= 0 && me.hello < 2.5 && st.s < 0.8;
+
+    // leaving and coming back are the same walk, run forwards or backwards
+    const end = RISE + 0.35 + (views[0].dist * TAN * (size.w / size.h) * 0.9 + 6) / PACE; // just past the side of the view
+    const out = me.out && st.wake === 1;
+    const before = me.t;
+    if (st.s > 0.3 && out) me.t = end; // the camera has moved on: he is already gone
+    else me.t = clamp(me.t + (out ? dt : -dt) * (st.s > 0.06 ? 3 : 1), 0, end);
+    const moving = me.t !== before;
+    me.gone = me.t >= end;
+    const door = me.gone && st.s < 0.12;
+    if (door !== tv.away) { tv.away = door; onAway?.(door); }
+
+    let sit = 0;
+    let gait = 0;
+    if (me.stage) {
+      const to = tv.mode === 'play' ? 17 : 0;
+      const gap = to - me.sx;
+      me.sx = step(me.sx, to, dt * PACE);
+      me.walked += Math.min(Math.abs(gap), dt * PACE);
+      me.gait = step(me.gait, Math.abs(gap) > 1.2 ? 1 : 0, dt * 5);
+      gait = me.gait;
+      me.face += (Math.sign(gap) * -LEFT - me.face) * (1 - Math.exp(-dt * 8));
+      me.talk = step(me.talk, gap || tv.mode !== 'room' ? 0 : 1, dt * 2.5);
+      man.position.set(STAGE + me.sx, 0, MARK_Z);
+      man.rotation.y = me.face;
+    } else {
+      me.talk = 0;
+      const about = smooth(RISE * 0.6, RISE + 0.4, me.t);
+      const w = Math.max(0, me.t - RISE);
+      if (moving) me.face += ((out ? LEFT : -LEFT) - me.face) * (1 - Math.exp(-dt * 9));
+      sit = 1 - smooth(0, RISE, me.t);
+      gait = smooth(0, 0.3, w) * (me.gone ? 0 : 1);
+      me.walked = PACE * (w < 0.5 ? w * w : w - 0.25);
+      man.position.set(x + Math.sin(spin) * 3.2 - me.walked, 0, z + Math.cos(spin) * 3.2);
+      man.rotation.y = lerp(spin, me.face, about);
+    }
+    man.visible = me.stage || !me.gone;
+
+    const waving = me.hello >= 0 && me.hello < 2.5 && sit === 1 && !out;
     me.up = clamp(me.up + (waving ? dt * 3 : -dt * 2.6));
     const up = smooth(0, 1, me.up);
     const wag = up * Math.sin(me.hello * 9.5) * 0.34;
-    const blink = st.s < 0.6 && time % 3.7 < 0.12 ? 0.12 : 1;
-    const look = st.s < 0.6 ? turned : 0;
-    const key = [x, z, yaw, turned, up, wag, blink, st.px * look, st.py * look].map((v) => v.toFixed(3)).join();
+    const here = st.s < 0.6 || me.stage;
+    const blink = here && time % 3.7 < 0.12 ? 0.12 : 1;
+    const look = here && sit === 1 ? turned : 0;
+    const talk = smooth(0, 1, me.talk);
+    const say = talk ? time : 0;
+    const key = [x, z, spin, man.position.x, man.rotation.y, sit, gait, me.walked, up, wag, say, blink, st.px * look, st.py * look].map((v) => v.toFixed(3)).join();
     if (key === me.key) {
       if (me.late) { me.late = 0; renderer.shadowMap.needsUpdate = true; return true; }
       return false;
     }
-    const pose = (k) => k.split(',').slice(0, 6).join();
+    const pose = (k) => k.split(',').slice(0, 11).join();
     if (pose(key) !== pose(me.key)) me.late += 1;
     me.key = key;
     chair.position.set(x, 0, z);
-    meHit.position.set(x, 6.5, z);
+    swivel.rotation.y = spin;
+    meHit.position.set(man.position.x, 6.5, man.position.z - 2);
     meHit.updateMatrixWorld();
-    swivel.rotation.y = lerp(-3.05, yaw, turned);
-    skull.rotation.set(-st.py * 0.16 * look, (0.22 + st.px * 0.4) * look, up * -0.1);
+
+    // legs: whichever foot reaches lowest is the one on the floor, and sets how high the hips are
+    const phase = (me.walked / 7.6) * Math.PI;
+    const lean = Math.sin(sit * Math.PI) * 0.45 + gait * 0.05;
+    let reach = 0;
+    legs.forEach((l, n) => {
+      const a = sit * 1.5708 + Math.sin(phase + n * Math.PI) * 0.5 * gait;
+      const b = sit * 1.5708 + (0.1 + 0.8 * Math.max(0, Math.cos(phase + n * Math.PI))) * gait;
+      l.hip.rotation.x = -a - lean;
+      l.knee.rotation.x = b;
+      reach = Math.max(reach, THIGH * Math.cos(a) + SHIN * Math.cos(a - b));
+    });
+    trunk.position.set(0, reach + SOLE, -THIGH * Math.sin(sit * 1.5708));
+    trunk.rotation.x = lean;
+    skull.rotation.set(
+      -st.py * 0.16 * look - lean * 0.6 + talk * Math.sin(say * 2.1) * 0.05,
+      (0.22 + st.px * 0.4) * look + talk * Math.sin(say * 0.9) * 0.16,
+      up * -0.1 + talk * Math.sin(say * 1.3) * 0.04,
+    );
     eyes.scale.y = blink;
-    // at rest the hand lies on the arm rest; waving, it is up beside his head
-    arm.rotation.set(lerp(0.05, -0.35, up), 0, lerp(-0.37, -1.15, up));
-    elbow.rotation.set(lerp(1.72, 0.15, up), 0, lerp(-0.34, 0.95, up) + wag);
+
+    // arms: on the arm rests, waving, swinging as he walks, or talking with his hands
+    const stand = 1 - sit;
+    arms.forEach(({ arm, elbow }, n) => {
+      const w = n ? 0 : up;
+      const swing = Math.sin(phase + (n ? 0 : Math.PI)) * 0.5 * gait;
+      const beat = talk * (0.5 + 0.5 * Math.sin(say * 2.6 + n * 1.9));
+      arm.rotation.set(lerp(lerp(0.05, -0.35, w), -swing - talk * 0.2 - beat * 0.25, stand), 0, lerp(lerp(-0.37, -1.15, w), -0.16 - talk * 0.1, stand));
+      elbow.rotation.set(lerp(lerp(1.72, 0.15, w), 2.8 - gait * 0.3 - talk * 0.9 - beat * 0.55, stand), 0, lerp(lerp(-0.34, 0.95, w) + (n ? 0 : wag), talk * -0.25, stand));
+    });
     // redrawing every shadow is the costly part: on phones his own catches up every third frame
     if (me.late >= (phone ? 3 : 1)) { me.late = 0; renderer.shadowMap.needsUpdate = true; }
     return true;
@@ -671,7 +828,7 @@ export const createRoom = ({ host, cardOf, onPick, onClimb, onScreen }) => {
     const n2 = near(2);
     officeLit = n2 > 0.35 ? Math.min(1, officeLit + dt * 0.42) : n2 === 0 ? 0 : officeLit;
     lightOffice(Math.max(0.16, officeLit));
-    if ([actFrames(dt), actLaptop(dt), actClimb(dt), actBook(dt), actPhone(dt), actMe(dt)].some(Boolean)) dirty = true;
+    if ([actFrames(dt), actLaptop(dt), actClimb(dt), actBook(dt), actPhone(dt), actTv(dt), actMe(dt)].some(Boolean)) dirty = true;
     if (st.s < 0.6 && tellTime()) dirty = true;
     // too sharp for this GPU: step the resolution down until it keeps up
     if (moving && gap < 250) {
@@ -707,7 +864,7 @@ export const createRoom = ({ host, cardOf, onPick, onClimb, onScreen }) => {
   const ray = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
   const under = (e) => {
-    if (st.s > 0.3) return 0;
+    if (st.s > 0.3 || tv.side) return 0;
     const r = host.getBoundingClientRect();
     ray.setFromCamera(ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), camera);
     return ray.intersectObjects(hits, false)[0]?.object.userData.stop || 0;
@@ -725,6 +882,10 @@ export const createRoom = ({ host, cardOf, onPick, onClimb, onScreen }) => {
 
   const TAGS = [[1, LAP - 0.6, DESK + 4.2, -1.8], [2, WIN.x, WIN.y + WIN.h / 2 + 0.9, WALL], [3, HILL.x + 1.8, 18.9, -2], [4, 6.4, 23.6, WALL], [5, ARC.x, 18, ARC.z], [6, -5.9, DESK + 1, 0.9], [7, CALL + 0.4, DESK + 4.5, 0.5]];
   return {
+    /** Has the visitor scrolled far enough for him to get up? */
+    setOut: (v) => { me.out = v; },
+    /** 'off': this room, 'room': the set next door, 'play': into the green screen */
+    setIntro: (mode) => { tv.mode = mode; },
     wake: () => { st.awake = true; face.src = '/assets/personal/ahmed-square.webp'; },
     setPlace: (s) => { st.to = s; },
     setPointer: (x, y) => { st.tx = x; st.ty = y; },
