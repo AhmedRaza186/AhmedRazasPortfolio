@@ -16,7 +16,7 @@ export default defineConfig({
       includeAssets: ['apple-touch-icon.jpg'],
       injectManifest: {
         globPatterns: ['**/*.{js,css,html,ico,webmanifest}'],
-        globIgnores: ['**/vendor-three-*.js'], // only the museum needs it
+        globIgnores: ['**/vendor-three-*.js'], // only the 3D homes and the museum need it; sw.js caches it once loaded
         maximumFileSizeToCacheInBytes: 5000000
       },
       manifest: {
