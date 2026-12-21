@@ -11,9 +11,10 @@ export const SIZE = 340; // offscreen box, with his ground point at (SIZE / 2, S
 
 const SKIN = '#e6b08c';
 const HAIR = '#1f1918';
-const NAVY = '#263b78';
-const NAVY_D = '#18264f';
-const MUSTARD = '#d9a040';
+// dressed as in his profile photo: charcoal suit, black shirt, black shoes
+const SUIT = '#2f3742';
+const SUIT_D = '#222830';
+const SHIRT = '#121316';
 
 // The nearest x where both feet are down, so he never stops with a leg in the air
 export const restX = (x, dir) => dir * (Math.round((dir * x) / STEP + 0.45) - 0.45) * STEP;
@@ -49,7 +50,9 @@ const getShapes = () => {
     face: new Path2D('M-13 -142 Q-13 -156 4 -156 Q22 -156 22 -142 L23 -138 L27 -131 Q27 -129 23 -129 V-122 Q20 -113 8 -113 Q-9 -114 -13 -130 Z'),
     beard: new Path2D('M-9 -136 Q-4 -136 -3 -129 Q0 -121 9 -122 Q18 -126 24 -124 Q25 -112 19 -106 Q9 -102 0 -109 Q-10 -117 -9 -136 Z M14 -127 Q19 -130 25 -126 L24 -123 Q19 -126 14 -124 Z'),
     fade: new Path2D('M-14 -150 L3 -152 Q1 -143 -1 -136 L-6 -128 L-11 -122 Q-16 -134 -14 -150 Z'),
-    hair: new Path2D('M-14 -143 Q-18 -152 -14 -160 Q-9 -168 2 -169 L6 -172 L9 -169 Q16 -174 24 -171 L22 -168 Q31 -166 30 -158 L26 -160 Q27 -154 23 -151 Q21 -156 17 -156 Q11 -154 8 -150 Q5 -152 3 -148 Q1 -145 -1 -142 Q-7 -147 -14 -143 Z'),
+    // a quiff: lifted at the front, swept back over the crown, short at the sides
+    hair: new Path2D('M-13 -147 Q-17 -158 -9 -165 Q0 -172 11 -173 Q22 -177 27 -169 Q30 -161 24 -156 Q20 -159 14 -158 Q6 -157 2 -152 Q-2 -148 -4 -143 Q-8 -147 -13 -147 Z'),
+    shirt: new Path2D('M-2 -55 Q9 -54 12 -46 L7 -33 Q3 -44 -2 -55 Z'),
     boot: new Path2D('M-7 -12 H6 V-6 Q16 -5 18 2 V4 H-8 Z'),
     sole: new Path2D('M-8 2 H18 V5 H-8 Z'),
     torso: new Path2D('M-11 2 Q-14 -26 -10 -46 Q-6 -55 3 -54 Q12 -51 13 -38 Q14 -18 10 2 Z'),
@@ -121,7 +124,7 @@ export const drawHiker = (g, worldX, dir, time, lookUp, { ground = mountain, ind
     g.rotate((1 - stand) * (f.s > 0 ? lerp(0.55, flat - 0.15, smooth(0, 0.75, f.s)) : flat + f.late * 0.55));
     g.fillStyle = boot;
     g.fill(S.boot);
-    g.fillStyle = '#17100b';
+    g.fillStyle = '#070708';
     g.fill(S.sole);
     g.restore();
   };
@@ -144,28 +147,20 @@ export const drawHiker = (g, worldX, dir, time, lookUp, { ground = mountain, ind
     }
     const cuff = at(elbow, hand, 0.45);
     limb(cuff, hand, 4.4, 3.6, SKIN);
+    limb(at(elbow, hand, 0.4), at(elbow, hand, 0.48), 5, 5, SHIRT); // shirt cuff
     limb(shoulder, elbow, 7.4, 6, sleeve);
-    const [b1, b2] = [at(shoulder, elbow, 0.5), at(shoulder, elbow, 0.72)];
-    g.strokeStyle = MUSTARD;
-    g.lineWidth = 13;
-    g.lineCap = 'butt';
-    g.beginPath();
-    g.moveTo(...b1);
-    g.lineTo(...b2);
-    g.stroke();
-    g.lineCap = 'round';
     limb(elbow, cuff, 6, 5.2, sleeve);
-    if (watch) limb(at(elbow, hand, 0.74), at(elbow, hand, 0.8), 4.4, 4.4, '#e3e7ec');
+    if (watch) limb(at(elbow, hand, 0.74), at(elbow, hand, 0.8), 4.4, 4.4, '#c3c8cf');
     g.fillStyle = SKIN;
     g.beginPath();
     g.arc(hand[0], hand[1], 4.8, 0, 7);
     g.fill();
   };
 
-  arm(1, NAVY_D, false);
-  leg(1, '#2f3138', '#4b2f1b');
+  arm(1, SUIT_D, false);
+  leg(1, '#232930', '#101114');
 
-  // backpack and polo
+  // backpack and jacket
   g.save();
   g.translate(hx, hy + breath * 0.4);
   g.rotate(lean);
@@ -198,16 +193,19 @@ export const drawHiker = (g, worldX, dir, time, lookUp, { ground = mountain, ind
     g.lineTo(-17, -40);
     g.stroke();
   }
-  g.fillStyle = NAVY;
+  g.fillStyle = SUIT;
   g.fill(S.torso);
-  g.save();
-  g.clip(S.torso);
-  g.fillStyle = MUSTARD;
-  g.fillRect(-20, -34, 40, 13);
-  g.fillStyle = NAVY;
-  g.fillRect(-20, -30.5, 40, 1.8);
-  g.fillRect(-20, -26, 40, 1.8);
-  g.restore();
+  // black shirt in the open front, a lapel edge, two buttons
+  g.fillStyle = SHIRT;
+  g.fill(S.shirt);
+  g.strokeStyle = SUIT_D;
+  g.lineWidth = 1.6;
+  g.beginPath();
+  g.moveTo(1, -53);
+  g.quadraticCurveTo(4, -42, 7.5, -33);
+  g.stroke();
+  g.fillStyle = '#0c0d0f';
+  [-27, -18].forEach((y) => { g.beginPath(); g.arc(10.6, y, 1.1, 0, 7); g.fill(); });
   g.strokeStyle = indoors ? '#2b2f3a' : '#6d2c14';
   g.lineWidth = 4;
   g.beginPath();
@@ -238,7 +236,7 @@ export const drawHiker = (g, worldX, dir, time, lookUp, { ground = mountain, ind
   g.moveTo(11, -145);
   g.quadraticCurveTo(16, -148, 22, -146);
   g.stroke();
-  g.fillStyle = '#332825';
+  g.fillStyle = '#3d322e';
   g.fill(S.fade);
   g.fillStyle = HAIR;
   g.fill(S.hair);
@@ -248,6 +246,6 @@ export const drawHiker = (g, worldX, dir, time, lookUp, { ground = mountain, ind
   g.fill();
   g.restore();
 
-  leg(0, '#44474f', '#7a4d2b');
-  arm(0, NAVY, true);
+  leg(0, SUIT, '#17181b');
+  arm(0, SUIT, true);
 };

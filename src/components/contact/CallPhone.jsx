@@ -183,7 +183,7 @@ const Sheet = ({ open, onClose, kind }) => {
       <div className="px-4 py-2.5 border-y border-black/10 bg-white flex items-center gap-2 text-[15px]">
         <span className="text-black/60">To:</span>
         <span className="flex items-center gap-1.5 rounded-full bg-[#e5f0ff] text-[#007aff] pl-0.5 pr-2.5 py-0.5">
-          <span className="w-5 h-5 rounded-full overflow-hidden shrink-0"><img src={PHOTO} alt="" className="w-full h-full object-cover object-[50%_47%] scale-[3] origin-[50%_47%]" /></span>
+          <span className="w-5 h-5 rounded-full overflow-hidden shrink-0"><img src={PHOTO} alt="" className="w-full h-full object-cover object-[44%_24%] scale-[3] origin-[44%_24%]" /></span>
           Ahmed Raza
         </span>
       </div>
@@ -359,7 +359,7 @@ export const CallPhone = () => {
       <span aria-hidden="true" className="absolute -right-[3px] top-36 w-[3px] h-20 rounded-r bg-[#2c2c30]" />
       <div className="relative w-full h-full rounded-[2.4rem] overflow-clip bg-black text-white isolate">
         {/* Wallpaper: the photo, blurred into its own bokeh */}
-        <img src={PHOTO} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover object-[45%_30%] scale-[1.35] blur-[28px] brightness-[0.55] saturate-[1.2]" />
+        <img src={PHOTO} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover object-[44%_28%] scale-[1.35] blur-[28px] brightness-[0.55] saturate-[1.2]" />
         <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-black/10 via-black/25 to-black/70" />
 
         {/* Status bar */}
@@ -389,7 +389,7 @@ export const CallPhone = () => {
               </>
             )}
             <span className="relative block w-[108px] h-[108px] rounded-full overflow-hidden ring-2 ring-white/20">
-              <img src={PHOTO} alt="Ahmed Raza" className="w-full h-full object-cover object-[50%_47%] scale-[3] origin-[50%_47%]" />
+              <img src={PHOTO} alt="Ahmed Raza" className="w-full h-full object-cover object-[44%_24%] scale-[3] origin-[44%_24%]" />
             </span>
           </div>
           <h2 className="mt-5 font-display text-[30px] leading-none tracking-tight">Ahmed Raza</h2>

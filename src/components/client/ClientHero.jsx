@@ -177,7 +177,7 @@ export const ClientHero = ({ copy = CLIENT_COPY }) => {
         {/* Copy */}
         <div className="lg:col-span-7 relative z-10">
           <div className="ch-fade inline-flex items-center gap-3 rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-elevated)] pl-1.5 pr-4 py-1.5 mb-8">
-            <span className="w-8 h-8 rounded-full overflow-hidden shrink-0"><img src="/assets/personal/ahmedRazaPhoto-sm.webp" alt="" className="w-full h-full object-cover object-[64%_32%] scale-[1.6]" /></span>
+            <span className="w-8 h-8 rounded-full overflow-hidden shrink-0"><img src="/assets/personal/ahmed-avatar.webp" alt="" width="32" height="32" className="w-full h-full object-cover" /></span>
             <span className="font-body text-sm text-[var(--color-text-primary)]">
               <span className="font-medium">Ahmed Raza</span>
               <span className="text-[var(--color-text-secondary)]">{copy.role}</span>
