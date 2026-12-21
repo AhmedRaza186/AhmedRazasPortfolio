@@ -3,7 +3,7 @@ import { HelmetProvider } from 'react-helmet-async';
 import { AppRoutes } from './routes/AppRoutes';
 import { Navbar } from './components/layout/Navbar';
 import { MobileDock } from './components/layout/MobileDock';
-import { CustomCursor } from './components/ui/CustomCursor';
+import { SiteCursor } from './components/ui/SiteCursor';
 import { SmoothScroll } from './components/layout/SmoothScroll';
 import { ScrollProgress } from './components/motion/ScrollProgress';
 import { ChatWidget } from './components/chat/ChatWidget';
@@ -30,7 +30,7 @@ function App() {
             <SmoothScroll>
               <div className="min-h-screen flex flex-col">
                 <ScrollProgress />
-                <CustomCursor />
+                <SiteCursor />
                 <SoundToggle />
                 <Navbar />
                 <main className="flex-grow pt-24 md:pt-32 pb-24 md:pb-0">
