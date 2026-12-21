@@ -533,7 +533,7 @@ export const WritingBook = ({ initialSlug = null }) => {
         ],
         delay: n * 0.11,
       });
-      gsap.fromTo(shades, { opacity: 0 }, { opacity: 0.5, duration: 0.45, delay: n * 0.11, yoyo: true, repeat: 1, ease: 'sine.inOut' });
+      if (shades.length) gsap.fromTo(shades, { opacity: 0 }, { opacity: 0.5, duration: 0.45, delay: n * 0.11, yoyo: true, repeat: 1, ease: 'sine.inOut' });
     });
 
     const x = mobile || flipped === 0 ? -pageW / 2 : 0;
